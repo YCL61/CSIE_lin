@@ -70,7 +70,8 @@ const TYPES={
  auto:{name:'自動化與物聯網',en:'Automation & AIoT',icon:'⚙️',c:'#0f766e'},
  sec:{name:'資訊安全',en:'Information Security',icon:'🛡️',c:'#dc2626'},
  learn:{name:'專題與學習',en:'Projects & Learning',icon:'🎓',c:'#ca8a04'},
- edu:{name:'教育與跨域',en:'Education & Interdisciplinary Studies',icon:'📚',c:'#4f46e5'}};
+ edu:{name:'教育與跨域',en:'Education & Interdisciplinary Studies',icon:'📚',c:'#4f46e5'},
+ lang:{name:'程式語言',en:'Programming Languages',icon:'💻',c:'#475569'}};
 /* ===== 學期與檔名規則 =====
    各週網頁路徑：資料夾/學期代碼_課程代碼_W週次.html，例如 Calculus/11502_Calculus_W00.html
    11501＝115 學年度上學期、11502＝115 學年度下學期
@@ -98,6 +99,9 @@ const COURSES=[
  C('infosec','sec','資訊安全','Information Security','InfoSec'),
  C('project','learn','專題製作','Capstone Project','Project'),
  C('study','learn','學習方法','Learning Methods','StudySkills'),
+ C('c-language','lang','C','C Programming','C',{color:'#0369a1'}),
+ C('csharp','lang','C#','C# Programming','CSharp',{color:'#be123c'}),
+ C('java','lang','Java','Java Programming','Java',{color:'#b45309'}),
  C('sem','edu','結構方程式','Structural Equation Modeling','SEM',{color:'#4f46e5'}),
  C('research','edu','教育研究法','Educational Research Methods','EduResearch',{color:'#0f766e'}),
  C('quant','edu','量化與統計分析','Quantitative & Statistical Analysis','QuantAnalysis',{color:'#059669'}),
