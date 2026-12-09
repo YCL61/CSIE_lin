@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>課程教材入口｜互動教學網頁</title><style>
+:root{--ink:#1f2937;--muted:#64748b;--bg:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:17px}
+header{background:linear-gradient(120deg,#0f172a,#1e3a8a 60%,#2563eb);color:#fff;padding:30px 28px 26px}
+header h1{margin:0;font-size:32px;letter-spacing:1px}header p{margin:8px 0 0;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 28px;background:#fff;border-bottom:1px solid #dde3ea;position:sticky;top:0;z-index:5}
+.bar input{flex:1;min-width:220px;font-size:16px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit}
+.chip{font-size:15px;padding:7px 13px;border-radius:999px;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer;font-family:inherit;font-weight:bold}
+.chip{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;border-radius:12px;padding:6px 12px}.chip .zh{font-size:15px}.chip .enl{font-size:11px;font-weight:normal;opacity:.85;letter-spacing:.2px}
+.chip.on{background:var(--c);color:#fff}
+main{max-width:1400px;margin:auto;padding:20px 28px 40px}
+.sec{margin:22px 0 10px;display:flex;align-items:center;gap:10px}.sec h2{margin:0;font-size:22px;color:var(--c)}
+.sec .ic{width:38px;height:38px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:20px}
+.sec small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 4px #0001;border-top:6px solid var(--c);padding:16px 18px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:8px}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0002}
+.card h3{margin:0;font-size:21px}.card .en{color:var(--muted);font-size:14px}
+.badge{align-self:flex-start;font-size:13px;padding:2px 9px;border-radius:6px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);font-weight:bold}
+.st{font-size:14px;color:var(--muted);margin-top:auto}.st b{color:var(--c)}
+/* course page */
+#course{display:none}.back{font-size:16px;padding:8px 14px;border:0;border-radius:8px;background:#e2e8f0;cursor:pointer;font-family:inherit}
+.hero{border-radius:16px;color:#fff;padding:22px 24px;margin:14px 0;background:var(--c)}.hero h2{margin:0;font-size:28px}.hero p{margin:6px 0 0;opacity:.9}
+.unit{background:#fff;border-radius:12px;box-shadow:0 1px 4px #0001;padding:14px 16px;display:flex;gap:14px;align-items:center;margin-bottom:10px;border-left:6px solid var(--c)}
+.unit .wk{font-weight:bold;color:var(--c);min-width:56px;font-size:18px}.unit .tt{flex:1}.unit .tt small{display:block;color:var(--muted);font-size:14px}
+.lk .go{background:var(--c);color:#fff}.lk .pv{background:#f1f5f9;color:#1e293b}.lk .todo{background:#f1f5f9;color:#94a3b8;cursor:default}
+.unit a,.unit button{font-size:15px;padding:8px 14px;border-radius:8px;border:0;text-decoration:none;cursor:pointer;font-family:inherit}
+.go{background:var(--c);color:#fff}.pv{background:#f1f5f9;color:#1e293b}.todo{background:#f1f5f9;color:#94a3b8;cursor:default}
+.empty{background:#fff;border:2px dashed #cbd5e1;border-radius:12px;padding:30px;text-align:center;color:var(--muted)}
+#viewer{display:none;margin-top:14px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 4px #0002}
+#viewer .vh{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--c);color:#fff}#viewer .vh b{flex:1}
+#viewer .vh a,#viewer .vh button{background:#fff3;color:#fff;border:0;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit}
+iframe{width:100%;height:80vh;border:0}
+
+.tabs{display:flex;gap:8px;margin:6px 0 12px}.tab{font-size:16px;padding:8px 16px;border-radius:10px;border:2px solid var(--c);background:#fff;color:var(--c);cursor:pointer;font-family:inherit;font-weight:bold}.tab.on{background:var(--c);color:#fff}
+.wkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.wkc{background:#fff;border-radius:12px;box-shadow:0 1px 4px #0001;padding:12px 14px;border-left:6px solid var(--c)}
+.wkc.off{border-left-color:#cbd5e1;opacity:.75}.wkc .n{font-weight:bold;color:var(--c);font-size:15px}.wkc.off .n{color:#94a3b8}
+.wkc h4{margin:4px 0 8px;font-size:17px}.lk{display:flex;flex-wrap:wrap;gap:6px}
+.lk a,.lk button,.lk span{font-size:14px;padding:6px 10px;border-radius:7px;border:0;text-decoration:none;cursor:pointer;font-family:inherit}
+.prog{font-size:14px;color:var(--muted);margin-bottom:8px}
+#net{background:radial-gradient(ellipse at center,#0f1d3a,#070b16);border-radius:16px;margin:10px 0 8px;position:relative;overflow:hidden;box-shadow:0 4px 18px #0003}
+#net canvas{display:block;width:100%;height:520px;cursor:grab}
+#net .cap{position:absolute;left:16px;top:12px;color:#cbd5e1;font-size:14px;pointer-events:none}
+#net .info{position:absolute;right:14px;bottom:12px;background:#0b1220cc;color:#e2e8f0;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-size:14px;max-width:300px;pointer-events:none;display:none}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px}
+</style></head><body>
+<header><h1>📚 課程教材入口</h1><p>選擇課程，進入各週互動教學網頁</p></header>
+<div class="bar"><input id="q" placeholder="搜尋課程或單元…"><span id="chips"></span></div>
+<main><div id="net"><canvas id="cv"></canvas><div class="cap">🧠 課程關聯網路：滑鼠移到節點看關聯，點課程節點進入；可拖曳節點</div><div class="info" id="info"></div></div><div id="home"></div>
+<div id="course"><button class="back" onclick="location.hash=''">← 返回課程列表</button><div class="hero" id="hero"></div><div id="units"></div>
+<div id="viewer"><div class="vh"><b id="vt"></b><a id="vo" target="_blank">↗ 新分頁</a><button onclick="fs()">⛶ 全螢幕</button><button onclick="closeV()">✕</button></div><iframe id="vf"></iframe></div></div>
+</main><footer>© 課程教材　｜　如連結尚未開放，表示教材建置中</footer>
+<script>
+/* ===== 課程類型（顏色）===== */
+const TYPES={
+ data:{name:'資料科學與程式設計',en:'Data Science & Programming',icon:'📊',c:'#2563eb'},
+ math:{name:'數學基礎',en:'Mathematics',icon:'∑',c:'#7c3aed'},
+ mobile:{name:'行動應用開發',en:'Mobile Development',icon:'📱',c:'#0891b2'},
+ hw:{name:'硬體與數位電路',en:'Hardware & Digital Circuits',icon:'🔌',c:'#ea580c'},
+ ai:{name:'人工智慧與資訊系統',en:'AI & Information Systems',icon:'🤖',c:'#db2777'},
+ sys:{name:'系統與網路管理',en:'Systems & Networking',icon:'🖥️',c:'#16a34a'},
+ learn:{name:'專題與學習',en:'Projects & Learning',icon:'🎓',c:'#ca8a04'}};
+/* ===== 課程與單元：url 留空＝建置中，之後填入檔名或網址即可 ===== */
+/* 每門課預設 18 週；在 W 中填入該週標題與連結即可。補充資料填在 supp。
+   連結格式：{label:'顯示文字', url:'檔名或網址', kind:'web'|'pdf'|'ppt'|'video'|'code'} */
+const wk=(n,t,links=[],d='')=>({n,t,links,d});
+const blank=()=>Array.from({length:18},(_,i)=>wk(i+1,'（主題待補）'));
+function weeks(fill){const w=blank();for(const k in fill)w[k-1]=fill[k];return w}
+const COURSES=[
+ {id:'bigdata',type:'data',name:'大數據分析',en:'Big Data Analytics',weeks:blank(),supp:[]},
+ {id:'python',type:'data',name:'Python 程式設計',en:'Python Programming',weeks:blank(),supp:[]},
+ {id:'calculus',type:'math',name:'微積分',en:'Calculus',weeks:blank(),supp:[]},
+ {id:'prob',type:'math',name:'機率',en:'Probability',weeks:blank(),supp:[]},
+ {id:'mobile',type:'mobile',name:'行動終端程式設計',en:'Mobile Programming',weeks:blank(),supp:[]},
+ {id:'digital',type:'hw',name:'數位邏輯',en:'Digital Logic',weeks:weeks({
+   14:wk(14,'實習十一　脈波產生電路',[{label:'Tinkercad 互動範例',url:'W14_Tinkercad_v4.html',kind:'web'}],'NE555 不穩態振盪（以 74HC14 取代）'),
+   15:wk(15,'實習十二　非同步計數器之設計',[{label:'Tinkercad 互動範例',url:'W15_Tinkercad_v1.html',kind:'web'}],'十六進上數、下數、十進漣波計數器'),
+   16:wk(16,'實習十五　並聯載入與移位暫存計數器',[{label:'Tinkercad 互動範例',url:'W16_Tinkercad_v1.html',kind:'web'}],'模十、環式、強生計數器'),
+   17:wk(17,'實習十四　序向邏輯電路之設計',[{label:'Tinkercad 互動範例',url:'W17_Tinkercad_v1.html',kind:'web'}],'狀態圖 → 激勵表 → JK／D 型電路')}),
+   supp:[{label:'Tinkercad Circuits 官方網站',url:'https://www.tinkercad.com/circuits',kind:'web'}]},
+ {id:'llm',type:'ai',name:'大語言模型與資訊系統',en:'LLMs & Information Systems',weeks:blank(),supp:[]},
+ {id:'os',type:'sys',name:'作業系統',en:'Operating Systems',weeks:blank(),supp:[]},
+ {id:'server',type:'sys',name:'工作站架設實務',en:'Server Setup Practice',weeks:blank(),supp:[]},
+ {id:'project',type:'learn',name:'專題製作',en:'Capstone Project',weeks:blank(),supp:[]},
+ {id:'study',type:'learn',name:'學習方法',en:'Learning Methods',weeks:blank(),supp:[]}];
+const KIND={web:'🌐',pdf:'📄',ppt:'📊',video:'🎬',code:'💻'};
+const nLinks=c=>c.weeks.filter(w=>w.links.length).length;
+/* 課程間關聯（可自行增修） */
+const LINKS=[['python','bigdata','資料處理工具'],['prob','bigdata','統計推論'],['calculus','prob','連續機率、積分'],['calculus','bigdata','最佳化與梯度'],['python','llm','模型串接與 API'],['bigdata','llm','資料與向量檢索'],['prob','llm','機率語言模型'],['python','mobile','程式邏輯基礎'],['mobile','llm','AI 應用介面'],['digital','os','硬體與中斷、記憶體'],['os','server','系統管理'],['server','llm','模型部署'],['server','bigdata','叢集與服務'],['project','python','實作工具'],['project','llm','專題主題'],['project','mobile','App 專題'],['project','server','系統建置'],['project','digital','硬體專題'],['study','project','自主學習'],['study','calculus','解題策略']];
+let filt='all';
+function home(){const nv=document.getElementById('net');if(nv)nv.style.display=(filt==='all'&&!document.getElementById('q').value.trim())?'block':'none';const q=document.getElementById('q').value.trim().toLowerCase();let h='';
+ for(const k in TYPES){if(filt!=='all'&&filt!==k)continue;const T=TYPES[k];
+  const list=COURSES.filter(c=>c.type===k&&(!q||JSON.stringify(c).toLowerCase().includes(q)));if(!list.length)continue;
+  h+=`<div class="sec" style="--c:${T.c}"><div class="ic">${T.icon}</div><h2>${T.name}</h2><small>${list.length} 門課程</small></div><div class="grid">`+
+  list.map(c=>{const ok=nLinks(c);return`<div class="card" style="--c:${T.c}" onclick="location.hash='${c.id}'"><span class="badge">${T.name}</span><h3>${c.name}</h3><div class="en">${c.en}</div><div class="st">${ok?`已開放 <b>${ok}</b> 週教材`:'教材建置中'}</div></div>`}).join('')+'</div>'}
+ document.getElementById('home').innerHTML=h||'<div class="empty">找不到符合的課程</div>'}
+let tab='w';
+function course(id){const c=COURSES.find(x=>x.id===id);if(!c){location.hash='';return}const T=TYPES[c.type];window._c=c;
+ const box=document.getElementById('course');box.style.setProperty('--c',T.c);
+ document.getElementById('hero').innerHTML=`<div style="opacity:.85">${T.icon} ${T.name}</div><h2>${c.name}</h2><p>${c.en}</p>`;
+ const L=(l,key)=>l.url?`<button class="pv" onclick="pv('${key}')">👁 預覽</button><a class="go" href="${l.url}" target="_blank">${KIND[l.kind]||'🔗'} ${l.label}</a>`:`<span class="todo">${l.label}（待補）</span>`;
+ const wkHtml=`<div class="prog">已開放 ${nLinks(c)} / ${c.weeks.length} 週</div><div class="wkgrid">`+c.weeks.map((w,i)=>`<div class="wkc ${w.links.length?'':'off'}"><div class="n">第 ${w.n} 週</div><h4>${w.t}</h4>${w.d?`<div style="font-size:14px;color:#64748b;margin:-4px 0 8px">${w.d}</div>`:''}<div class="lk">${w.links.length?w.links.map((l,j)=>L(l,'w'+i+'_'+j)).join(''):'<span class="todo">教材建置中</span>'}</div></div>`).join('')+'</div>';
+ const spHtml=c.supp.length?'<div class="wkgrid">'+c.supp.map((l,j)=>`<div class="wkc"><h4>${KIND[l.kind]||'🔗'} ${l.label}</h4><div class="lk">${L(l,'s'+j)}</div></div>`).join('')+'</div>':'<div class="empty">補充資料建置中</div>';
+ document.getElementById('units').innerHTML=`<div class="tabs"><button class="tab ${tab==='w'?'on':''}" onclick="tab='w';course('${c.id}')">📅 各週教材</button><button class="tab ${tab==='s'?'on':''}" onclick="tab='s';course('${c.id}')">📎 補充資料（${c.supp.length}）</button></div>`+(tab==='w'?wkHtml:spHtml);
+ closeV()}
+function pv(key){const c=window._c;let l,title;if(key[0]==='w'){const[i,j]=key.slice(1).split('_').map(Number);l=c.weeks[i].links[j];title='第 '+c.weeks[i].n+' 週　'+c.weeks[i].t}else{l=c.supp[+key.slice(1)];title=l.label}
+ document.getElementById('viewer').style.display='block';document.getElementById('vt').textContent=title;document.getElementById('vf').src=l.url;document.getElementById('vo').href=l.url;document.getElementById('viewer').scrollIntoView({behavior:'smooth'})}
+function closeV(){document.getElementById('viewer').style.display='none';document.getElementById('vf').src='about:blank'}
+function fs(){const f=document.getElementById('vf');(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}
+function route(){const id=location.hash.slice(1);const on=!!id;document.getElementById('home').style.display=on?'none':'block';document.getElementById('course').style.display=on?'block':'none';document.querySelector('.bar').style.display=on?'none':'flex';document.getElementById('net').style.display=on||filt!=='all'?'none':'block';if(on){tab='w';course(id)}else home();scrollTo(0,0)}
+document.getElementById('chips').innerHTML=`<button class="chip on" style="--c:#334155" data-k="all"><span class="zh">全部</span><span class="enl">All</span></button>`+Object.entries(TYPES).map(([k,T])=>`<button class="chip" style="--c:${T.c}" data-k="${k}"><span class="zh">${T.icon} ${T.name}</span><span class="enl">${T.en}</span></button>`).join('');
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.k;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));home()});
+document.getElementById('q').oninput=home;addEventListener('hashchange',route);route();
+/* ===== 類神經關聯動畫 ===== */
+(function(){const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),info=document.getElementById('info');let W=0,H=0,dpr=1;
+ const N=[],E=[];const byId={};
+ for(const k in TYPES){const n={id:'T_'+k,type:k,hub:true,label:TYPES[k].icon+' '+TYPES[k].name,r:22,c:TYPES[k].c};N.push(n);byId[n.id]=n}
+ COURSES.forEach(c=>{const n={id:c.id,type:c.type,label:c.name,r:13,c:TYPES[c.type].c,course:c};N.push(n);byId[n.id]=n;E.push({a:byId['T_'+c.type],b:n,hub:true})});
+ LINKS.forEach(([a,b,t])=>{if(byId[a]&&byId[b])E.push({a:byId[a],b:byId[b],t})});
+ const keys=Object.keys(TYPES);
+ function size(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+ function place(){N.forEach(n=>{const i=keys.indexOf(n.type),a=i/keys.length*Math.PI*2-Math.PI/2,R=n.hub?Math.min(W,H)*0.22:Math.min(W,H)*0.40;
+  n.x=W/2+Math.cos(a)*R*1.35+(n.hub?0:(Math.random()-.5)*80);n.y=H/2+Math.sin(a)*R+(n.hub?0:(Math.random()-.5)*60);n.vx=n.vy=0})}
+ size();place();addEventListener('resize',()=>{size()});
+ const P=[];function spawn(){const e=E[Math.random()*E.length|0];P.push({e,t:0,dir:Math.random()<.5,s:.006+Math.random()*.01})}
+ let hover=null,drag=null,mx=0,my=0;
+ function step(){for(const n of N){if(n===drag)continue;let fx=(W/2-n.x)*0.0008,fy=(H/2-n.y)*0.0012;
+   for(const m of N){if(m===n)continue;const dx=n.x-m.x,dy=n.y-m.y,d2=dx*dx+dy*dy+0.01,f=(n.hub&&m.hub?2600:1500)/d2;fx+=dx*f/Math.sqrt(d2);fy+=dy*f/Math.sqrt(d2)}
+   n.vx=(n.vx+fx)*0.86;n.vy=(n.vy+fy)*0.86}
+  for(const e of E){const dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,d=Math.hypot(dx,dy)||1,L=e.hub?95:170,k=(d-L)*(e.hub?0.004:0.0012);const fx=dx/d*k,fy=dy/d*k;
+   if(e.a!==drag){e.a.vx+=fx;e.a.vy+=fy}if(e.b!==drag){e.b.vx-=fx;e.b.vy-=fy}}
+  for(const n of N){if(n===drag)continue;n.x+=n.vx;n.y+=n.vy;n.x=Math.max(60,Math.min(W-60,n.x));n.y=Math.max(30,Math.min(H-30,n.y))}}
+ const near=n=>!hover||n===hover||E.some(e=>(e.a===hover&&e.b===n)||(e.b===hover&&e.a===n));
+ const onE=e=>hover&&(e.a===hover||e.b===hover);
+ let tick=0;function draw(){tick++;step();if(Math.random()<.35)spawn();ctx.clearRect(0,0,W,H);
+  for(const e of E){const hl=onE(e),g=ctx.createLinearGradient(e.a.x,e.a.y,e.b.x,e.b.y);g.addColorStop(0,e.a.c);g.addColorStop(1,e.b.c);
+   ctx.globalAlpha=hover?(hl?.95:.08):(e.hub?.45:.28);ctx.strokeStyle=g;ctx.lineWidth=hl?3:(e.hub?1.8:1.2);ctx.setLineDash(e.hub?[]:[5,5]);ctx.beginPath();ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);ctx.stroke()}
+  ctx.setLineDash([]);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=p.s*(onE(p.e)?2:1);if(p.t>=1){P.splice(i,1);continue}const a=p.dir?p.e.a:p.e.b,b=p.dir?p.e.b:p.e.a,x=a.x+(b.x-a.x)*p.t,y=a.y+(b.y-a.y)*p.t;
+   ctx.globalAlpha=hover&&!onE(p.e)?.1:1;const g=ctx.createRadialGradient(x,y,0,x,y,7);g.addColorStop(0,'#fff');g.addColorStop(.4,b.c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill()}
+  for(const n of N){const on=near(n),pulse=1+Math.sin(tick*0.05+n.x*0.01)*0.12;ctx.globalAlpha=on?1:.2;
+   const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*2.6*pulse);g.addColorStop(0,n.c+'cc');g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r*2.6*pulse,0,7);ctx.fill();
+   ctx.fillStyle=n.hub?n.c:'#0b1220';ctx.strokeStyle=n.c;ctx.lineWidth=n===hover?4:2.5;ctx.beginPath();ctx.arc(n.x,n.y,n.r*(n===hover?1.25:1),0,7);ctx.fill();ctx.stroke();
+   if(!n.hub){const k=n.course.weeks.filter(w=>w.links.length).length;if(k){ctx.fillStyle='#fff';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(k,n.x,n.y+4)}}
+   ctx.font=(n.hub?'bold 15px ':'14px ')+'"Microsoft JhengHei",sans-serif';ctx.textAlign='center';ctx.fillStyle=n.hub?'#fff':'#e2e8f0';ctx.fillText(n.label,n.x,n.y+n.r+18)}
+  ctx.globalAlpha=1;requestAnimationFrame(draw)}
+ function pick(x,y){return N.find(n=>Math.hypot(n.x-x,n.y-y)<n.r+8)}
+ function pos(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+ let moved=false;cv.onmousedown=ev=>{const[x,y]=pos(ev);drag=pick(x,y);moved=false};
+ cv.onmousemove=ev=>{[mx,my]=pos(ev);if(drag){drag.x=mx;drag.y=my;moved=true;return}hover=pick(mx,my)||null;cv.style.cursor=hover?'pointer':'grab';
+  if(hover){const rel=E.filter(e=>!e.hub&&(e.a===hover||e.b===hover)).map(e=>(e.a===hover?e.b:e.a).label+(e.t?'：'+e.t:''));
+   info.style.display='block';info.innerHTML=hover.hub?`<b>${hover.label}</b><br>${COURSES.filter(c=>c.type===hover.type).map(c=>c.name).join('、')}`:`<b>${hover.label}</b>（${TYPES[hover.type].name}）<br>${rel.length?'關聯：<br>'+rel.join('<br>'):''}<br><span style="color:#94a3b8">點擊進入課程</span>`}else info.style.display='none'};
+ addEventListener('mouseup',ev=>{if(drag&&!moved){if(drag.hub){filt=drag.type;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.k===filt));home()}else location.hash=drag.id}drag=null});
+ cv.onmouseleave=()=>{hover=null;info.style.display='none'};
+ draw()})();
+
+</script></body></html>
