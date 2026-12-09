@@ -82,7 +82,7 @@ const C=(id,type,name,en,code,o={})=>({id,type,name,en,code,dir:o.dir||'',open:o
 const COURSES=[
  C('bigdata','data','大數據分析','Big Data Analytics','BigData'),
  C('python','data','Python 程式設計','Python Programming','Python'),
- C('calculus','math','微積分','Calculus','Calculus',{dir:'Calculus',open:{'11502':[0]},titles:{'11502':{0:'微積分數值實驗室'}}}),
+ C('calculus','math','微積分','Calculus','Calculus',{dir:'Calculus',open:{'11502':[1]},titles:{'11502':{1:'微積分數值實驗室'}}}),
  C('prob','math','機率','Probability','Probability',{dir:'Probability',open:{'11501':[13,14,15,16]},titles:{'11501':{13:'特徵函數互動實驗室',14:'特徵函數互動實驗室',15:'條件期望值互動實驗室',16:'條件期望值互動實驗室'}}}),
  C('mobile','mobile','行動終端程式設計','Mobile Programming','Mobile'),
  C('digital','hw','數位邏輯','Digital Logic','Digital_Logic',{dir:'Digital_Logic',open:{'11501':[14,15,16]},
@@ -124,7 +124,7 @@ function openWk(n){const c=window._c,t=(c.titles[tab]||{})[n]||'';document.query
 function pv(url,title){document.getElementById('viewer').style.display='block';document.getElementById('vt').textContent=title;document.getElementById('vf').src=url;document.getElementById('vo').href=url;document.getElementById('viewer').scrollIntoView({behavior:'smooth'})}
 function closeV(){document.getElementById('viewer').style.display='none';document.getElementById('vf').src='about:blank'}
 function fs(){const f=document.getElementById('vf');(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}
-function route(){const id=location.hash.slice(1);const on=!!id;document.getElementById('home').style.display=on?'none':'block';document.getElementById('course').style.display=on?'block':'none';document.querySelector('.bar').style.display=on?'none':'flex';document.getElementById('net').style.display=on||filt!=='all'?'none':'block';if(on){tab='11501';course(id)}else home();scrollTo(0,0)}
+function route(){const id=location.hash.slice(1);const on=!!id;document.getElementById('home').style.display=on?'none':'block';document.getElementById('course').style.display=on?'block':'none';document.querySelector('.bar').style.display=on?'none':'flex';document.getElementById('net').style.display=on||filt!=='all'?'none':'block';if(on){const cc=COURSES.find(x=>x.id===id);tab=cc?[...SEMS].reverse().map(m=>m.k).find(k=>(cc.open[k]||[]).length)||'11501':'11501';course(id)}else home();scrollTo(0,0)}
 document.getElementById('chips').innerHTML=`<button class="chip on" style="--c:#334155" data-k="all"><span class="zh">全部</span><span class="enl">All</span></button>`+Object.entries(TYPES).map(([k,T])=>`<button class="chip" style="--c:${T.c}" data-k="${k}"><span class="zh">${T.icon} ${T.name}</span><span class="enl">${T.en}</span></button>`).join('');
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filt=b.dataset.k;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));home()});
 document.getElementById('q').oninput=home;addEventListener('hashchange',route);route();
