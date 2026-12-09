@@ -70,23 +70,23 @@ const TYPES={
  auto:{name:'自動化與物聯網',en:'Automation & AIoT',icon:'⚙️',c:'#0f766e'},
  sec:{name:'資訊安全',en:'Information Security',icon:'🛡️',c:'#dc2626'},
  learn:{name:'專題與學習',en:'Projects & Learning',icon:'🎓',c:'#ca8a04'}};
-/* ===== 課程與單元：url 留空＝建置中，之後填入檔名或網址即可 ===== */
 /* ===== 學期與檔名規則 =====
-   各週網頁檔名：學期代碼_課程代碼_W週次.html，例如 11501_Calculus_W14.html、11502_Calculus_W01.html
+   各週網頁路徑：資料夾/學期代碼_課程代碼_W週次.html，例如 Calculus/11502_Calculus_W00.html
    11501＝115 學年度上學期、11502＝115 學年度下學期
-   已上傳的週次填在 open，例如 open:{'11501':[14,15]}；週主題可填在 titles（可省略）。 */
+   已上傳的週次填在 open，例如 open:{'11501':[14,15]}；週主題可填在 titles（可省略）。
+   教材資料夾填在 dir；W00 教材只有在 open 包含 0 時顯示。 */
 const SEMS=[{k:'11501',name:'115 學年度上學期',en:'Fall'},{k:'11502',name:'115 學年度下學期',en:'Spring'}];
 const NWEEK=18;
-const fileOf=(c,sem,n)=>`${sem}_${c.code}_W${String(n).padStart(2,'0')}.html`;
-const C=(id,type,name,en,code,o={})=>({id,type,name,en,code,open:o.open||{},titles:o.titles||{},supp:o.supp||[]});
+const fileOf=(c,sem,n)=>`${c.dir?c.dir+'/':''}${sem}_${c.code}_W${String(n).padStart(2,'0')}.html`;
+const C=(id,type,name,en,code,o={})=>({id,type,name,en,code,dir:o.dir||'',open:o.open||{},titles:o.titles||{},supp:o.supp||[]});
 const COURSES=[
  C('bigdata','data','大數據分析','Big Data Analytics','BigData'),
  C('python','data','Python 程式設計','Python Programming','Python'),
- C('calculus','math','微積分','Calculus','Calculus'),
- C('prob','math','機率','Probability','Probability',{open:{'11501':[13]},titles:{'11501':{13:'特徵函數互動實驗室'}}}),
+ C('calculus','math','微積分','Calculus','Calculus',{dir:'Calculus',open:{'11502':[0]},titles:{'11502':{0:'微積分數值實驗室'}}}),
+ C('prob','math','機率','Probability','Probability',{dir:'Probability',open:{'11501':[13,14,15,16]},titles:{'11501':{13:'特徵函數互動實驗室',14:'特徵函數互動實驗室',15:'條件期望值互動實驗室',16:'條件期望值互動實驗室'}}}),
  C('mobile','mobile','行動終端程式設計','Mobile Programming','Mobile'),
- C('digital','hw','數位邏輯','Digital Logic','DigitalLogic',{open:{'11501':[14,15,16,17]},
-   titles:{'11501':{14:'實習十一　脈波產生電路（Tinkercad 互動範例）',15:'實習十二　非同步計數器之設計（Tinkercad 互動範例）',16:'實習十五　並聯載入與移位暫存計數器（Tinkercad 互動範例）',17:'實習十四　序向邏輯電路之設計（Tinkercad 互動範例）'}},
+ C('digital','hw','數位邏輯','Digital Logic','Digital_Logic',{dir:'Digital_Logic',open:{'11501':[14,15,16]},
+   titles:{'11501':{14:'實習十一　脈波產生電路（Tinkercad 互動範例）',15:'實習十二　非同步計數器之設計（Tinkercad 互動範例）',16:'實習十五　並聯載入與移位暫存計數器（Tinkercad 互動範例）'}},
    supp:[{label:'Tinkercad Circuits 官方網站',url:'https://www.tinkercad.com/circuits',kind:'web'}]}),
  C('llm','ai','大語言模型與資訊系統','LLMs & Information Systems','LLM'),
  C('os','sys','作業系統','Operating Systems','OS'),
@@ -116,8 +116,8 @@ function course(id){const c=COURSES.find(x=>x.id===id);if(!c){location.hash='';r
  let body;
  if(tab==='s'){body=c.supp.length?'<div class="wkgrid">'+c.supp.map((l,j)=>`<div class="wkc"><h4>${KIND[l.kind]||'🔗'} ${l.label}</h4><div class="lk"><button class="pv" onclick="pv('${l.url}','${l.label}')">👁 預覽</button><a class="go" href="${l.url}" target="_blank">↗ 開啟</a></div></div>`).join('')+'</div>':'<div class="empty">補充資料建置中</div>'}
  else{const op=c.open[tab]||[],tt=c.titles[tab]||{},sm=SEMS.find(m=>m.k===tab);
-  body=`<div class="prog">${sm.name}：已開放 ${op.length} / ${NWEEK} 週　｜　點選週次方塊，教材會顯示在下方</div><div class="wkgrid2">`+
-  Array.from({length:NWEEK},(_,i)=>{const n=i+1,on=op.includes(n),t=tt[n]||'';
+  body=`<div class="prog">${sm.name}：已開放 ${op.filter(n=>n>0).length} / ${NWEEK} 週${op.includes(0)?'，另有 W00 教材':''}　｜　點選週次方塊，教材會顯示在下方</div><div class="wkgrid2">`+
+  [...(op.includes(0)?[0]:[]),...Array.from({length:NWEEK},(_,i)=>i+1)].map(n=>{const on=op.includes(n),t=tt[n]||'';
    return`<button class="wkb ${on?'on':'off'}" id="wk${n}" ${on?`onclick="openWk(${n})"`:'disabled'} title="${on?'點選開啟':'教材建置中'}"><span class="n">W${String(n).padStart(2,'0')}</span><span class="t">${t||(on?'本週教材':'建置中')}</span></button>`}).join('')+'</div>'}
  document.getElementById('units').innerHTML=`<div class="tabs">${tabs}</div>`+body;closeV()}
 function openWk(n){const c=window._c,t=(c.titles[tab]||{})[n]||'';document.querySelectorAll('.wkb').forEach(b=>b.classList.toggle('sel',b.id==='wk'+n));pv(fileOf(c,tab,n),`第 ${n} 週${t?'　'+t:''}`)}
