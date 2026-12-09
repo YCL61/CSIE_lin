@@ -69,7 +69,8 @@ const TYPES={
  sys:{name:'系統與網路管理',en:'Systems & Networking',icon:'🖥️',c:'#16a34a'},
  auto:{name:'自動化與物聯網',en:'Automation & AIoT',icon:'⚙️',c:'#0f766e'},
  sec:{name:'資訊安全',en:'Information Security',icon:'🛡️',c:'#dc2626'},
- learn:{name:'專題與學習',en:'Projects & Learning',icon:'🎓',c:'#ca8a04'}};
+ learn:{name:'專題與學習',en:'Projects & Learning',icon:'🎓',c:'#ca8a04'},
+ edu:{name:'教育與跨域',en:'Education & Interdisciplinary Studies',icon:'📚',c:'#4f46e5'}};
 /* ===== 學期與檔名規則 =====
    各週網頁路徑：資料夾/學期代碼_課程代碼_W週次.html，例如 Calculus/11502_Calculus_W00.html
    11501＝115 學年度上學期、11502＝115 學年度下學期
@@ -78,7 +79,7 @@ const TYPES={
 const SEMS=[{k:'11501',name:'115 學年度上學期',en:'Fall'},{k:'11502',name:'115 學年度下學期',en:'Spring'}];
 const NWEEK=18;
 const fileOf=(c,sem,n)=>`${c.dir?c.dir+'/':''}${sem}_${c.code}_W${String(n).padStart(2,'0')}.html`;
-const C=(id,type,name,en,code,o={})=>({id,type,name,en,code,dir:o.dir||'',open:o.open||{},titles:o.titles||{},supp:o.supp||[]});
+const C=(id,type,name,en,code,o={})=>({id,type,name,en,code,color:o.color||'',dir:o.dir||'',open:o.open||{},titles:o.titles||{},supp:o.supp||[]});
 const COURSES=[
  C('bigdata','data','大數據分析','Big Data Analytics','BigData'),
  C('python','data','Python 程式設計','Python Programming','Python'),
@@ -96,7 +97,14 @@ const COURSES=[
  C('aiot','auto','AIoT','Artificial Intelligence of Things','AIoT'),
  C('infosec','sec','資訊安全','Information Security','InfoSec'),
  C('project','learn','專題製作','Capstone Project','Project'),
- C('study','learn','學習方法','Learning Methods','StudySkills')];
+ C('study','learn','學習方法','Learning Methods','StudySkills'),
+ C('sem','edu','結構方程式','Structural Equation Modeling','SEM',{color:'#4f46e5'}),
+ C('research','edu','教育研究法','Educational Research Methods','EduResearch',{color:'#0f766e'}),
+ C('quant','edu','量化與統計分析','Quantitative & Statistical Analysis','QuantAnalysis',{color:'#059669'}),
+ C('curriculum','edu','課程設計','Curriculum Design','CurriculumDesign',{color:'#ea580c'}),
+ C('ai-intro','edu','人工智慧概論','Introduction to Artificial Intelligence','IntroAI',{color:'#9333ea'}),
+ C('edtech','edu','教育科技概論','Introduction to Educational Technology','EdTech',{color:'#0284c7'}),
+ C('esg','edu','ESG','Environmental, Social & Governance','ESG',{color:'#65a30d'})];
 const KIND={web:'🌐',pdf:'📄',ppt:'📊',video:'🎬',code:'💻'};
 const nLinks=c=>SEMS.reduce((s,m)=>s+(c.open[m.k]||[]).length,0);
 /* 課程間關聯（可自行增修） */
@@ -106,11 +114,11 @@ function home(){const nv=document.getElementById('net');if(nv)nv.style.display=(
  for(const k in TYPES){if(filt!=='all'&&filt!==k)continue;const T=TYPES[k];
   const list=COURSES.filter(c=>c.type===k&&(!q||JSON.stringify(c).toLowerCase().includes(q)));if(!list.length)continue;
   h+=`<div class="sec" style="--c:${T.c}"><div class="ic">${T.icon}</div><h2>${T.name}</h2><small>${list.length} 門課程</small></div><div class="grid">`+
-  list.map(c=>{const ok=nLinks(c);return`<div class="card" style="--c:${T.c}" onclick="location.hash='${c.id}'"><span class="badge">${T.name}</span><h3>${c.name}</h3><div class="en">${c.en}</div><div class="st">${ok?`已開放 <b>${ok}</b> 週教材`:'教材建置中'}</div></div>`}).join('')+'</div>'}
+  list.map(c=>{const ok=nLinks(c);return`<div class="card" style="--c:${c.color||T.c}" onclick="location.hash='${c.id}'"><span class="badge">${T.name}</span><h3>${c.name}</h3><div class="en">${c.en}</div><div class="st">${ok?`已開放 <b>${ok}</b> 週教材`:'教材建置中'}</div></div>`}).join('')+'</div>'}
  document.getElementById('home').innerHTML=h||'<div class="empty">找不到符合的課程</div>'}
 let tab='11501';
 function course(id){const c=COURSES.find(x=>x.id===id);if(!c){location.hash='';return}const T=TYPES[c.type];window._c=c;
- const box=document.getElementById('course');box.style.setProperty('--c',T.c);
+ const box=document.getElementById('course');box.style.setProperty('--c',c.color||T.c);
  document.getElementById('hero').innerHTML=`<div style="opacity:.85">${T.icon} ${T.name}</div><h2>${c.name}</h2><p>${c.en}</p>`;
  const tabs=SEMS.map(m=>`<button class="tab ${tab===m.k?'on':''}" onclick="tab='${m.k}';course('${c.id}')">📅 ${m.name}<small>（${(c.open[m.k]||[]).length} 週）</small></button>`).join('')+`<button class="tab ${tab==='s'?'on':''}" onclick="tab='s';course('${c.id}')">📎 補充資料（${c.supp.length}）</button>`;
  let body;
@@ -132,7 +140,7 @@ document.getElementById('q').oninput=home;addEventListener('hashchange',route);r
 (function(){const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),info=document.getElementById('info');let W=0,H=0,dpr=1;
  const N=[],E=[];const byId={};
  for(const k in TYPES){const n={id:'T_'+k,type:k,hub:true,label:TYPES[k].icon+' '+TYPES[k].name,en:TYPES[k].en,r:22,c:TYPES[k].c};N.push(n);byId[n.id]=n}
- COURSES.forEach(c=>{const n={id:c.id,type:c.type,label:c.name,en:c.en,r:13,c:TYPES[c.type].c,course:c};N.push(n);byId[n.id]=n;E.push({a:byId['T_'+c.type],b:n,hub:true})});
+ COURSES.forEach(c=>{const n={id:c.id,type:c.type,label:c.name,en:c.en,r:13,c:c.color||TYPES[c.type].c,course:c};N.push(n);byId[n.id]=n;E.push({a:byId['T_'+c.type],b:n,hub:true})});
  LINKS.forEach(([a,b,t])=>{if(byId[a]&&byId[b])E.push({a:byId[a],b:byId[b],t})});
  const keys=Object.keys(TYPES);
  function size(){const r=cv.getBoundingClientRect();dpr=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
