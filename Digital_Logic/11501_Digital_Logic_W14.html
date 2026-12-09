@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>實習十一 脈波產生電路｜Tinkercad 模擬範例圖</title>
+<style>
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;background:#eef1f5;color:#1f2937;font-size:18px}
+header{background:#1e3a5f;color:#fff;padding:14px 24px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 24px;background:#fff;border-bottom:1px solid #ccd;position:sticky;top:0;z-index:5}
+nav button{font-size:16px;padding:8px 14px;border:1px solid #94a3b8;background:#f8fafc;border-radius:8px;cursor:pointer;font-family:inherit}
+nav button.on{background:#f97316;color:#fff;border-color:#f97316}
+main{padding:16px 24px;max-width:1400px;margin:auto}
+.card{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 6px;font-size:24px}h3{margin:0 0 8px;font-size:20px;color:#1e3a5f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+svg.bb{width:100%;height:auto;background:#dfe6ee;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}
+.sw{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.scope{background:#222;border-radius:10px;padding:10px;color:#ddd}
+canvas{width:100%;background:#0b1a0b;border-radius:6px;display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.ctl button{font-size:17px;padding:8px 16px;border:0;border-radius:8px;cursor:pointer;font-family:inherit}
+.start{background:#22c55e;color:#fff}.stop{background:#ef4444;color:#fff}
+select,input[type=range]{font-size:16px}
+.meas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.meas div{background:#111;border-radius:6px;padding:6px;text-align:center;font-size:15px}.meas b{display:block;font-size:20px;color:#facc15}
+.guide{background:#eff6ff;border-left:5px solid #2563eb;border-radius:8px;padding:10px 16px;margin-top:10px}.guide ol{margin:4px 0;padding-left:22px}.guide li{margin:6px 0;line-height:1.6}
+.note{background:#fff7ed;border-left:5px solid #f97316;padding:8px 12px;font-size:15px;margin-top:8px}
+ol.steps li{margin:6px 0}
+.pin{cursor:pointer}.pin:hover{fill:#f97316}
+svg .lb{paint-order:stroke;stroke:#fff;stroke-width:4px}
+#tip{position:fixed;background:#111;color:#fff;padding:4px 8px;border-radius:6px;font-size:15px;pointer-events:none;display:none;z-index:9}
+</style></head><body>
+<header><h1>電子學實習十一　脈波產生電路｜Tinkercad 模擬範例圖</h1><p>Tinkercad 沒有 NE555 → 以 74HC14 施密特反相器取代；VCC = +5 V</p></header>
+<nav id="nav"></nav>
+<main>
+<div class="card"><h2 id="title"></h2><div id="desc"></div></div>
+<div class="card"><h3>麵包板接線圖（滑鼠停在 IC 腳位可看名稱）</h3><div id="bb"></div><div id="slider"></div><div class="guide"><h3>📖 讀圖重點</h3><ol id="guide"></ol></div></div>
+<div class="grid">
+<div class="card"><h3>接線表</h3><div id="wires"></div></div>
+<div class="card"><h3 id="thTitle">理論預期</h3><div id="theory"></div></div>
+</div>
+<div class="card scope" id="scopeCard"><h3 style="color:#fff">示波器</h3>
+<div class="ctl"><button id="run" class="start">▶ Start Simulation</button>
+<label>Time/Div <select id="tdiv"><option value="0.0001">0.1 ms</option><option value="0.0002">0.2 ms</option><option value="0.0005" selected>0.5 ms</option><option value="0.001">1 ms</option><option value="0.002">2 ms</option><option value="0.005">5 ms</option></select></label>
+<label>Volts/Div <select id="vdiv"><option value="1">1 V</option><option value="2" selected>2 V</option><option value="5">5 V</option></select></label>
+<span id="legend"></span></div>
+<canvas id="cv" width="1200" height="420"></canvas>
+<div class="meas" id="meas"></div>
+<div class="note" style="color:#333">數值為量級估計，實際以 Tinkercad 模擬為準；74HC14 振盪係數約 0.405（單電阻）或 0.57（加二極體），不是 NE555 的 0.693。</div>
+</div>
+<div class="card" id="flow"><h3>Tinkercad 操作流程</h3><ol class="steps">
+<li><b>建立電路：</b>登入 tinkercad.com → Circuits → Create new Circuit。</li>
+<li><b>放置元件：</b>搜尋 Breadboard、Power Supply、Resistor、Ceramic Capacitor、Diode、Potentiometer、74HC14、74HC93、Oscilloscope。</li>
+<li><b>供電：</b>Power Supply 設 5 V；紅線接上排外側列（+，紅線標示），黑線接上排內側列（−，藍線標示）；上、下同極性電源軌以跳線相連。</li>
+<li><b>接線：</b>從元件腳位拖曳到目標孔即成導線；滑鼠停在 IC 腳位會顯示腳位名稱，可核對腳號。</li>
+<li><b>量測：</b>示波器探針接測點、GND 接地，按 Start Simulation，調整 Time/Div 與 Volts/Div 直到波形穩定。</li></ol>
+<p style="font-size:15px">HC 系列電源 2～6 V；輸入腳不可浮接，未用輸入接 VCC 或 GND。</p></div>
+</main><div id="tip"></div>
+<script>
+const P14=['','1A','1Y','2A','2Y','3A','3Y','GND','4Y','4A','5Y','5A','6Y','6A','VCC'];
+const P93=['','CKB','R0(1)','R0(2)','NC','VCC','NC','NC','QC','QB','GND','QD','QA','NC','CKA'];
+const PL=['','OUT1（→R）','IN1−（2VCC/3）','IN1+（Vin 腳6）','GND','IN2+（VCC/3）','IN2−（Vin 腳2）','OUT2（→S）','VCC'];
+const P02=['','1Y＝Q','1A＝R','1B＝Q′','2Y＝Q′','2A＝S','2B＝Q','GND','3A','3B','3Y','4A','4B','4Y','VCC'];
+let latch={Q:false,vin:2.5};
+const ROWS={a:80,b:100,c:120,d:140,e:160,f:200,g:220,h:240,i:260,j:280};
+const X=c=>40+c*22, Y=r=>ROWS[r];
+const RAIL={top5:30,topG:48,gnd:316,bot5:334};
+const C='#f97316',Yl='#eab308',R='#dc2626',K='#111',G='#16a34a',B='#2563eb';
+const EX=[
+{id:'f1',tab:'圖11-1 內部方塊',title:'圖 11-1 對應：NE555 內部方塊的 Tinkercad 接線（LM358＋74HC02＋NPN）',desc:'Tinkercad 沒有 555 內部方塊：以 LM358 當兩個比較器、74HC02 兩個 NOR 交叉耦合當正反器。拖動下方 Vin 滑桿，觀察正反器如何「設定／清除／保持」。未用的 NOR 閘腳在 Tinkercad 可空接。',type:'blk'},
+{id:'f2',tab:'圖11-2 振盪器',title:'圖 11-2 對應：74HC14 RC 振盪器（R = 10 kΩ、C = 0.1 µF）',desc:'電容在兩個門檻之間反覆充放電，輸出隨之翻轉，產生方波。',type:'rc',R:10e3},
+{id:'f4',tab:'圖11-4 加二極體',title:'圖 11-4 對應：74HC14 加二極體（RA = RB = 10 kΩ）',desc:'單一 R 拆成兩條路：DA＋RA 負責充電（輸出高）、DB＋RB 負責放電（輸出低）。',type:'dio',RA:10e3,RB:10e3},
+{id:'f5',tab:'圖11-5 除2計數',title:'圖 11-5 對應：74HC14 串接 74HC93 除 2 計數器（RB = 3.3 kΩ）',desc:'RB 改 3.3 kΩ，讓時脈 D′ 不等於 50%；74HC93 在每個下降緣翻轉 QA，得到精確 50% 方波。',type:'dio',RA:10e3,RB:3.3e3,div:true},
+{id:'f6',tab:'圖11-6 R可調',title:'圖 11-6 對應：74HC14 振盪器（R 改 100 kΩ 電位器）',desc:'電位器接 A 端與滑動端，B 端空接。從 R ≈ 10 kΩ 開始調；R 太小頻率過高，示波器不易看清。',type:'rc',R:10e3,pot:'R'},
+{id:'f8',tab:'圖11-8 RA可調',title:'圖 11-8 對應：74HC14 加二極體（RA 為 100 kΩ 電位器、RB = 10 kΩ）',desc:'調整 RA 使 RA ≈ RB，觀察 D 是否接近 50%。RA 越大 → TH 越長 → D 越大。',type:'dio',RA:10e3,RB:10e3,pot:'RA'},
+{id:'f10',tab:'圖11-10 完整',title:'圖 11-10 對應：74HC14（RA 可調）串接 74HC93 除 2',desc:'振盪器同圖 11-8（RA 為電位器），RB = 3.3 kΩ；74HC93 部分同圖 11-5。Tinkercad 示波器只有 2 通道：可再放第二台示波器，或分兩次量測。',type:'dio',RA:10e3,RB:3.3e3,div:true,pot:'RA'}];
+const GUIDE={"f1": ["<b>先找電源：</b>左側紅、黑跳線把上下同極性電源軌連通；LM358 腳 8、74HC02 腳 14 由紅線接 +5V，兩顆 IC 的 GND 腳由黑線接 GND。", "<b>① 分壓器（下方 3 只 5K）：</b>由 +5V 串到 GND，兩個接點分出 2VCC/3（青線 → LM358 腳 2）與 VCC/3（紫線 → LM358 腳 5）。", "<b>Vin（黃線）：</b>右上電位器的滑動端同時接到 LM358 腳 3 與腳 6，相當於 555 的腳 6 與腳 2 短接。", "<b>②③ 比較器輸出：</b>橘線 R 由 LM358 腳 1 → 74HC02 腳 2；棕線 S 由 LM358 腳 7 → 74HC02 腳 5。", "<b>④ 正反器：</b>綠線 Q（腳 1 → 腳 6）與灰線 Q′（腳 4 → 腳 3）交叉回授，這就是「記憶」。", "<b>⑤ 輸出：</b>Q 經 330Ω 點亮 LED（＝腳 3）；Q′ 經 1KΩ 推 NPN，集極＝腳 7。拖動 Vin 滑桿，對照右側狀態表與 LED。"], "f2": ["<b>電源：</b>74HC14 腳 14 → +5V、腳 7 → GND；IC 跨在中央溝槽，缺口朝左，左下為腳 1。", "<b>回授路徑：</b>橘線把腳 2（1Y 輸出）帶到 R，R 另一端由黃線回到腳 1（1A 輸入），形成反相回授。", "<b>電容 C：</b>由腳 1 那一直列接到 GND；腳 1 的電壓就是電容電壓。", "<b>探棒：</b>① 量電容電壓（三角形般的指數曲線，在 2～3 V 之間來回）；② 量輸出方波（0／5 V）。", "<b>看波形：</b>① 上升時 ② 為高態，① 下降時 ② 為低態；充放電都經同一個 R，所以 TH ≈ TL，D ≈ 50%。"], "f4": ["<b>與圖 11-2 的差別：</b>單一 R 拆成兩條路，輸出節點（橘線右端那一直列）分出上、下兩路。", "<b>充電路徑（上）：</b>DA 陽極在輸出節點 → RA → 腳 1 節點；輸出高態時導通，決定 TH。", "<b>放電路徑（下）：</b>RB → DB，DB 色環（陰極）朝輸出節點；輸出低態時導通，決定 TL。", "<b>二極體方向：</b>看色環端！DA 色環朝 RA、DB 色環朝輸出，接反就無法振盪或 D 不對。", "<b>看波形：</b>RA = RB 時，① 的上升與下降時間相同，② 約 50%；係數為 0.57（含二極體壓降）。"], "f5": ["<b>左半（74HC14）：</b>同圖 11-4，但 RB 改 3.3K → 放電較快，TL 變短，② 的 D′ 約 75%。", "<b>連接兩顆 IC：</b>橘線由 74HC14 腳 2 往上繞到 74HC93 腳 14（CKA），輸出作為時脈。", "<b>74HC93 電源：</b>腳 5 接 +5V（紅線）、腳 10 接 GND（黑線）——注意不是常見的腳 14／7！", "<b>清除腳：</b>腳 1（CKB）、腳 2、3（R0）接 GND，計數器才不會被清除。", "<b>看波形：</b>③ 只在 ② 的下降緣翻轉；③ 的週期 = 2 × ②，且高、低態各占 ② 的一整個週期，所以 D 必為 50%。"], "f6": ["<b>與圖 11-2 的差別：</b>固定 R 換成 100KΩ 電位器，只接 A 端與滑動端，B 端空接（變成可變電阻）。", "<b>電位器怎麼看：</b>藍色方塊下方兩支灰腳：左為 A 端（接輸出節點），右為滑動端（接黃線回腳 1）。", "<b>操作：</b>拖動上方滑桿模擬旋轉電位器，觀察右側 f 與示波器波形變化。", "<b>看波形：</b>R 變大 → 充放電都變慢 → 波形變寬、f 下降；但 TH、TL 同步變化，D 維持約 50%。", "<b>建議：</b>從 10 kΩ 開始，R 太小頻率太高，需把 Time/Div 調小才看得清。"], "f8": ["<b>與圖 11-6 的差別：</b>加回 DA、DB 兩條路，且只有充電路徑的 RA 是電位器，RB 固定 10K。", "<b>電位器位置：</b>RA 電位器位於上方（DA 之後），只影響 TH；下方 RB＋DB 決定 TL，不受滑桿影響。", "<b>操作：</b>拖動滑桿使 RA ≈ RB（10 kΩ），D 最接近 50%。", "<b>看波形：</b>RA 越大 → ① 上升段越長 → ② 高態越寬 → D 越大（RA = 100K 時 D ≈ 91%）。"], "f10": ["<b>完整電路：</b>左邊是圖 11-8 的振盪器（RA 可調、RB = 3.3K），右邊是圖 11-5 的 74HC93 除 2。", "<b>三支探棒：</b>① 電容電壓、② 振盪輸出（74HC14 腳 2）、③ 74HC93 腳 12（QA）。", "<b>操作：</b>拖動 RA 滑桿，② 的 D′ 會跟著變，但 ③ 始終維持 50%。", "<b>看波形：</b>對齊 ② 的每個下降緣，③ 在該處翻轉一次；③ 的頻率永遠是 ② 的一半。", "<b>Tinkercad 實作：</b>示波器只有 2 通道，可再放一台，或分兩次量測（①② 一次、②③ 一次）。"]};
+const Cap=0.1e-6;let cur=EX[1],running=false,t0=0,phase=0;
+function fmtR(r){return r>=1000?(r/1000).toFixed(r<10000?1:0)+' kΩ':r.toFixed(0)+' Ω'}
+function fmtT(s){return s>=1e-3?(s*1e3).toFixed(3)+' ms':(s*1e6).toFixed(0)+' µs'}
+function fmtF(f){return f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(0)+' Hz'}
+function timing(e){if(e.type==='rc'){const k=Math.log(1.5);return{TH:k*e.R*Cap,TL:k*e.R*Cap,Vh:5,Vl:0}}
+ const k=Math.log(2.3/1.3);return{TH:k*e.RA*Cap,TL:k*e.RB*Cap,Vh:4.3,Vl:0.7}}
+function hole(c,r){return[X(c),Y(r)]}
+function ln(x1,y1,x2,y2,col,w=4){return`<polyline points="${x1},${y1} ${x2},${y2}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`}
+function pl(pts,col){return`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke="${col}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="4" fill="${col}"/><circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="${col}"/>`}
+function res(a,b,label,pot,t=0.5){const[x1,y1]=a,[x2,y2]=b,mx=x1+(x2-x1)*t,my=y1+(y2-y1)*t,ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+ let s=pot?'':ln(x1,y1,x2,y2,'#888',3);
+ if(pot){const by=my-30;s+=ln(x1,y1,mx-12,by+14,'#888',3)+ln(x2,y2,mx+12,by+14,'#888',3)+ln(mx,by+14,mx,by+24,'#888',3)+`<g transform="translate(${mx},${by})"><rect x="-22" y="-16" width="44" height="32" rx="4" fill="#1d4ed8"/><circle r="11" fill="#e5e7eb"/><line x1="0" y1="0" x2="7" y2="-8" stroke="#111" stroke-width="3"/></g><text x="${mx-30}" y="${by+30}" font-size="10" fill="#1d4ed8" text-anchor="middle">A端</text><text x="${mx+34}" y="${by+30}" font-size="10" fill="#1d4ed8" text-anchor="middle">滑動端</text><text x="${mx}" y="${by+36}" font-size="10" fill="#64748b" text-anchor="middle">B空接</text>`;}
+ else s+=`<g transform="translate(${mx},${my}) rotate(${ang})"><rect x="-22" y="-8" width="44" height="16" rx="7" fill="#e8c890" stroke="#8a6d3b"/><rect x="-14" y="-8" width="5" height="16" fill="${label.includes('3.3')?'#f97316':'#8b4513'}"/><rect x="-6" y="-8" width="5" height="16" fill="#111"/><rect x="2" y="-8" width="5" height="16" fill="${label.includes('3.3')?'#f97316':'#f97316'}"/><rect x="12" y="-8" width="4" height="16" fill="#d4af37"/></g>`;
+ const rb=label.startsWith("RB");s+=`<text x="${rb?mx+30:mx}" y="${(pot?my-52:rb?my+5:my-18)}" font-size="13" text-anchor="${rb?"start":"middle"}" font-weight="bold" class="lb">${label}</text>`;return s}
+function dio(a,b,label){const[x1,y1]=a,[x2,y2]=b,mx=(x1+x2)/2,my=(y1+y2)/2,ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+ return ln(x1,y1,x2,y2,'#888',3)+`<g transform="translate(${mx},${my}) rotate(${ang})"><rect x="-16" y="-6" width="32" height="12" rx="3" fill="#b45309"/><rect x="8" y="-6" width="5" height="12" fill="#ddd"/></g><text x="${mx}" y="${my-12}" font-size="13" text-anchor="middle" font-weight="bold">${label}</text>`}
+function cap(a,b,label){const[x1,y1]=a,[x2,y2]=b;const mx=(x1+x2)/2-16,my=(y1+y2)/2;
+ return ln(x1,y1,mx,my-8,'#888',3)+ln(x2,y2,mx,my+8,'#888',3)+`<ellipse cx="${mx}" cy="${my}" rx="12" ry="10" fill="#3b82f6"/><text x="${mx+18}" y="${my+30}" font-size="13" font-weight="bold" class="lb">${label}</text>`}
+function ic(s,name,pins,n){const h=n/2;let o=`<rect x="${X(s)-12}" y="${Y('e')+6}" width="${22*(h-1)+24}" height="28" rx="3" fill="#2b2b2b"/><path d="M ${X(s)-12} ${Y('e')+13} a 7 7 0 0 1 0 14" fill="#dfe6ee"/><text x="${X(s)+11*(h-1)}" y="${Y('e')+25}" fill="#fff" font-size="12" text-anchor="middle">${name}</text>`;
+ for(let p=1;p<=n;p++){const c=p<=h?s+p-1:s+n-p,y=p<=h?Y('f'):Y('e');
+  o+=`<rect class="pin" data-t="${name} 腳 ${p}：${pins[p]}" x="${X(c)-5}" y="${y-5}" width="10" height="10" fill="#c0c0c0" stroke="#555"/><text x="${X(c)}" y="${p<=h?y+20:y-9}" font-size="11" text-anchor="middle" fill="#b91c1c" font-weight="bold">${p}</text>`}return o}
+function probe(x,y,n,col){return`<circle cx="${x}" cy="${y}" r="11" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="#fff" font-weight="bold">${n}</text>`}
+function railsSvg(){let o=`<svg class="bb" viewBox="0 0 800 400"><rect x="20" y="16" width="720" height="332" rx="8" fill="#f5f5f0" stroke="#bbb"/>`;
+ o+=ln(30,RAIL.top5-9,730,RAIL.top5-9,R,1.5)+ln(30,RAIL.topG+9,730,RAIL.topG+9,B,1.5)+ln(30,RAIL.gnd-9,730,RAIL.gnd-9,B,1.5)+ln(30,RAIL.bot5+9,730,RAIL.bot5+9,R,1.5);
+ o+=`<rect x="30" y="${(Y('e')+Y('f'))/2-6}" width="700" height="12" fill="#d6d6cf"/>`;
+ for(let c=0;c<31;c++){for(const r in ROWS)o+=`<rect x="${X(c)-3}" y="${Y(r)-3}" width="6" height="6" fill="#444"/>`;
+  for(const y of[RAIL.top5,RAIL.topG,RAIL.gnd,RAIL.bot5])o+=`<rect x="${X(c)-3}" y="${y-3}" width="6" height="6" fill="#444"/>`;}
+ o+=`<text x="4" y="${RAIL.top5+5}" font-size="13" fill="${R}" font-weight="bold">+</text><text x="4" y="${RAIL.topG+5}" font-size="13" fill="${B}" font-weight="bold">−</text><text x="4" y="${RAIL.gnd+5}" font-size="13" fill="${B}" font-weight="bold">−</text><text x="4" y="${RAIL.bot5+5}" font-size="13" fill="${R}" font-weight="bold">+</text>`;
+ o+=`<text x="744" y="${RAIL.top5+5}" font-size="12" fill="${R}" font-weight="bold">+5V</text><text x="744" y="${RAIL.topG+5}" font-size="12" fill="${B}" font-weight="bold">GND</text><text x="744" y="${RAIL.gnd+5}" font-size="12" fill="${B}" font-weight="bold">GND</text><text x="744" y="${RAIL.bot5+5}" font-size="12" fill="${R}" font-weight="bold">+5V</text>`;
+ for(const r in ROWS)o+=`<text x="22" y="${Y(r)+4}" font-size="11" fill="#777">${r}</text>`;
+ // jumpers top<->bottom same polarity (left edge)
+ o+=pl([[X(0),RAIL.top5],[24,RAIL.top5],[24,RAIL.bot5],[X(0),RAIL.bot5]],R)+pl([[X(1),RAIL.topG],[30,RAIL.topG+14],[30,RAIL.gnd-14],[X(1),RAIL.gnd]],K);
+ // power supply: red -> top outer, black -> top inner
+ o+=`<rect x="560" y="366" width="170" height="28" rx="5" fill="#374151"/><text x="645" y="385" fill="#4ade80" font-size="14" text-anchor="middle">Power Supply 5.00 V</text>`;
+ o+=`<polyline points="600,366 600,358 786,358 786,8 ${X(29)},8 ${X(29)},${RAIL.top5}" stroke="${R}" stroke-width="4" fill="none"/><circle cx="${X(29)}" cy="${RAIL.top5}" r="4" fill="${R}"/>`;
+ o+=`<polyline points="690,366 690,362 794,362 794,4 ${X(28)},4 ${X(28)},${RAIL.topG}" stroke="${K}" stroke-width="4" fill="none"/><circle cx="${X(28)}" cy="${RAIL.topG}" r="4" fill="${K}"/>`;
+ return o}
+function npn(c,label){const x=X(c),y=Y('f');return`<path d="M ${x-20} ${y-6} h40 v-14 a20 20 0 0 0 -40 0 z" fill="#222"/><text x="${x}" y="${y-30}" text-anchor="middle" font-size="13" font-weight="bold">${label}</text><text x="${x-22}" y="${y+22}" font-size="11" fill="#b91c1c">C</text><text x="${x-4}" y="${y+22}" font-size="11" fill="#b91c1c">B</text><text x="${x+16}" y="${y+22}" font-size="11" fill="#b91c1c">E</text>`}
+function led(a,b,on){const[x1,y1]=a,[x2,y2]=b,mx=(x1+x2)/2;return ln(x1,y1,mx-6,y1-18,'#888',3)+ln(x2,y2,mx+6,y1-18,'#888',3)+(on?`<circle cx="${mx}" cy="${y1-30}" r="22" fill="#ff3b3b" opacity=".35"/>`:'')+`<path d="M ${mx-11} ${y1-18} v-14 a11 11 0 0 1 22 0 v14 z" fill="${on?'#ff2a2a':'#7f1d1d'}" stroke="#450a0a"/><text x="${mx}" y="${y1-50}" text-anchor="middle" font-size="13" font-weight="bold">LED（腳3）</text>`}
+function potV(c){const x=X(c+1),y=Y('a');return`<g><rect x="${x-34}" y="${y-30}" width="68" height="24" rx="4" fill="#1d4ed8"/><circle cx="${x}" cy="${y-18}" r="10" fill="#e5e7eb"/><line x1="${x}" y1="${y-18}" x2="${x+6}" y2="${y-25}" stroke="#111" stroke-width="3"/></g>${ln(X(c),y,X(c),y-8,'#888',3)+ln(X(c+1),y,X(c+1),y-8,'#888',3)+ln(X(c+2),y,X(c+2),y-8,'#888',3)}<text x="${x+40}" y="${y-14}" font-size="13" font-weight="bold">Vin 電位器</text>`}
+function board1(st){let o=railsSvg();
+ // LM358 at col2 (DIP-8), 74HC02 at col12
+ o+=pl([hole(2,'a'),[X(2),RAIL.top5]],R)+pl([hole(5,'j'),[X(5),RAIL.gnd]],K);
+ o+=pl([hole(12,'a'),[X(12),RAIL.top5]],R)+pl([hole(18,'j'),[X(18),RAIL.gnd]],K);
+ // divider
+ o+=res([X(7),RAIL.bot5],hole(8,'j'),'5K')+res(hole(8,'i'),hole(10,'i'),'5K')+res(hole(10,'j'),[X(10),RAIL.gnd],'5K');
+ o+=pl([hole(8,'h'),hole(3,'h')],'#06b6d4');
+ o+=pl([hole(10,'g'),[X(10),Y('g')-8],[X(6.5),Y('g')-8],[X(6.5),Y('d')],hole(5,'d')],'#9333ea');
+ // Vin pot
+ o+=potV(22)+pl([hole(22,'b'),[X(22),RAIL.top5]],R)+pl([hole(24,'b'),[X(24),RAIL.topG]],K);
+ o+=pl([hole(23,'c'),[X(23),Y('c')+6],[X(4),Y('c')+6],hole(4,'c')],Yl);
+ o+=pl([hole(4,'d'),[X(1.2),Y('d')],[X(1.2),Y('i')],hole(4,'i')],Yl);
+ // R (orange) OUT1->1A, S (brown) OUT2->2A
+ o+=pl([hole(2,'g'),[X(2),Y('g')+4],[X(13),Y('g')+4],hole(13,'g')],C);
+ o+=pl([hole(3,'b'),[X(3),Y('b')-6],[X(19.5),Y('b')-6],[X(19.5),Y('h')+6],[X(16),Y('h')+6],hole(16,'h')],'#92400e');
+ // Q green 1Y->2B ; Q' gray 2Y->1B
+ o+=pl([hole(12,'h'),[X(12),Y('h')-4],[X(17),Y('h')-4],hole(17,'h')],G);
+ o+=pl([hole(15,'i'),hole(14,'i')],'#6b7280');
+ // Q' ->1K -> NPN base ; Q -> 330 -> LED -> GND
+ o+=res(hole(15,'j'),hole(21,'j'),'1K',false,0.72);
+ o+=npn(21,'NPN')+pl([hole(22,'j'),[X(22),RAIL.gnd]],K)+`<text x="${X(20)}" y="${Y('j')+20}" font-size="12" text-anchor="middle" fill="#b91c1c" font-weight="bold">腳7</text>`;
+ o+=pl([hole(12,'j'),[X(12),300],[X(25),300],hole(25,'j')],G)+res(hole(25,'i'),hole(27,'i'),'330Ω')+led(hole(27,'h'),hole(28,'h'),st.Q)+pl([hole(28,'j'),[X(28),RAIL.gnd]],K);
+ o+=ic(2,'LM358',PL,8)+ic(12,'74HC02',P02,14);
+ return o+'</svg>'}
+function board(e){if(e.type==='blk')return board1(latch);let o=railsSvg();
+ o+=pl([[X(3),Y('a')],[X(3),RAIL.top5]],R)+pl([[X(9),Y('j')],[X(9),RAIL.gnd]],K);
+ if(e.type!=='none'){
+  o+=pl([hole(4,'h'),hole(12,'h')],C);
+  if(e.type==='rc'){o+=res(hole(12,'g'),hole(17,'g'),(e.pot?'R 電位器 100kΩ':'R 10kΩ'),e.pot);
+   o+=pl([hole(17,'i'),[X(17),Y('i')+8],[X(3),Y('i')+8],hole(3,'i')],Yl);}
+  else{o+=dio(hole(12,'g'),hole(14,'g'),'DA')+res(hole(14,'h'),hole(18,'h'),e.pot?'RA 電位器 100kΩ':'RA 10kΩ',e.pot);
+   o+=dio(hole(16,'i'),hole(12,'i'),'DB')+res(hole(16,'j'),hole(18,'j'),'RB '+fmtR(e.RB).replace(' ',''));
+   o+=pl([hole(18,'i'),[X(19),Y('i')],[X(19),Y('j')+14],[X(3),Y('j')+14],hole(3,'i')],Yl);}
+  o+=cap(hole(3,'j'),[X(2),RAIL.gnd],'C 0.1µF');
+  o+=probe(X(3)-16,Y('h'),'①','#ca8a04')+probe(X(4)+18,Y('j')+2,'②','#0891b2');}
+ o+=ic(3,'74HC14',P14,14);
+ if(e.div){const s=22;o+=ic(s,'74HC93',P93,14);
+  o+=pl([hole(4,'j'),[X(4),Y('j')+24],[X(21),Y('j')+24],[X(21),Y('c')],hole(22,'c')],C);
+  o+=pl([hole(22,'j'),[X(22),RAIL.gnd]],K)+pl([hole(23,'j'),[X(23),RAIL.gnd]],K)+pl([hole(24,'j'),[X(24),RAIL.gnd]],K);
+  o+=pl([hole(26,'i'),[X(26),Y('i')],[X(27),Y('i')],[X(27),Y('j')+18],[X(26.5),RAIL.bot5]],R);
+  o+=pl([hole(26,'b'),[X(27)+8,Y('b')],[X(27)+8,RAIL.topG]],K);
+  o+=probe(X(24),Y('a')-6,'③','#c026d3');}
+ return o+'</svg>'}
+function wireTable(e){if(e.type==='blk')return'<table><tr><th>線色</th><th>功能</th><th>接法</th></tr>'+[[R,'電源','LM358 腳8、74HC02 腳14 → +5V；電位器一端 → +5V'],[K,'接地','LM358 腳4、74HC02 腳7、NPN 射極、LED 陰極 → GND'],['#e8c890','① 分壓器','3 只 5KΩ 串聯於 +5V 與 GND 之間'],['#06b6d4','2VCC/3（青線）','分壓上節點 → LM358 腳2（IN1−）'],['#9333ea','VCC/3（紫線）','分壓下節點 → LM358 腳5（IN2+）'],[Yl,'Vin（腳2、6）','電位器滑動端 → LM358 腳3（IN1+）與腳6（IN2−）'],[C,'② 上比較器 → R（橘線）','LM358 腳1 → 74HC02 腳2（1A）'],['#92400e','③ 下比較器 → S（棕線）','LM358 腳7 → 74HC02 腳5（2A）'],[G,'④ Q（綠線）','74HC02 腳1（1Y）→ 腳6（2B）；並經 330Ω → LED（腳3 輸出）'],['#6b7280','④ Q′（灰線）','74HC02 腳4（2Y）→ 腳3（1B）；並經 1KΩ → NPN 基極'],['#222','⑤ 放電電晶體','NPN 集極＝腳7，射極 → GND']].map(r=>`<tr><td><span class="sw" style="background:${r[0]}"></span></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</table>';let rows=[[R,'74HC14 腳 14（VCC）','+5V（外側列，紅線標示）'],[K,'74HC14 腳 7（GND）','GND（內側列，藍線標示）'],['#999','電源供應器','紅線 → 上排外側（+）；黑線 → 上排內側（−）；上下同極性軌以跳線相連']];
+ if(e.type==='rc')rows.push([C,'腳 2（1Y）輸出','R 的一端'],[Yl,'R 的另一端','腳 1（1A）輸入'],['#3b82f6','C 0.1µF：腳 1','GND']);
+ if(e.type==='dio')rows.push([C,'腳 2（1Y）輸出','輸出節點'],['#b45309','DA 陽極 → 輸出節點；陰極 → RA','RA → 腳 1 節點（充電）'],['#b45309','DB 陰極（色環）→ 輸出節點；陽極 → RB','RB → 腳 1 節點（放電）'],[Yl,'RA／RB 匯合點','腳 1（1A）'],['#3b82f6','C 0.1µF：腳 1','GND']);
+ if(e.type==='none')rows.push(['#999','腳 1（1A）','輸入'],['#999','腳 2（1Y）','輸出']);
+ if(e.div)rows.push([C,'74HC14 腳 2（1Y）','74HC93 腳 14（CKA）'],[R,'74HC93 腳 5（VCC）','+5V'],[K,'74HC93 腳 10（GND）','GND'],[K,'74HC93 腳 1（CKB）、2、3（R0）','GND（不清除）'],['#c026d3','74HC93 腳 12（QA）','探棒 ③']);
+ if(e.type!=='none')rows.push(['#ca8a04','探棒 ①','電容電壓（腳 1）'],['#0891b2','探棒 ②','輸出 1Y（腳 2）']);
+ return'<table><tr><th>線色</th><th>從</th><th>到</th></tr>'+rows.map(r=>`<tr><td><span class="sw" style="background:${r[0]}"></span></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')+'</table>'+(e.div?'<p style="font-size:15px">74HC93 其餘腳（4、6、7、8、9、11、13）未用，可空接。</p>':'')}
+function theory(e){if(e.type==='blk')return latchPanel();if(e.type==='none')return'<p>此圖只示範腳位與電源接法，尚無振盪。</p><p>腳 14 → +5V；腳 7 → GND</p>';
+ const t=timing(e),T=t.TH+t.TL,f=1/T,D=t.TH/T*100;let s='<p style="font-size:15px">假設門檻 VT+≈3.0 V、VT−≈2.0 V</p>';
+ if(e.type==='rc')s+=`<p>TH ≈ TL ≈ 0.405 RC</p>`;else s+=`<p>TH ≈ 0.57 RA·C　TL ≈ 0.57 RB·C</p>`;
+ s+=`<table><tr><th>項目</th><th>②振盪輸出</th>${e.div?'<th>③ QA</th>':''}</tr><tr><td>TH</td><td>${fmtT(t.TH)}</td>${e.div?`<td>${fmtT(T)}</td>`:''}</tr><tr><td>TL</td><td>${fmtT(t.TL)}</td>${e.div?`<td>${fmtT(T)}</td>`:''}</tr><tr><td>週期 T</td><td>${fmtT(T)}</td>${e.div?`<td>${fmtT(2*T)}</td>`:''}</tr><tr><td>頻率 f</td><td>${fmtF(f)}</td>${e.div?`<td>${fmtF(f/2)}</td>`:''}</tr><tr><td>責任週期 D</td><td>${D.toFixed(1)}%</td>${e.div?'<td>50%</td>':''}</tr></table>`;
+ return s+'<p style="font-size:15px">以 VCC = 5 V、二極體壓降 0.7 V 估算。</p>'}
+function latchPanel(){const v=latch.vin,Rr=v>10/3,S=v<5/3;if(S)latch.Q=true;else if(Rr)latch.Q=false;const Q=latch.Q;
+ const st=S?'設定（Set）→ 輸出高':Rr?'清除（Reset）→ 輸出低':'中間帶 → 保持記憶';
+ return`<div class="ctl"><b>Vin（腳2、6）：</b><input id="vin" type="range" min="0" max="5" step="0.05" value="${v}" style="width:300px"><b style="font-size:22px;color:#1d4ed8">${v.toFixed(2)} V</b></div>
+ <p style="font-size:15px">下門檻 VCC/3 ≈ 1.67 V；上門檻 2VCC/3 ≈ 3.33 V</p>
+ <table><tr><th>訊號</th><th>狀態</th></tr><tr><td>下比較器 S（腳2 &lt; VCC/3）</td><td>${S?'高（1）':'低（0）'}</td></tr><tr><td>上比較器 R（腳6 &gt; 2VCC/3）</td><td>${Rr?'高（1）':'低（0）'}</td></tr>
+ <tr><td>正反器 Q／Q′</td><td>${Q?1:0}／${Q?0:1}</td></tr><tr><td>腳3 輸出（LED）</td><td style="color:${Q?'#dc2626':'#555'};font-weight:bold">${Q?'高態，LED 亮':'低態，LED 滅'}</td></tr>
+ <tr><td>腳7 放電電晶體</td><td>${Q?'截止（開路）':'導通（接地）'}</td></tr><tr><td>動作</td><td style="font-weight:bold">${st}</td></tr></table>
+ <p style="font-size:15px">口訣：低於 1/3 → 設定（輸出高）；高於 2/3 → 清除（輸出低）；中間帶 → 保持。試著由 0 V 慢慢升到 5 V，再慢慢降回 0 V，觀察 LED 在中間帶不會改變。</p>`}
+function bindVin(){const el=document.getElementById('vin');if(!el)return;el.oninput=ev=>{latch.vin=+ev.target.value;document.getElementById('theory').innerHTML=theory(cur);document.getElementById('bb').innerHTML=board(cur);bindVin()}}
+function sig(e,t){const m=timing(e),T=m.TH+m.TL,tt=((t%T)+T)%T;let vc,out;
+ if(tt<m.TH){const tau=m.TH/Math.log((m.Vh-2)/(m.Vh-3));vc=m.Vh-(m.Vh-2)*Math.exp(-tt/tau);out=5}
+ else{const tau=m.TL/Math.log((3-m.Vl)/(2-m.Vl));vc=m.Vl+(3-m.Vl)*Math.exp(-(tt-m.TH)/tau);out=0}
+ const qa=(Math.floor((t-m.TH)/T)%2+2)%2===0?5:0;return{vc,out,qa}}
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function draw(){const W=cv.width,H=cv.height,e=cur;ctx.fillStyle='#0b1a0b';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#1f4d1f';ctx.lineWidth=1;for(let i=0;i<=10;i++){ctx.beginPath();ctx.moveTo(i*W/10,0);ctx.lineTo(i*W/10,H);ctx.stroke()}
+ for(let i=0;i<=8;i++){ctx.beginPath();ctx.moveTo(0,i*H/8);ctx.lineTo(W,i*H/8);ctx.stroke()}
+ if(e.type==='none'||e.type==='blk'){ctx.fillStyle='#8f8';ctx.font='28px sans-serif';ctx.fillText('此圖為靜態邏輯示範，請用上方 Vin 滑桿操作',W/2-230,H/2);return}
+ if(!running){ctx.fillStyle='#8f8';ctx.font='28px sans-serif';ctx.fillText('按 ▶ Start Simulation 開始模擬',W/2-200,H/2);return}
+ const td=+tdiv.value,vd=+vdiv.value,span=td*10,chs=[['vc','#facc15'],['out','#22d3ee']];if(e.div)chs.push(['qa','#e879f9']);
+ const lane=H/chs.length,ppv=(H/8)/vd;
+ chs.forEach(([k,col],i)=>{const base=(i+1)*lane-8;ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.beginPath();
+  for(let x=0;x<=W;x++){const t=phase+x/W*span,v=sig(e,t)[k],y=base-v*ppv*(chs.length===3?0.6:0.8);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+  ctx.fillStyle=col;ctx.font='18px sans-serif';ctx.fillText(['① 電容電壓','② 輸出 1Y','③ QA'][i],8,i*lane+22);
+  if(k==='vc'){ctx.setLineDash([6,6]);ctx.strokeStyle='#888';for(const v of[2,3]){const y=base-v*ppv*(chs.length===3?0.6:0.8);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.fillStyle='#aaa';ctx.fillText(v===3?'VT+':'VT−',W-50,y-4)}ctx.setLineDash([])}});
+ ctx.fillStyle='#8f8';ctx.font='16px sans-serif';ctx.fillText(`Time/Div ${tdiv.selectedOptions[0].text}　Volts/Div ${vd} V`,W-330,H-8)}
+function loop(ts){if(running){if(!t0)t0=ts;phase=(ts-t0)/1000*(+tdiv.value)*2;draw();requestAnimationFrame(loop)}}
+function meas(){const e=cur,el=document.getElementById('meas');if(e.type==='none'||e.type==='blk'){el.innerHTML='';return}
+ const t=timing(e),T=t.TH+t.TL;el.innerHTML=[['TH',fmtT(t.TH)],['TL',fmtT(t.TL)],['T',fmtT(T)],['f',fmtF(1/T)],['D',(t.TH/T*100).toFixed(1)+'%']].map(a=>`<div>${a[0]}<b>${a[1]}</b></div>`).join('')+(e.div?`<div style="grid-column:span 5">③ QA：f = ${fmtF(1/T/2)}，D = 50%</div>`:'')}
+function render(){const e=cur;document.getElementById('guide').innerHTML=(GUIDE[e.id]||[]).map(x=>'<li>'+x+'</li>').join('');document.getElementById('title').textContent=e.title;document.getElementById('desc').textContent=e.desc;
+ document.getElementById('bb').innerHTML=board(e);document.getElementById('wires').innerHTML=wireTable(e);document.getElementById('theory').innerHTML=theory(e);
+ document.getElementById('legend').innerHTML=(e.type==='none'||e.type==='blk')?'':'<span style="color:#facc15">■ ①電容</span>　<span style="color:#22d3ee">■ ②輸出</span>'+(e.div?'　<span style="color:#e879f9">■ ③QA</span>':'');
+ meas();if(!running)draw();bindVin();
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===e.id))}
+function setupSlider(){const e=cur,sd=document.getElementById('slider');if(!e.pot){sd.innerHTML='';return}
+ const v=e[e.pot];sd.innerHTML=`<div class="ctl"><b>旋轉電位器 ${e.pot}：</b><input id="pot" type="range" min="1000" max="100000" step="500" value="${v}" style="width:360px"><span id="potv" style="font-size:20px;font-weight:bold;color:#1d4ed8">${fmtR(v)}</span></div>`;
+ document.getElementById('pot').oninput=ev=>{e[e.pot]=+ev.target.value;document.getElementById('potv').textContent=fmtR(e[e.pot]);document.getElementById('theory').innerHTML=theory(e);meas();if(!running)draw()}}
+const nav=document.getElementById('nav');EX.forEach(e=>{const b=document.createElement('button');b.textContent=e.tab;b.dataset.id=e.id;b.onclick=()=>{cur=e;render();setupSlider()};nav.appendChild(b)});
+const tdiv=document.getElementById('tdiv'),vdiv=document.getElementById('vdiv'),run=document.getElementById('run');
+run.onclick=()=>{running=!running;run.textContent=running?'■ Stop Simulation':'▶ Start Simulation';run.className=running?'stop':'start';if(running){t0=0;requestAnimationFrame(loop)}else draw()};
+tdiv.onchange=vdiv.onchange=()=>{if(!running)draw()};
+const tip=document.getElementById('tip');document.addEventListener('mousemove',ev=>{const t=ev.target.dataset&&ev.target.dataset.t;if(t){tip.style.display='block';tip.textContent=t;tip.style.left=ev.clientX+12+'px';tip.style.top=ev.clientY+12+'px'}else tip.style.display='none'});
+render();setupSlider();
+</script></body></html>

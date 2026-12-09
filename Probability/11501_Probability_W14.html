@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>特徵函數互動實驗室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday teaching tool for a projector: calm, exact, large type
+   IDEA a lecture-hall instrument: the complex plane as the blackboard, φ(t) as the moving pointer
+   PICTURE the unit circle with sample points e^{itX} and their centroid φ(t), redrawn live as sliders move
+   COLOUR white ground, ink #121212, slate #2e6f8e for real part, red #e3120b for imaginary part / accent; night #10191e
+   TYPE Noto Serif TC 700 titles + Noto Sans TC / Inter for text and numbers
+   LAYOUT red tab + title, one row of module tabs, then controls | big figure | readouts; phone stacks title, figure, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mut:light-dark(#56636b,#9fb0ba);--line:light-dark(#d6e0e5,#2a3b44);--panel:light-dark(#e9f0f3,#172329);--re:light-dark(#2e6f8e,#6fb7d8);--im:light-dark(#e3120b,#ff6b5e);--dot:light-dark(#2e6f8e55,#6fb7d855);--ok:light-dark(#1d7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans TC","Inter",system-ui,sans-serif;overflow-x:clip}
+.num,output,td{font-family:"Inter","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+header{padding:22px max(4vw,16px) 0;max-width:1400px;margin:0 auto}
+.tab-red{display:inline-block;background:var(--im);color:#fff;font-weight:700;padding:3px 12px;font-size:15px}
+h1{font:700 clamp(30px,4vw,46px)/1.08 "Noto Serif TC",serif;letter-spacing:-.01em;margin:10px 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 14px;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid var(--ink)}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;font-weight:500;border:1px solid transparent;border-bottom:0;min-height:44px;display:flex;align-items:center}
+nav a:hover{background:var(--panel)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--im);outline-offset:2px}
+main{max-width:1400px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+.view{display:none}.view.on{display:block}
+h2{font:700 clamp(24px,2.6vw,32px)/1.15 "Noto Serif TC",serif;margin:4px 0 6px}
+.lead{margin:0 0 14px;max-width:70ch;color:var(--mut)}
+.grid{display:grid;grid-template-columns:300px minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.ctl{background:var(--panel);padding:14px 16px;display:grid;gap:12px}
+.ctl h3,.card h3{margin:0;font-size:15px;color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.btn{font:500 15px/1.2 "Noto Sans TC",sans-serif;min-height:40px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--re);border-color:var(--re);color:#fff}
+.btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover,.chips button:hover{filter:brightness(1.08)}
+.sl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px}
+.sl label{font-size:16px}
+.sl output{font-weight:600;white-space:nowrap}
+.sl input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--im)}
+.formula{font-family:"Inter","Noto Sans TC",serif;font-size:clamp(19px,2vw,24px);padding:10px 14px;border-left:4px solid var(--im);background:var(--panel);margin-bottom:14px;overflow-x:auto;white-space:nowrap}
+.fig{position:relative;min-height:340px;border:1px solid var(--line);background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.sq{aspect-ratio:1/1;min-height:0;max-height:560px}
+.fig.short{min-height:280px}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--mut);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin-top:6px}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px}
+.legend i.dt{width:10px;height:10px;border-radius:50%}
+.cards{display:grid;gap:10px}
+.card{border:1px solid var(--line);padding:10px 14px}
+.big{font:600 clamp(22px,2.4vw,30px)/1.2 "Inter",sans-serif;white-space:nowrap}
+.cmp{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 14px;font-size:16px}
+.cmp b{font-weight:600;text-align:right;font-family:Inter,sans-serif;white-space:nowrap}
+.note{font-size:15px;color:var(--mut);margin:4px 0 0}
+.tag{display:inline-block;padding:2px 10px;font-weight:700;color:#fff;font-size:15px}
+.tag.ok{background:var(--ok)}.tag.bad{background:var(--im)}
+.re{color:var(--re)}.im{color:var(--im)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mut)}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+svg text{font:14px Inter,"Noto Sans TC",sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.k{fill:var(--ink);font-weight:600}
+footer{max-width:1400px;margin:0 auto;padding:0 max(4vw,16px) 30px;color:var(--mut);font-size:14px}
+@media(max-width:1100px){.grid{grid-template-columns:280px minmax(0,1fr)}.grid>.cards{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(14em,1fr))}}
+@media(max-width:700px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}.grid>.ctl{order:2}.grid>.pic{order:1}.grid>.cards{order:3}nav a{padding:8px 10px;font-size:15px}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<span class="tab-red">W13–W14 機率</span>
+<h1>特徵函數互動實驗室</h1>
+<p class="sub">拖動滑桿，即時看見 φ(t) = E[e<sup>itX</sup>] 的變化。所有數據皆為網頁即時隨機模擬產生。</p>
+<nav id="nav">
+<a href="#euler">先備：歐拉公式</a>
+<a href="#mgf">MGF 為何會失效</a>
+<a href="#lab">常見分配的特徵函數</a>
+<a href="#linear">線性轉換 Y=aX+b</a>
+<a href="#sum">獨立變數之和</a>
+<a href="#clt">選讀：CLT 橋樑</a>
+</nav>
+</header>
+<main>
+
+<section class="view" id="v-euler">
+<h2>e<sup>iθ</sup> 只會繞著單位圓轉，絕對值永遠是 1</h2>
+<p class="lead">歐拉公式 e<sup>iθ</sup> = cos θ + i·sin θ。拖動 θ，看點在複數平面上旋轉：實部是 cos θ，虛部是 sin θ。</p>
+<div class="grid">
+<div class="ctl">
+<div class="sl"><label for="th">角度 θ（弧度）</label><output id="tho"></output><input type="range" id="th" min="-6.2832" max="6.2832" step="0.01" value="0.8"></div>
+<button class="btn" id="play">播放旋轉</button>
+<p class="note">對照 MGF：e<sup>tx</sup> 在 t&gt;0 時隨 x 變大而爆炸；特徵函數把 t 換成 it，e<sup>itx</sup> 只在圓上繞，不會爆炸。</p>
+</div>
+<figure class="pic"><div class="fig sq"><svg id="eulerP"></svg></div></figure>
+<div class="cards">
+<div class="card"><h3>e<sup>iθ</sup></h3><div class="big" id="eV"></div></div>
+<div class="card"><h3>分解</h3><div class="cmp"><span class="re">實部 cos θ</span><b id="eC"></b><span class="im">虛部 sin θ</span><b id="eS"></b><span>|e<sup>iθ</sup>|</span><b id="eA"></b></div></div>
+<div class="card"><h3>記住三件事</h3><p class="note" style="color:var(--ink)">i² = −1；e<sup>iθ</sup> = cos θ + i sin θ；|e<sup>iθ</sup>| = 1</p></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-mgf">
+<h2>MGF 的積分可能發散，特徵函數永遠收斂</h2>
+<p class="lead">把積分（或級數）的上限 L 往外推，看部分和會不會停下來。縱軸為對數刻度：MGF 一路往上衝就是發散；特徵函數的大小永遠不超過 1。</p>
+<div class="grid">
+<div class="ctl">
+<h3>分配</h3>
+<div class="chips" id="mChips"></div>
+<div id="mPar"></div>
+<div class="sl"><label for="mt">MGF 的 t（實數）</label><output id="mto"></output><input type="range" id="mt" min="0" max="1" step="0.01" value="0.1"></div>
+<p class="note" id="mCond"></p>
+</div>
+<figure class="pic"><div class="fig"><svg id="mPart"></svg></div>
+<div class="legend"><span><i style="background:var(--im)"></i>MGF 部分積分 ∫e<sup>tx</sup>f(x)dx</span><span><i style="background:var(--re)"></i>特徵函數部分積分 |∫e<sup>itx</sup>f(x)dx|</span></div>
+<figcaption>橫軸：積分上限 L（幾何分配為加總項數）</figcaption></figure>
+<div class="cards">
+<div class="card"><h3>此 t 之下的 MGF</h3><div id="mTag"></div><div class="cmp" style="margin-top:6px"><span>部分和（L 最大處）</span><b id="mM"></b><span>理論值</span><b id="mMt"></b></div></div>
+<div class="card"><h3>同一個 t 的特徵函數</h3><div class="cmp"><span>部分和大小</span><b id="mC"></b><span>理論 |φ(t)|</span><b id="mCt"></b></div><p class="note" id="mCf"></p></div>
+<div class="card"><h3>被積函數</h3><div class="fig short" style="min-height:200px"><svg id="mInt"></svg></div><div class="legend"><span><i style="background:var(--im)"></i>e<sup>tx</sup>f(x)</span><span><i style="background:var(--re)"></i>|e<sup>itx</sup>f(x)| = f(x)</span></div></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-lab">
+<h2>φ(t) 是 e<sup>itX</sup> 在單位圓上的平均點</h2>
+<p class="lead">每個樣本 X<sub>j</sub> 變成單位圓上的一點 e<sup>itX<sub>j</sub></sup>（淺色點），這些點的平均（黑點）就是樣本特徵函數，會貼近理論值 φ(t)（紅圈）。曲線是 t 掃過整個範圍時 φ(t) 畫出的「指紋」。</p>
+<div class="formula" id="lForm"></div>
+<div class="grid">
+<div class="ctl">
+<h3>分配</h3>
+<div class="chips" id="lChips"></div>
+<div id="lPar"></div>
+<div class="sl"><label for="lt">t 值</label><output id="lto"></output><input type="range" id="lt" min="-6" max="6" step="0.01" value="1"></div>
+<div class="sl"><label for="ln">樣本數 n</label><output id="lno"></output><input type="range" id="ln" min="1" max="4" step="0.01" value="2.3"></div>
+<button class="btn" id="lRe">重新抽樣</button>
+</div>
+<figure class="pic"><div class="fig sq"><svg id="lPlane"></svg></div>
+<div class="legend"><span><i class="dt" style="background:var(--dot)"></i>樣本 e<sup>itX<sub>j</sub></sup></span><span><i class="dt" style="background:var(--ink)"></i>樣本平均 φ̂(t)</span><span><i class="dt" style="border:2px solid var(--im)"></i>理論 φ(t)</span><span><i style="background:var(--re)"></i>φ 的軌跡</span></div></figure>
+<div class="cards">
+<div class="card"><h3>理論 φ(t)</h3><div class="big" id="lPhi"></div><p class="note" id="lAbs"></p></div>
+<div class="card"><h3>樣本估計 φ̂(t) = (1/n)Σ e<sup>itX<sub>j</sub></sup></h3><div class="big" id="lHat" style="font-size:clamp(19px,2vw,24px)"></div><p class="note" id="lErr"></p></div>
+<div class="card"><h3>由 φ 微分求動差（數值微分，t=0）</h3><div class="cmp" id="lMom"></div><p class="note" id="lMomN"></p></div>
+</div>
+</div>
+<div class="grid2">
+<figure><div class="fig short"><svg id="lT"></svg></div>
+<div class="legend"><span><i style="background:var(--re)"></i>實部 E[cos tX]</span><span><i style="background:var(--im)"></i>虛部 E[sin tX]</span><span><i style="background:var(--ink);height:2px"></i>|φ(t)|</span></div><figcaption>φ(t) 對 t 的圖形；虛線為目前的 t</figcaption></figure>
+<figure><div class="fig short"><svg id="lD"></svg></div>
+<div class="legend"><span><i style="background:var(--dot);height:10px"></i>樣本直方圖</span><span><i style="background:var(--im)"></i>理論 PMF / PDF</span></div><figcaption id="lDcap">分配本身</figcaption></figure>
+</div>
+</section>
+
+<section class="view" id="v-linear">
+<h2>Y = aX + b：φ<sub>Y</sub>(t) = e<sup>itb</sup> φ<sub>X</sub>(at)</h2>
+<p class="lead">以 X ~ Bernoulli(p) 為例（簡報 Y = 2X + 1）。b 讓軌跡整體旋轉（相角），a 改變 t 的尺度。兩種算法的數值完全相同。</p>
+<div class="grid">
+<div class="ctl">
+<div id="yPar"></div>
+</div>
+<figure class="pic"><div class="fig sq"><svg id="yPlane"></svg></div>
+<div class="legend"><span><i style="background:var(--re)"></i>φ<sub>X</sub> 軌跡（圓心 1−p、半徑 p）</span><span><i style="background:var(--im)"></i>φ<sub>Y</sub> 軌跡</span></div></figure>
+<div class="cards">
+<div class="card"><h3>公式法 e<sup>itb</sup>φ<sub>X</sub>(at)</h3><div class="big" id="yF"></div></div>
+<div class="card"><h3>直接算：Y 只取 b 或 a+b</h3><div class="big" id="yD"></div><p class="note" id="yDn"></p></div>
+<div class="card"><h3>動差</h3><div class="cmp" id="yM"></div></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-sum">
+<h2>獨立變數相加：特徵函數相乘，免算摺積</h2>
+<p class="lead">左邊看模擬結果，右邊比對「摺積逐項加總」與「由特徵函數識別出的分配」，兩者一致。</p>
+<div class="formula" id="sForm"></div>
+<div class="grid">
+<div class="ctl">
+<h3>情境</h3>
+<div class="chips" id="sChips"></div>
+<div id="sPar"></div>
+<button class="btn" id="sRe">重新模擬</button>
+</div>
+<figure class="pic"><div class="fig"><svg id="sChart"></svg></div>
+<div class="legend"><span><i style="background:var(--dot);height:10px"></i>模擬相對次數</span><span><i class="dt" style="background:var(--im)"></i>識別出的分配</span><span id="sLg3"><i style="background:var(--ink);height:3px"></i>摺積</span></div></figure>
+<div class="cards" id="sCards"></div>
+</div>
+</section>
+
+<section class="view" id="v-clt">
+<h2>標準化和的特徵函數逐步逼近 e<sup>−t²/2</sup></h2>
+<p class="lead">X<sub>j</sub> ~ Bernoulli(p) 獨立，Z<sub>n</sub> = (S<sub>n</sub> − np) / (σ√n)。把 n 拉大，φ<sub>Z<sub>n</sub></sub>(t) 會貼上標準常態的特徵函數，所以 Z<sub>n</sub> 依分配收斂至 N(0,1)。</p>
+<div class="grid">
+<div class="ctl">
+<div id="cPar"></div>
+<p class="note">p ≠ 0.5 時 φ 帶有虛部（偏態），n 變大後虛部會消失。</p>
+</div>
+<figure class="pic"><div class="fig"><svg id="cPhi"></svg></div>
+<div class="legend"><span><i style="background:var(--re)"></i>Re φ<sub>Z<sub>n</sub></sub>(t)</span><span><i style="background:var(--im)"></i>Im φ<sub>Z<sub>n</sub></sub>(t)</span><span><i style="background:var(--ink);height:2px"></i>e<sup>−t²/2</sup></span></div></figure>
+<div class="cards">
+<div class="card"><h3>t = 1 時逐步逼近 e<sup>−1/2</sup> ≈ 0.6065</h3><div class="scroll"><table id="cTab"></table></div></div>
+<div class="card"><h3>Z<sub>n</sub> 的分配 vs N(0,1) 密度</h3><div class="fig short" style="min-height:220px"><svg id="cHist"></svg></div></div>
+</div>
+</div>
+</section>
+</main>
+<footer>依「W13W14 機率：特徵函數與動差母函數進階」簡報設計。樣本由瀏覽器即時亂數產生，每次重新抽樣結果會略有不同。</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+const f=(x,d=3)=>Number.isFinite(x)?x.toFixed(d).replace(/^-(?=[0-9.]*[1-9])/,'−').replace(/^-/,''):(x>0?'∞':'—');
+const cstr=(z,d=3)=>`${f(z[0],d)} ${z[1]<0?'−':'+'} ${f(Math.abs(z[1]),d)}i`;
+const cabs=z=>Math.hypot(z[0],z[1]);
+const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];
+const cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
+const cexp=(r,i)=>{const m=Math.exp(r);return[m*Math.cos(i),m*Math.sin(i)]};
+const cpow=(z,n)=>{const r=Math.pow(cabs(z),n),a=Math.atan2(z[1],z[0])*n;return[r*Math.cos(a),r*Math.sin(a)]};
+const LF=[0];for(let i=1;i<=2000;i++)LF[i]=LF[i-1]+Math.log(i);
+const binpmf=(k,n,p)=>k<0||k>n?0:p<=0?(k==0?1:0):p>=1?(k==n?1:0):Math.exp(LF[n]-LF[k]-LF[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));
+const poipmf=(k,l)=>k<0?0:Math.exp(-l+k*Math.log(l)-LF[k]);
+const rn=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*Math.random())};
+const rpois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const sup=n=>String(n).replace(/-/g,'⁻').replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
+
+/* ---------- drawing helpers ---------- */
+const draws=new Map();
+const ro=new ResizeObserver(es=>{for(const e of es){const fn=draws.get(e.target);if(fn)fn()}});
+function bind(svg,fn){if(!draws.has(svg))ro.observe(svg);draws.set(svg,fn);fn()}
+function ticks(a,b,n){const sp=(b-a)/n,m=Math.pow(10,Math.floor(Math.log10(sp))),r=sp/m,st=(r<1.5?1:r<3?2:r<7?5:10)*m,out=[];for(let v=Math.ceil(a/st)*st;v<=b+st*1e-9;v+=st)out.push(+v.toFixed(10));return out}
+let cid=0;
+function plot(s,o){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const m={l:o.ml||52,r:16,t:14,b:32},pw=W-m.l-m.r,ph=H-m.t-m.b;
+  const X=v=>m.l+(v-o.x[0])/(o.x[1]-o.x[0])*pw,Y=v=>m.t+ph-(v-o.y[0])/(o.y[1]-o.y[0])*ph;
+  const cy=v=>Math.max(m.t-40,Math.min(H+40,Y(v)));
+  const id='c'+(++cid);let g=`<defs><clipPath id="${id}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`;
+  const xt=o.xt||ticks(o.x[0],o.x[1],W<520?4:8),yt=o.yt||ticks(o.y[0],o.y[1],H<260?4:6);
+  for(const v of yt)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+5}" text-anchor="end">${o.yf?o.yf(v):f(v,Math.abs(v)<10&&v%1?(v*10%1?2:1):0)}</text>`;
+  for(const v of xt)g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle">${o.xf?o.xf(v):f(v,v%1?(v*10%1?2:1):0)}</text>`;
+  if(o.y[0]<0&&o.y[1]>0)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/>`;
+  g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+ph}" y2="${m.t+ph}" stroke="var(--mut)"/>`;
+  g+=`<g clip-path="url(#${id})">`;
+  for(const se of o.s){
+    if(se.bars){const bw=Math.max(1,Math.abs(X(se.w)-X(0))*.86);for(const[x,y]of se.bars)g+=`<rect x="${X(x)-bw/2}" y="${Math.min(Y(y),Y(0>o.y[0]?0:o.y[0]))}" width="${bw}" height="${Math.abs(Y(y)-Y(Math.max(0,o.y[0])))}" fill="${se.c}"/>`}
+    if(se.line){g+=`<path d="${se.line.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+cy(p[1]).toFixed(1)).join('')}" fill="none" stroke="${se.c}" stroke-width="${se.w||2.5}" ${se.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`}
+    if(se.dots)for(const[x,y]of se.dots)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${se.r||4.5}" fill="${se.c}"/>`;
+    if(se.ticks)for(const[x,y]of se.ticks){const w=Math.max(6,Math.abs(X(se.w)-X(0))*.6);g+=`<line x1="${X(x)-w/2}" x2="${X(x)+w/2}" y1="${Y(y)}" y2="${Y(y)}" stroke="${se.c}" stroke-width="3"/>`}
+  }
+  g+='</g>';
+  if(o.vx!=null)g+=`<line x1="${X(o.vx)}" x2="${X(o.vx)}" y1="${m.t}" y2="${m.t+ph}" stroke="var(--ink)" stroke-dasharray="4 4"/>`;
+  if(o.vline!=null)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(o.vline)}" y2="${Y(o.vline)}" stroke="var(--ink)" stroke-dasharray="2 4"/>`;
+  if(o.note)g+=`<text class="k" x="${m.l+8}" y="${m.t+18}">${o.note}</text>`;
+  s.innerHTML=g;
+}
+function plane(s,o){
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const R=o.R||1.25,S=Math.min(W,H)/2-26,cx=W/2,cyy=H/2;
+  const X=v=>cx+v/R*S,Y=v=>cyy-v/R*S;
+  let g='';
+  for(let v=-1;v<=1;v+=.5)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(-R)}" y2="${Y(R)}" stroke="var(--line)"/><line y1="${Y(v)}" y2="${Y(v)}" x1="${X(-R)}" x2="${X(R)}" stroke="var(--line)"/>`;
+  g+=`<line x1="${X(-R)}" x2="${X(R)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)"/><line y1="${Y(-R)}" y2="${Y(R)}" x1="${X(0)}" x2="${X(0)}" stroke="var(--mut)"/>`;
+  g+=`<circle cx="${X(0)}" cy="${Y(0)}" r="${S/R}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g+=`<text x="${X(1)+4}" y="${Y(0)+18}">1</text><text x="${X(-1)-14}" y="${Y(0)+18}">−1</text><text x="${X(0)+6}" y="${Y(1)-6}">i</text><text x="${X(0)+6}" y="${Y(-1)+18}">−i</text><text x="${X(R)-4}" y="${Y(0)-8}" text-anchor="end">實部</text><text x="${X(0)-8}" y="${Y(R)+14}" text-anchor="end">虛部</text>`;
+  for(const p of o.paths||[])g+=`<path d="${p.p.map((z,i)=>(i?'L':'M')+X(z[0]).toFixed(1)+' '+Y(z[1]).toFixed(1)).join('')}" fill="none" stroke="${p.c}" stroke-width="${p.w||3}" ${p.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`;
+  for(const p of o.raw||[])g+=p(X,Y,S/R);
+  for(const z of o.dots||[])g+=`<circle cx="${X(z[0])}" cy="${Y(z[1])}" r="5" fill="var(--dot)"/>`;
+  for(const p of o.pts||[]){g+=p.ring?`<circle cx="${X(p.z[0])}" cy="${Y(p.z[1])}" r="11" fill="none" stroke="${p.c}" stroke-width="3.5"/>`:`<circle cx="${X(p.z[0])}" cy="${Y(p.z[1])}" r="${p.r||7}" fill="${p.c}"/>`;if(p.l)g+=`<text class="k" x="${X(p.z[0])+(p.dx||14)}" y="${Y(p.z[1])+(p.dy||-12)}">${p.l}</text>`}
+  s.innerHTML=g;
+}
+function sliders(box,defs,st,cb){
+  box.innerHTML=defs.map(d=>`<div class="sl"><label for="${box.id}-${d.k}">${d.l}</label><output id="${box.id}-${d.k}o"></output><input type="range" id="${box.id}-${d.k}" min="${d.min}" max="${d.max}" step="${d.st}" value="${st[d.k]}"></div>`).join('');
+  for(const d of defs){const el=$(`${box.id}-${d.k}`),out=$(`${box.id}-${d.k}o`);const u=()=>{st[d.k]=+el.value;out.textContent=d.fmt?d.fmt(st[d.k]):f(st[d.k],d.d??2)};u();el.addEventListener('input',()=>{u();cb(d.k)})}
+}
+function chips(box,items,cur,cb){
+  box.innerHTML=items.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k==cur}">${l}</button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of box.children)x.setAttribute('aria-pressed',x==b);cb(b.dataset.k)};
+}
+
+/* ---------- distributions ---------- */
+const D={
+ bern:{n:'白努利',ps:[{k:'p',l:'成功機率 p',min:.01,max:.99,st:.01,v:.9}],disc:1,
+  cf:(t,P)=>[1-P.p+P.p*Math.cos(t),P.p*Math.sin(t)],pm:(k,P)=>k==0?1-P.p:k==1?P.p:0,ks:P=>[0,1],
+  sm:P=>+(Math.random()<P.p),mu:P=>P.p,va:P=>P.p*(1-P.p),fo:P=>`X ~ Bernoulli(${f(P.p,2)})　φ(t) = 1 − p + p·e<sup>it</sup>`},
+ binom:{n:'二項',ps:[{k:'n',l:'試驗次數 n',min:1,max:30,st:1,v:5,d:0},{k:'p',l:'成功機率 p',min:.01,max:.99,st:.01,v:.9}],disc:1,
+  cf:(t,P)=>cpow([1-P.p+P.p*Math.cos(t),P.p*Math.sin(t)],P.n),pm:(k,P)=>binpmf(k,P.n,P.p),ks:P=>[...Array(P.n+1).keys()],
+  sm:P=>{let s=0;for(let i=0;i<P.n;i++)s+=Math.random()<P.p;return s},mu:P=>P.n*P.p,va:P=>P.n*P.p*(1-P.p),fo:P=>`X ~ B(${P.n}, ${f(P.p,2)})　φ(t) = (1 − p + p·e<sup>it</sup>)<sup>n</sup>`},
+ pois:{n:'卜瓦松',ps:[{k:'l',l:'平均次數 λ',min:.2,max:15,st:.1,v:3,d:1}],disc:1,
+  cf:(t,P)=>cexp(P.l*(Math.cos(t)-1),P.l*Math.sin(t)),pm:(k,P)=>poipmf(k,P.l),ks:P=>[...Array(Math.ceil(P.l+4*Math.sqrt(P.l)+4)).keys()],
+  sm:P=>rpois(P.l),mu:P=>P.l,va:P=>P.l,fo:P=>`X ~ Poisson(${f(P.l,1)})　φ(t) = exp(λ(e<sup>it</sup> − 1))`},
+ geom:{n:'幾何',ps:[{k:'p',l:'每次成功機率 p',min:.05,max:.95,st:.01,v:.2}],disc:1,
+  cf:(t,P)=>cdiv([P.p*Math.cos(t),P.p*Math.sin(t)],[1-(1-P.p)*Math.cos(t),-(1-P.p)*Math.sin(t)]),pm:(k,P)=>k<1?0:P.p*Math.pow(1-P.p,k-1),
+  ks:P=>{const K=Math.min(60,Math.ceil(Math.log(.005)/Math.log(1-P.p))+1);return[...Array(K).keys()].map(k=>k+1)},
+  sm:P=>Math.max(1,Math.ceil(Math.log(1-Math.random())/Math.log(1-P.p))),mu:P=>1/P.p,va:P=>(1-P.p)/P.p/P.p,fo:P=>`X ~ Geometric(${f(P.p,2)})　φ(t) = p·e<sup>it</sup> / (1 − (1−p)e<sup>it</sup>)`},
+ unif:{n:'均勻',ps:[{k:'a',l:'下界 a',min:-5,max:4,st:.1,v:-2,d:1},{k:'b',l:'上界 b',min:-4,max:5,st:.1,v:2,d:1}],
+  cf:(t,P)=>Math.abs(t)<1e-9?[1,0]:cdiv([Math.cos(t*P.b)-Math.cos(t*P.a),Math.sin(t*P.b)-Math.sin(t*P.a)],[0,t*(P.b-P.a)]),
+  pd:(x,P)=>x>=P.a&&x<=P.b?1/(P.b-P.a):0,xr:P=>[P.a-1,P.b+1],T:P=>Math.max(3,24/(P.b-P.a)),
+  sm:P=>P.a+(P.b-P.a)*Math.random(),mu:P=>(P.a+P.b)/2,va:P=>(P.b-P.a)**2/12,fo:P=>`X ~ U(${f(P.a,1)}, ${f(P.b,1)})　φ(t) = (e<sup>itb</sup> − e<sup>ita</sup>) / (it(b − a))`},
+ exp:{n:'指數',ps:[{k:'l',l:'速率 λ',min:.1,max:3,st:.05,v:.5}],
+  cf:(t,P)=>cdiv([P.l,0],[P.l,-t]),pd:(x,P)=>x<0?0:P.l*Math.exp(-P.l*x),xr:P=>[0,6/P.l],T:P=>8*P.l,
+  sm:P=>-Math.log(1-Math.random())/P.l,mu:P=>1/P.l,va:P=>1/P.l/P.l,fo:P=>`X ~ Exp(λ = ${f(P.l,2)})　φ(t) = λ / (λ − it)`},
+ norm:{n:'常態',ps:[{k:'m',l:'平均數 μ',min:-3,max:3,st:.1,v:1,d:1},{k:'s',l:'標準差 σ',min:.2,max:3,st:.05,v:2}],
+  cf:(t,P)=>cexp(-(P.s*P.s*t*t)/2,P.m*t),pd:(x,P)=>Math.exp(-(((x-P.m)/P.s)**2)/2)/(P.s*Math.sqrt(TAU)),xr:P=>[P.m-4*P.s,P.m+4*P.s],T:P=>4/P.s,
+  sm:P=>P.m+P.s*rn(),mu:P=>P.m,va:P=>P.s*P.s,fo:P=>`X ~ N(${f(P.m,1)}, ${f(P.s*P.s,2)})　φ(t) = e<sup>iμt − σ²t²/2</sup>`},
+ cauchy:{n:'柯西',ps:[{k:'g',l:'尺度 γ',min:.2,max:3,st:.05,v:1}],
+  cf:(t,P)=>[Math.exp(-P.g*Math.abs(t)),0],pd:(x,P)=>P.g/(Math.PI*(P.g*P.g+x*x)),xr:P=>[-10*P.g,10*P.g],T:P=>5/P.g,
+  sm:P=>P.g*Math.tan(Math.PI*(Math.random()-.5)),mu:()=>NaN,va:()=>NaN,fo:P=>`X ~ Cauchy(0, ${f(P.g,2)})　φ(t) = e<sup>−γ|t|</sup>`}
+};
+
+/* ---------- Euler ---------- */
+{
+ const th=$('th'),P=$('eulerP');let anim=0;
+ const r=()=>{const t=+th.value,z=[Math.cos(t),Math.sin(t)];$('tho').textContent=f(t,2);$('eV').textContent=cstr(z);$('eC').textContent=f(z[0]);$('eS').textContent=f(z[1]);$('eA').textContent='1.000';
+  bind(P,()=>plane(P,{raw:[(X,Y,s)=>{const a=Math.abs(t)%TAU,sg=t<0?1:0,big=a>Math.PI?1:0,r0=s*.22;const e=[X(.22*Math.cos(t)),Y(.22*Math.sin(t))];return `<path d="M${X(.22)} ${Y(0)} A${r0} ${r0} 0 ${big} ${sg} ${e[0]} ${e[1]}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(z[0])}" y2="${Y(z[1])}" stroke="var(--ink)" stroke-width="2"/><line x1="${X(z[0])}" y1="${Y(z[1])}" x2="${X(z[0])}" y2="${Y(0)}" stroke="var(--im)" stroke-width="3" stroke-dasharray="6 4"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(z[0])}" y2="${Y(0)}" stroke="var(--re)" stroke-width="5"/><text x="${X(.3*Math.cos(t/2))}" y="${Y(.3*Math.sin(t/2))}" class="k">θ</text><text x="${X(z[0]/2)}" y="${Y(0)+(z[1]>=0?22:-10)}" text-anchor="middle" fill="var(--re)" style="fill:var(--re)">cos θ</text><text x="${X(z[0])+(z[0]>=0?8:-8)}" y="${Y(z[1]/2)}" text-anchor="${z[0]>=0?'start':'end'}" style="fill:var(--im)">sin θ</text>`}],pts:[{z,c:'var(--im)',r:9,l:'e^(iθ)'}]}))};
+ th.addEventListener('input',r);
+ $('play').onclick=()=>{if(anim){cancelAnimationFrame(anim);anim=0;$('play').textContent='播放旋轉';return}$('play').textContent='暫停';const step=()=>{let v=+th.value+.02;if(v>TAU)v=-TAU;th.value=v;r();anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+ r();
+}
+
+/* ---------- MGF vs CF ---------- */
+{
+ const st={d:'cauchy',l:.5,p:.2},pb=$('mPar');
+ const M={
+  cauchy:{n:'柯西',x:[0,200],ps:[],lim:()=>0,txt:'柯西分配：只有 t = 0 時 MGF 才收斂（= 1），任何 t ≠ 0 都發散。'},
+  exp:{n:'指數',x:[0,60],ps:[{k:'l',l:'速率 λ',min:.2,max:1.5,st:.05}],lim:()=>st.l,txt:'指數分配：只有 t < λ 時 MGF 收斂。'},
+  geom:{n:'幾何',x:[1,80],ps:[{k:'p',l:'成功機率 p',min:.05,max:.8,st:.01}],lim:()=>-Math.log(1-st.p),txt:'幾何分配：只有 t < −ln(1−p) 時 MGF 收斂。'}
+ };
+ const mt=$('mt');
+ const r=()=>{
+  const d=M[st.d],t=+mt.value;$('mto').textContent=f(t,2);
+  const L=d.x[1],pts=[],cfp=[],ig=[],ig2=[];let mEnd,cEnd,mTh,cTh;
+  if(st.d=='cauchy'){
+   const h=.05,N=Math.round(L/h);let a=0,b=0;const g=x=>1/(Math.PI*(1+x*x));
+   for(let i=0;i<=N;i++){const x=i*h;if(i){const x0=x-h;a+=h/2*(g(x0)*(Math.exp(t*x0)+Math.exp(-t*x0))+g(x)*(Math.exp(t*x)+Math.exp(-t*x)));b+=h/2*(2*g(x0)*Math.cos(t*x0)+2*g(x)*Math.cos(t*x))}
+    if(i%20==0&&i){pts.push([x,Math.log10(Math.max(a,1e-300))]);cfp.push([x,Math.log10(Math.max(Math.abs(b),1e-6))]);ig.push([x,Math.log10(g(x)*Math.exp(t*x))]);ig2.push([x,Math.log10(g(x))])}}
+   mEnd=a;cEnd=Math.abs(b);mTh=t==0?1:Infinity;cTh=Math.exp(-t);
+  }else if(st.d=='exp'){
+   const l=st.l;const ML=x=>Math.abs(l-t)<1e-9?l*x:l/(l-t)*(1-Math.exp(-(l-t)*x));
+   const CL=x=>{const z=[l,-t];const e=cexp(-l*x,t*x);return cabs(cmul(cdiv([l,0],z),[1-e[0],-e[1]]))};
+   for(let x=0;x<=L;x+=L/150){if(x>0){pts.push([x,Math.log10(Math.max(ML(x),1e-300))]);cfp.push([x,Math.log10(CL(x))])}ig.push([x,Math.log10(l)+(t-l)*x/Math.LN10]);ig2.push([x,Math.log10(l)-l*x/Math.LN10])}
+   mEnd=ML(L);cEnd=CL(L);mTh=t<l?l/(l-t):Infinity;cTh=l/Math.hypot(l,t);
+  }else{
+   const p=st.p,q=1-p;let a=0,b=[0,0];
+   for(let k=1;k<=L;k++){const w=p*Math.pow(q,k-1);a+=w*Math.exp(t*k);b=[b[0]+w*Math.cos(t*k),b[1]+w*Math.sin(t*k)];pts.push([k,Math.log10(Math.max(a,1e-300))]);cfp.push([k,Math.log10(cabs(b))]);ig.push([k,Math.log10(w)+t*k/Math.LN10]);ig2.push([k,Math.log10(w)])}
+   mEnd=a;cEnd=cabs(b);mTh=t< -Math.log(q)?p*Math.exp(t)/(1-q*Math.exp(t)):Infinity;cTh=cabs(D.geom.cf(t,{p}));
+  }
+  const lim=d.lim(),ok=st.d=='cauchy'?t==0:t<lim;
+  $('mCond').textContent=d.txt+(st.d!='cauchy'?` 目前收斂界線 = ${f(lim,3)}。`:'');
+  $('mTag').innerHTML=ok?'<span class="tag ok">收斂</span>':'<span class="tag bad">發散</span>';
+  $('mM').textContent=mEnd>1e6?'≈ 10'+sup(Math.floor(Math.log10(mEnd))):f(mEnd,4);$('mMt').textContent=Number.isFinite(mTh)?f(mTh,4):'∞（不存在）';
+  $('mC').textContent=f(cEnd,4);$('mCt').textContent=f(cTh,4);
+  $('mCf').innerHTML=st.d=='cauchy'?'柯西：φ(t) = e<sup>−|t|</sup>，對所有 t 都存在。':st.d=='exp'?'φ(t) = λ/(λ − it)，對所有 t 都存在。':'φ(t) = pe<sup>it</sup>/(1 − (1−p)e<sup>it</sup>)，對所有 t 都存在。';
+  const top=Math.max(2,Math.ceil(Math.max(...pts.map(p=>p[1]))));const bot=Math.min(-1,Math.floor(Math.min(...cfp.map(p=>p[1]))));
+  const yf=v=>v==0?'1':'10'+sup(v);
+  const yt=ticks(bot,top,6).filter(v=>Number.isInteger(v));
+  bind($('mPart'),()=>plot($('mPart'),{x:d.x,y:[bot,top],yt,yf,s:[{line:pts,c:'var(--im)',w:3},{line:cfp,c:'var(--re)',w:3}],ml:56}));
+  const it=Math.max(1,Math.ceil(Math.max(...ig.map(p=>p[1])))),ib=Math.floor(Math.min(...ig2.map(p=>p[1]),...ig.map(p=>p[1])));const ibb=Math.max(ib,it-12);
+  bind($('mInt'),()=>plot($('mInt'),{x:d.x,y:[ibb,it],yt:ticks(ibb,it,4).filter(Number.isInteger),yf,s:[{line:ig,c:'var(--im)'},{line:ig2,c:'var(--re)'}],ml:56}));
+ };
+ const setD=k=>{st.d=k;sliders(pb,M[k].ps,st,r);mt.max=k=='cauchy'?.5:2;r()};
+ chips($('mChips'),Object.entries(M).map(([k,v])=>[k,v.n]),st.d,setD);
+ mt.addEventListener('input',r);setD('cauchy');
+}
+
+/* ---------- Lab ---------- */
+{
+ const st={d:'bern',P:{}},lt=$('lt'),ln=$('ln');let smp=[];
+ for(const k in D)for(const p of D[k].ps)p.v0=p.v;
+ const T=()=>{const d=D[st.d];return d.disc?TAU:d.T(st.P)};
+ const resample=()=>{const n=Math.round(Math.pow(10,+ln.value)),d=D[st.d];smp=Array.from({length:n},()=>d.sm(st.P));};
+ const r=()=>{
+  const d=D[st.d],P=st.P,t=+lt.value,n=smp.length;
+  $('lto').textContent=f(t,2);$('lno').textContent=n;
+  $('lForm').innerHTML=d.fo(P);
+  const z=d.cf(t,P);$('lPhi').textContent=cstr(z);$('lAbs').textContent=`|φ(t)| = ${f(cabs(z))} ≤ 1　φ(0) = 1`;
+  let sr=0,si=0;for(const x of smp){sr+=Math.cos(t*x);si+=Math.sin(t*x)}const zh=[sr/n,si/n];
+  $('lHat').textContent=cstr(zh);$('lErr').textContent=`與理論值差距 ${f(cabs([zh[0]-z[0],zh[1]-z[1]]),3)}（n 越大越小）`;
+  const h=1e-3,a=d.cf(h,P),b=d.cf(-h,P),E1=(a[1]-b[1])/(2*h),E2=-(a[0]-2+b[0])/(h*h);
+  const sm=smp.reduce((s,x)=>s+x,0)/n,sv=smp.reduce((s,x)=>s+(x-sm)**2,0)/Math.max(1,n-1);
+  if(st.d=='cauchy'){const rd=(a[0]-1)/h,ldv=(1-b[0])/h;
+   $('lMom').innerHTML=`<span>右導數 Re φ′(0⁺)</span><b>${f(rd)}</b><span>左導數 Re φ′(0⁻)</span><b>${f(ldv)}</b><span>樣本平均（不穩定）</span><b>${f(sm,2)}</b>`;
+   $('lMomN').textContent='t = 0 是尖點，左右導數不相等：φ 不可微分，所以期望值不存在。按「重新抽樣」看樣本平均如何亂跳。';
+  }else{
+   $('lMom').innerHTML=`<span>E[X] = φ′(0)/i</span><b>${f(E1)}</b><span>E[X] 理論</span><b>${f(d.mu(P))}</b><span>E[X²] = −φ″(0)</span><b>${f(E2)}</b><span>Var = E[X²] − (E[X])²</span><b>${f(E2-E1*E1)}</b><span>Var 理論</span><b>${f(d.va(P))}</b><span>樣本平均／樣本變異數</span><b>${f(sm,2)}／${f(sv,2)}</b>`;
+   $('lMomN').textContent='';
+  }
+  const Tm=T(),N=400,tr=[],re=[],im=[],ab=[];
+  for(let i=0;i<=N;i++){const s=-Tm+2*Tm*i/N,w=d.cf(s,P);tr.push(w);re.push([s,w[0]]);im.push([s,w[1]]);ab.push([s,cabs(w)])}
+  const dots=smp.slice(0,300).map(x=>[Math.cos(t*x),Math.sin(t*x)]);
+  bind($('lPlane'),()=>plane($('lPlane'),{paths:[{p:tr,c:'var(--re)'}],dots,pts:[{z,c:'var(--im)',ring:1},{z:zh,c:'var(--ink)',l:'φ̂(t)',dx:-16,dy:24},{z:[1,0],c:'var(--ink)',r:3}]}));
+  bind($('lT'),()=>plot($('lT'),{x:[-Tm,Tm],y:[-1.05,1.05],vx:t,s:[{line:ab,c:'var(--ink)',w:1.5,dash:1},{line:re,c:'var(--re)'},{line:im,c:'var(--im)'}]}));
+  if(d.disc){const ks=d.ks(P),cnt={};for(const x of smp)cnt[x]=(cnt[x]||0)+1;
+   const th=ks.map(k=>[k,d.pm(k,P)]),em=ks.map(k=>[k,(cnt[k]||0)/n]);const ym=Math.max(...th.map(p=>p[1]),...em.map(p=>p[1]))*1.12;
+   $('lDcap').textContent='機率質量函數 PMF 與樣本相對次數';
+   bind($('lD'),()=>plot($('lD'),{x:[ks[0]-.7,ks[ks.length-1]+.7],xt:ks.length>16?ticks(ks[0],ks[ks.length-1],6).filter(Number.isInteger):ks,y:[0,ym],s:[{bars:em,w:1,c:'var(--dot)'},{dots:th,c:'var(--im)',r:5}]}));
+  }else{const[x0,x1]=d.xr(P),B=40,bw=(x1-x0)/B,c=Array(B).fill(0);for(const x of smp){const i=Math.floor((x-x0)/bw);if(i>=0&&i<B)c[i]++}
+   const em=c.map((v,i)=>[x0+(i+.5)*bw,v/(n*bw)]),cu=[];for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;cu.push([x,d.pd(x,P)])}
+   const ym=Math.max(...cu.map(p=>p[1]),...em.map(p=>p[1]))*1.12;
+   $('lDcap').textContent='機率密度函數 PDF 與樣本直方圖'+(st.d=='cauchy'?'（範圍外的極端樣本未畫出）':'');
+   bind($('lD'),()=>plot($('lD'),{x:[x0,x1],y:[0,ym],s:[{bars:em,w:bw/.86,c:'var(--dot)'},{line:cu,c:'var(--im)'}]}));
+  }
+ };
+ const setD=k=>{st.d=k;st.P={};for(const p of D[k].ps)st.P[p.k]=p.v0;
+  sliders($('lPar'),D[k].ps.map(p=>({...p})),st.P,key=>{if(k=='unif'){if(st.P.b<=st.P.a+.2){if(key=='a'){st.P.b=Math.min(5,st.P.a+.2)}else{st.P.a=Math.max(-5,st.P.b-.2)}$('lPar-a').value=st.P.a;$('lPar-b').value=st.P.b;$('lPar-ao').textContent=f(st.P.a,1);$('lPar-bo').textContent=f(st.P.b,1)}}resample();r()});
+  const Tm=T();lt.min=-Tm.toFixed(2);lt.max=Tm.toFixed(2);if(Math.abs(+lt.value)>Tm)lt.value=(Tm/4).toFixed(2);resample();r()};
+ chips($('lChips'),Object.entries(D).map(([k,v])=>[k,v.n]),st.d,setD);
+ lt.addEventListener('input',r);ln.addEventListener('input',()=>{resample();r()});$('lRe').onclick=()=>{resample();r()};
+ setD('bern');
+}
+
+/* ---------- Linear ---------- */
+{
+ const st={p:.9,a:2,b:1,t:1};
+ const r=()=>{
+  const{p,a,b,t}=st,q=1-p,cfX=s=>[q+p*Math.cos(s),p*Math.sin(s)];
+  const F=cmul(cexp(0,t*b),cfX(a*t)),Dd=[q*Math.cos(t*b)+p*Math.cos(t*(a+b)),q*Math.sin(t*b)+p*Math.sin(t*(a+b))];
+  $('yF').textContent=cstr(F,4);$('yD').textContent=cstr(Dd,4);
+  $('yDn').innerHTML=`φ<sub>Y</sub>(t) = ${f(q,2)}·e<sup>i·${f(b,1)}t</sup> + ${f(p,2)}·e<sup>i·${f(a+b,1)}t</sup>`;
+  $('yM').innerHTML=`<span>E[Y] = aE[X] + b</span><b>${f(a*p+b)}</b><span>Var(Y) = a²·p(1−p)</span><b>${f(a*a*p*q)}</b><span>由 φ<sub>Y</sub>′(0)/i 驗算</span><b>${f(((cmul(cexp(0,1e-4*b),cfX(a*1e-4))[1])-(cmul(cexp(0,-1e-4*b),cfX(-a*1e-4))[1]))/2e-4)}</b>`;
+  const px=[],py=[];for(let i=0;i<=400;i++){const s=-Math.PI*2+i*Math.PI*4/400;px.push(cfX(s));py.push(cmul(cexp(0,s*b),cfX(a*s)))}
+  bind($('yPlane'),()=>plane($('yPlane'),{paths:[{p:px,c:'var(--re)',w:2.5,dash:1},{p:py,c:'var(--im)',w:3}],pts:[{z:cfX(t),c:'var(--re)',l:'φX(t)',dx:12,dy:20},{z:F,c:'var(--im)',r:9,l:'φY(t)'}]}));
+ };
+ sliders($('yPar'),[{k:'p',l:'p（X ~ Bernoulli）',min:.05,max:.95,st:.01},{k:'a',l:'縮放 a',min:-3,max:3,st:.1,d:1},{k:'b',l:'位移 b',min:-3,max:3,st:.1,d:1},{k:'t',l:'t 值',min:-6.28,max:6.28,st:.01}],st,r);
+ r();
+}
+
+/* ---------- Sums ---------- */
+{
+ const st={m:'pois',l1:3,l2:2,p:.9,k:2,m1:1,s1:2,m2:2,s2:3,a:1,b:1,c:5,N:3.5};let sims=[];
+ const S={
+  pois:{n:'卜瓦松 + 卜瓦松',ps:[{k:'l1',l:'λ₁',min:.5,max:10,st:.1,d:1},{k:'l2',l:'λ₂',min:.5,max:10,st:.1,d:1}],
+   fo:()=>`φ<sub>S</sub>(t) = e<sup>λ₁(e<sup>it</sup>−1)</sup>·e<sup>λ₂(e<sup>it</sup>−1)</sup> = e<sup>(λ₁+λ₂)(e<sup>it</sup>−1)</sup>　⇒　S ~ Poisson(${f(st.l1+st.l2,1)})`,
+   sm:()=>rpois(st.l1)+rpois(st.l2),K:()=>Math.ceil(st.l1+st.l2+4*Math.sqrt(st.l1+st.l2)+3),
+   conv:k=>{let s=0;for(let j=0;j<=k;j++)s+=poipmf(j,st.l1)*poipmf(k-j,st.l2);return s},id:k=>poipmf(k,st.l1+st.l2),idn:()=>`Poisson(${f(st.l1+st.l2,1)})`},
+  bern:{n:'白努利相加 → 二項',ps:[{k:'p',l:'p',min:.05,max:.95,st:.01},{k:'k',l:'相加個數 m',min:2,max:20,st:1,d:0}],
+   fo:()=>`φ<sub>W</sub>(t) = (1 − p + p·e<sup>it</sup>)<sup>${st.k}</sup>　⇒　W ~ Binomial(${st.k}, ${f(st.p,2)})`,
+   sm:()=>{let s=0;for(let i=0;i<st.k;i++)s+=Math.random()<st.p;return s},K:()=>st.k+1,
+   conv:k=>{let v=[1];for(let i=0;i<st.k;i++){const w=Array(v.length+1).fill(0);v.forEach((x,j)=>{w[j]+=x*(1-st.p);w[j+1]+=x*st.p});v=w}return v[k]||0},id:k=>binpmf(k,st.k,st.p),idn:()=>`Binomial(${st.k}, ${f(st.p,2)})`},
+  norm:{n:'常態線性組合',ps:[{k:'m1',l:'μ₁',min:-3,max:3,st:.1,d:1},{k:'s1',l:'σ₁',min:.2,max:3,st:.1,d:1},{k:'m2',l:'μ₂',min:-3,max:3,st:.1,d:1},{k:'s2',l:'σ₂',min:.2,max:3,st:.1,d:1},{k:'a',l:'係數 a',min:-3,max:3,st:.5,d:1},{k:'b',l:'係數 b',min:-3,max:3,st:.5,d:1},{k:'c',l:'區間 ±c',min:.5,max:15,st:.5,d:1}],
+   fo:()=>{const{mu,v}=nm();return `Y = aX₁ + bX₂　φ<sub>Y</sub>(t) = φ<sub>X₁</sub>(at)·φ<sub>X₂</sub>(bt) = e<sup>i(${f(mu,1)})t − (${f(v,2)})t²/2</sup>　⇒　Y ~ N(${f(mu,2)}, ${f(v,2)})`},
+   sm:()=>st.a*(st.m1+st.s1*rn())+st.b*(st.m2+st.s2*rn())}
+ };
+ const nm=()=>({mu:st.a*st.m1+st.b*st.m2,v:st.a*st.a*st.s1*st.s1+st.b*st.b*st.s2*st.s2});
+ const sim=()=>{const N=Math.round(Math.pow(10,st.N));sims=Array.from({length:N},S[st.m].sm)};
+ const r=()=>{
+  const s=S[st.m],N=sims.length;$('sForm').innerHTML=s.fo();
+  if(st.m=='norm'){
+   const{mu,v}=nm(),sd=Math.sqrt(v),x0=mu-4*sd,x1=mu+4*sd,B=40,bw=(x1-x0)/B,c=Array(B).fill(0);let inC=0;
+   for(const x of sims){const i=Math.floor((x-x0)/bw);if(i>=0&&i<B)c[i]++;if(Math.abs(x)<st.c)inC++}
+   const em=c.map((v2,i)=>[x0+(i+.5)*bw,v2/(N*bw)]),cu=[];for(let i=0;i<=300;i++){const x=x0+(x1-x0)*i/300;cu.push([x,Math.exp(-(((x-mu)/sd)**2)/2)/(sd*Math.sqrt(TAU))])}
+   const ym=Math.max(...cu.map(p=>p[1]),...em.map(p=>p[1]))*1.12;$('sLg3').style.display='none';
+   bind($('sChart'),()=>plot($('sChart'),{x:[x0,x1],y:[0,ym],s:[{bars:em,w:bw/.86,c:'var(--dot)'},{line:cu,c:'var(--im)',w:3}]}));
+   const pth=Phi((st.c-mu)/sd)-Phi((-st.c-mu)/sd);
+   $('sCards').innerHTML=`<div class="card"><h3>識別出的分配</h3><div class="big">N(${f(mu,2)}, ${f(v,2)})</div><p class="note">平均數：aμ₁ + bμ₂；變異數：a²σ₁² + b²σ₂²</p></div><div class="card"><h3>P(|Y| &lt; ${f(st.c,1)})</h3><div class="cmp"><span>常態理論值</span><b>${f(pth,4)}</b><span>模擬（${N} 次）</span><b>${f(inC/N,4)}</b></div></div><div class="card"><h3>簡報範例</h3><p class="note" style="color:var(--ink)">X₁~N(1,4)、X₂~N(2,9)：a=1, b=1 得 N(3, 13)；a=2, b=−1 得 N(0, 25)。</p></div>`;
+   return;
+  }
+  $('sLg3').style.display='';
+  const K=s.K(),ks=[...Array(K).keys()],cnt=Array(K).fill(0);for(const x of sims)if(x<K)cnt[x]++;
+  const em=ks.map(k=>[k,cnt[k]/N]),cv=ks.map(k=>[k,s.conv(k)]),idd=ks.map(k=>[k,s.id(k)]);
+  const ym=Math.max(...em.map(p=>p[1]),...idd.map(p=>p[1]))*1.12;
+  bind($('sChart'),()=>plot($('sChart'),{x:[-.7,K-.3],xt:K>16?ticks(0,K-1,8).filter(Number.isInteger):ks,y:[0,ym],s:[{bars:em,w:1,c:'var(--dot)'},{ticks:cv,w:1,c:'var(--ink)'},{dots:idd,c:'var(--im)',r:5}]}));
+  const show=ks.filter(k=>s.id(k)>.002).slice(0,12);
+  $('sCards').innerHTML=`<div class="card"><h3>逐項比對：摺積 vs ${s.idn()}</h3><div class="scroll"><table><thead><tr><th>k</th><th>摺積</th><th>識別分配</th><th>模擬</th></tr></thead><tbody>${show.map(k=>`<tr><td>${k}</td><td>${f(s.conv(k),4)}</td><td>${f(s.id(k),4)}</td><td>${f(cnt[k]/N,4)}</td></tr>`).join('')}</tbody></table></div><p class="note">模擬次數：${N}</p></div>`;
+ };
+ const build=()=>{sliders($('sPar'),[...S[st.m].ps,{k:'N',l:'模擬次數',min:2,max:4.5,st:.1,fmt:v=>Math.round(Math.pow(10,v))}],st,()=>{sim();r()})};
+ chips($('sChips'),Object.entries(S).map(([k,v])=>[k,v.n]),st.m,k=>{st.m=k;build();sim();r()});
+ $('sRe').onclick=()=>{sim();r()};build();sim();r();
+}
+
+/* ---------- CLT ---------- */
+{
+ const st={p:.5,n:5,t:1};
+ const phi=(t,n,p)=>{const q=1-p,sg=Math.sqrt(p*q*n),u=t/sg,z=[q+p*Math.cos(u),p*Math.sin(u)],r=Math.pow(cabs(z),n),a=n*Math.atan2(z[1],z[0])-t*n*p/sg;return[r*Math.cos(a),r*Math.sin(a)]};
+ const r=()=>{
+  const{p,n,t}=st,re=[],im=[],g=[];
+  for(let i=0;i<=300;i++){const s=-4+8*i/300,z=phi(s,n,p);re.push([s,z[0]]);im.push([s,z[1]]);g.push([s,Math.exp(-s*s/2)])}
+  const z=phi(t,n,p);
+  bind($('cPhi'),()=>plot($('cPhi'),{x:[-4,4],y:[-.6,1.05],vx:t,note:`n = ${n}：φ(${f(t,2)}) = ${cstr(z)}`,s:[{line:g,c:'var(--ink)',w:2,dash:1},{line:im,c:'var(--im)'},{line:re,c:'var(--re)',w:3}]}));
+  const ns=[1,5,10,50,100,n].filter((v,i,a)=>a.indexOf(v)==i).sort((x,y)=>x-y),e=Math.exp(-.5);
+  $('cTab').innerHTML=`<thead><tr><th>n</th><th>Re φ(1)</th><th>與 e<sup>−1/2</sup> 差距</th></tr></thead><tbody>${ns.map(k=>{const w=phi(1,k,p);return `<tr${k==n?' style="font-weight:700"':''}><td>${k}</td><td>${f(w[0],4)}</td><td>${f(Math.abs(w[0]-e),4)}</td></tr>`}).join('')}</tbody>`;
+  const sg=Math.sqrt(n*p*(1-p)),bars=[];for(let k=0;k<=n;k++){const x=(k-n*p)/sg;if(x>=-4.2&&x<=4.2)bars.push([x,binpmf(k,n,p)*sg])}
+  const cu=g.map(([s])=>[s,Math.exp(-s*s/2)/Math.sqrt(TAU)]);const ym=Math.max(.45,...bars.map(b=>b[1]))*1.08;
+  bind($('cHist'),()=>plot($('cHist'),{x:[-4,4],y:[0,ym],s:[{bars,w:Math.min(1/sg,1)/.86*.95,c:'var(--dot)'},{line:cu,c:'var(--im)'}]}));
+ };
+ sliders($('cPar'),[{k:'p',l:'p（Bernoulli）',min:.05,max:.95,st:.01},{k:'n',l:'樣本數 n',min:1,max:400,st:1,d:0},{k:'t',l:'t 值',min:-4,max:4,st:.01}],st,r);
+ r();
+}
+
+/* ---------- routing ---------- */
+const views=['euler','mgf','lab','linear','sum','clt'];
+const go=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'lab';for(const k of views)$('v-'+k).classList.toggle('on',k==v);for(const a of $('nav').children)a.setAttribute('aria-current',a.getAttribute('href')=='#'+v?'page':'false');for(const[s,fn]of draws)if(s.closest('.view.on'))fn()};
+addEventListener('hashchange',go);go();
+}
+</script>
+</body>
+</html>

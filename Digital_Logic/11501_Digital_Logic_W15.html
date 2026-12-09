@@ -1,0 +1,166 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數位邏輯實習十二　非同步計數器｜Tinkercad 模擬範例圖</title><style>
+body{margin:0;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif;background:#eef1f5;color:#1f2937;font-size:18px}
+header{background:#1e3a5f;color:#fff;padding:14px 24px}header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.85;font-size:16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 24px;background:#fff;border-bottom:1px solid #ccd;position:sticky;top:0;z-index:5}
+nav button{font-size:16px;padding:8px 14px;border:1px solid #94a3b8;background:#f8fafc;border-radius:8px;cursor:pointer;font-family:inherit}
+nav button.on{background:#f97316;color:#fff;border-color:#f97316}
+main{padding:16px 24px;max-width:1500px;margin:auto}.card{background:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 6px;font-size:24px}h3{margin:0 0 8px;font-size:20px;color:#1e3a5f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+svg.bb{width:100%;height:auto;background:#dfe6ee;border-radius:8px}svg .lb{paint-order:stroke;stroke:#fff;stroke-width:3px}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{border:1px solid #cbd5e1;padding:5px 8px;text-align:center}th{background:#f1f5f9}
+td.l{text-align:left}.sw{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.ctl button{font-size:17px;padding:9px 16px;border:0;border-radius:8px;cursor:pointer;font-family:inherit;color:#fff}
+.b1{background:#f97316}.b2{background:#16a34a}.b3{background:#dc2626}.b4{background:#2563eb}
+.disp{font-size:22px;font-weight:bold;background:#111;color:#4ade80;padding:6px 14px;border-radius:8px;font-family:Consolas,monospace}
+.guide{background:#eff6ff;border-left:5px solid #2563eb;border-radius:8px;padding:10px 16px;margin-top:10px}.guide ol{margin:4px 0;padding-left:22px}.guide li{margin:6px 0;line-height:1.6}
+.note{background:#fff7ed;border-left:5px solid #f97316;padding:8px 12px;font-size:15px;margin-top:8px}
+canvas{width:100%;background:#0b1a0b;border-radius:6px;display:block}.pin{cursor:pointer}.pin:hover{fill:#f97316}
+tr.hl td{background:#fef3c7}.histwrap{max-height:340px;overflow:auto}
+#tip{position:fixed;background:#111;color:#fff;padding:4px 8px;border-radius:6px;font-size:15px;pointer-events:none;display:none;z-index:9}
+ol.steps li{margin:6px 0}
+</style></head><body>
+<header><h1>數位邏輯實習十二　非同步計數器｜Tinkercad 模擬範例圖</h1><p>Tinkercad 只有 74HC 系列：以 74HC73（雙 JK，負緣觸發，無 PRE）取代 74LS76；VCC = +5 V</p></header><nav id="nav"></nav><main>
+<div class="card"><h2 id="title"></h2><div id="desc"></div></div>
+<div class="card"><h3>麵包板接線圖（滑鼠停在 IC 腳位可看名稱）</h3><div id="bb"></div>
+<div class="ctl" id="ctl"></div>
+<div class="guide"><h3>📖 讀圖重點</h3><ol id="guide"></ol></div></div>
+<div class="grid"><div class="card"><h3>接線表</h3><div id="wires"></div></div>
+<div class="card"><h3>理論預期：計數序列</h3><div id="theory"></div></div></div>
+<div class="grid"><div class="card"><h3>實際記錄（每送一個脈波記一列）</h3><div class="histwrap"><div id="hist"></div></div></div>
+<div class="card"><h3>時序波形（邏輯分析儀）</h3><canvas id="cv" width="900" height="380"></canvas><p style="font-size:14px;margin:6px 0 0">顯示最近 20 個脈波；高＝1、低＝0。</p></div></div>
+<div class="card"><h3>Tinkercad 操作提醒</h3><ol class="steps"><li><b>建立電路：</b>tinkercad.com → Circuits → Create new Circuit。</li><li><b>放置元件：</b>Breadboard、74HC73 × 2、74HC00、LED × 4、Resistor 220Ω × 4、Function Generator（或按鈕開關）、Power Supply 5 V。</li><li><b>供電：</b>紅線接 +5V 軌、黑線接 GND 軌；上下同極性電源軌以跳線相連。74HC73 電源是腳 4（VCC）、腳 11（GND）。</li><li><b>不可浮接：</b>HC 輸入腳不用時要接 +5V 或 GND；每顆 LED 都要串聯 220Ω。</li><li><b>模擬：</b>Start Simulation，以 1 Hz 方波或手動脈波送入 CP，觀察 LED 並填寫狀態表。</li></ol></div>
+</main><div id="tip"></div>
+<script>
+// ===== shared engine =====
+const ROWS={a:80,b:100,c:120,d:140,e:160,f:200,g:220,h:240,i:260,j:280};
+const RAIL={'T+':30,'TG':48,'B+':312,'BG':330};
+const NCOL=48, X=c=>40+c*20, Y=r=>ROWS[r];
+const COL={pwr:'#dc2626',gnd:'#111827',cp:'#f97316',nxt:'#7e22ce',led:'#2563eb',dec:'#16a34a',clr:'#be123c',fb:'#0891b2',st:'#ca8a04'};
+let IC={},cur=null,state=null,hist=[],auto=null;
+function pinPos(id,p){const u=IC[id],h=u.n/2;return p<=h?{c:u.s+p-1,top:false}:{c:u.s+u.n-p,top:true}}
+function pt(spec){let m;
+ if(m=spec.match(/^(U\d)\.(\d+)([a-j])$/)){const q=pinPos(m[1],+m[2]);return[X(q.c),Y(m[3])]}
+ if(m=spec.match(/^h:(\d+(?:\.\d+)?)([a-j])$/))return[X(+m[1]),Y(m[2])];
+ if(m=spec.match(/^(T\+|TG|B\+|BG):(\d+(?:\.\d+)?)$/))return[X(+m[2]),RAIL[m[1]]];
+ throw new Error('bad spec '+spec)}
+function wire(a,b,col,curve){const[x1,y1]=pt(a),[x2,y2]=pt(b);let d;
+ if(!curve||x1===x2)d=`M${x1} ${y1} L${x2} ${y2}`;else{const k=curve==='up'?-40:curve==='down'?40:0;const my=(y1+y2)/2+k;d=`M${x1} ${y1} C${x1} ${my},${x2} ${my},${x2} ${y2}`}
+ return`<path d="${d}" stroke="${col}" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".92"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="${col}"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="${col}"/>`}
+function icSvg(id){const u=IC[id],h=u.n/2;let o=`<rect x="${X(u.s)-11}" y="${Y('e')+7}" width="${20*(h-1)+22}" height="26" rx="3" fill="#2b2b2b"/><path d="M ${X(u.s)-11} ${Y('e')+13} a 7 7 0 0 1 0 14" fill="#cfd6de"/><text x="${X(u.s)+10*(h-1)}" y="${Y('e')+25}" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">${u.name}（${id}）</text>`;
+ for(let p=1;p<=u.n;p++){const q=pinPos(id,p),y=q.top?Y('e'):Y('f');
+  o+=`<rect class="pin" data-t="${u.name}（${id}）腳 ${p}：${u.pins[p]}" x="${X(q.c)-5}" y="${y-5}" width="10" height="10" fill="#c0c0c0" stroke="#555"/><text x="${X(q.c)}" y="${q.top?y-8:y+17}" font-size="10" text-anchor="middle" fill="#b91c1c" font-weight="bold">${p}</text>`}return o}
+function resH(c,r,len=2){const x1=X(c),x2=X(c+len),y=Y(r),mx=(x1+x2)/2;return`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#888" stroke-width="3"/><g transform="translate(${mx},${y})"><rect x="-13" y="-6" width="26" height="12" rx="5" fill="#e8c890" stroke="#8a6d3b"/><rect x="-8" y="-6" width="3" height="12" fill="#dc2626"/><rect x="-3" y="-6" width="3" height="12" fill="#dc2626"/><rect x="2" y="-6" width="3" height="12" fill="#8b4513"/><rect x="8" y="-6" width="2" height="12" fill="#d4af37"/></g><text x="${mx}" y="${y-9}" font-size="9" text-anchor="middle" class="lb">220Ω</text>`}
+function ledSvg(ca,cc,r,on,label){const xa=X(ca),xc=X(cc),y=Y(r),mx=(xa+xc)/2;return`<line x1="${xa}" y1="${y}" x2="${mx-4}" y2="${y-16}" stroke="#888" stroke-width="2.5"/><line x1="${xc}" y1="${y}" x2="${mx+4}" y2="${y-16}" stroke="#888" stroke-width="2.5"/>${on?`<circle cx="${mx}" cy="${y-26}" r="19" fill="#ff3b3b" opacity=".35"/>`:''}<path d="M ${mx-9} ${y-16} v-12 a9 9 0 0 1 18 0 v12 z" fill="${on?'#ff2a2a':'#6b1414'}" stroke="#450a0a"/><text x="${mx}" y="${y+46}" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c" class="lb">${label}</text>`}
+function switchSvg(c,r,label,pos){const x=X(c+1),y=Y(r);return`<line x1="${X(c)}" y1="${y}" x2="${X(c)}" y2="${y-12}" stroke="#888" stroke-width="2.5"/><line x1="${X(c+1)}" y1="${y}" x2="${X(c+1)}" y2="${y-12}" stroke="#888" stroke-width="2.5"/><line x1="${X(c+2)}" y1="${y}" x2="${X(c+2)}" y2="${y-12}" stroke="#888" stroke-width="2.5"/><rect x="${x-30}" y="${y-28}" width="60" height="18" rx="4" fill="#333"/><rect x="${pos?x+2:x-24}" y="${y-25}" width="22" height="12" rx="2" fill="#f3f4f6"/><text x="${x+40}" y="${y-14}" font-size="12" font-weight="bold" class="lb">${label}</text><text x="${X(c)}" y="${y+14}" font-size="9" text-anchor="middle" fill="#555">${'GND'}</text><text x="${X(c+2)}" y="${y+14}" font-size="9" text-anchor="middle" fill="#555">+5V</text>`}
+function srcBox(r,label,sub){const y=Y(r);return`<rect x="0" y="${y-16}" width="64" height="32" rx="5" fill="#f97316"/><text x="32" y="${y-1}" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">${label}</text><text x="32" y="${y+11}" fill="#fff" font-size="9" text-anchor="middle">${sub}</text><line x1="64" y1="${y}" x2="${X(1)}" y2="${y}" stroke="#f97316" stroke-width="3.5"/><circle cx="${X(1)}" cy="${y}" r="3.5" fill="#f97316"/>`}
+function boardSvg(ex){IC=ex.ics;const W=X(NCOL)+40;let o=`<svg class="bb" viewBox="-10 0 ${W+50} 360"><rect x="20" y="14" width="${W-20}" height="330" rx="8" fill="#f5f5f0" stroke="#bbb"/>`;
+ const rl=(y,c)=>`<line x1="30" y1="${y}" x2="${W-10}" y2="${y}" stroke="${c}" stroke-width="1.5"/>`;
+ o+=rl(RAIL['T+']-9,COL.pwr)+rl(RAIL['TG']+9,'#2563eb')+rl(RAIL['B+']-9,COL.pwr)+rl(RAIL['BG']+9,'#2563eb');
+ o+=`<rect x="30" y="${(Y('e')+Y('f'))/2-6}" width="${W-40}" height="12" fill="#d6d6cf"/>`;
+ for(let c=1;c<=NCOL;c++){for(const r in ROWS)o+=`<rect x="${X(c)-2.5}" y="${Y(r)-2.5}" width="5" height="5" fill="#555"/>`;for(const k in RAIL)o+=`<rect x="${X(c)-2.5}" y="${RAIL[k]-2.5}" width="5" height="5" fill="#555"/>`;
+  if(c%5===0)o+=`<text x="${X(c)}" y="${Y('a')-12}" font-size="9" text-anchor="middle" fill="#888">${c}</text>`}
+ for(const r in ROWS)o+=`<text x="${X(0)}" y="${Y(r)+3}" font-size="10" fill="#888" text-anchor="middle">${r.toUpperCase()}</text>`;
+ o+=`<text x="16" y="${RAIL['B+']+4}" font-size="11" fill="${COL.pwr}" font-weight="bold" text-anchor="middle">+5V</text><text x="16" y="${RAIL['BG']+4}" font-size="11" fill="#2563eb" font-weight="bold" text-anchor="middle">GND</text>`;
+ // power supply + rail jumpers (right edge)
+ o+=`<path d="M${X(NCOL)} ${RAIL['T+']} H${W+4} V${RAIL['B+']} H${X(NCOL)}" stroke="${COL.pwr}" stroke-width="3.5" fill="none"/><path d="M${X(NCOL-1)} ${RAIL['TG']} H${W-2} V${RAIL['BG']} H${X(NCOL-1)}" stroke="${COL.gnd}" stroke-width="3.5" fill="none"/>`;
+ o+=`<rect x="-6" y="${RAIL['T+']-9}" width="44" height="18" rx="3" fill="#dc2626"/><text x="16" y="${RAIL['T+']+4}" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">+5 V</text><rect x="-6" y="${RAIL['TG']-9}" width="44" height="18" rx="3" fill="#111"/><text x="16" y="${RAIL['TG']+4}" fill="#fff" font-size="11" text-anchor="middle" font-weight="bold">GND</text><line x1="38" y1="${RAIL['T+']}" x2="${X(1)}" y2="${RAIL['T+']}" stroke="#dc2626" stroke-width="3.5"/><line x1="38" y1="${RAIL['TG']}" x2="${X(1)}" y2="${RAIL['TG']}" stroke="#111" stroke-width="3.5"/>`;
+ o+=ex.draw(state);
+ for(const id in IC)o+=icSvg(id);
+ if(ex.overlay)o+=ex.overlay(state);
+ return o+'</svg>'}
+
+const P73=['','1CLK（時脈，負緣）','1CLR（清除，低態）','1K','VCC','2CLK（時脈，負緣）','2CLR（清除，低態）','2J','2Q̄','2Q','2K','GND','1Q','1Q̄','1J'];
+const P00=['','1A','1B','1Y','2A','2B','2Y','GND','3Y','3A','3B','4Y','4A','4B','VCC'];
+const ICS15=mode=>{const o={U1:{s:4,n:14,name:'74HC73',pins:P73},U2:{s:13,n:14,name:'74HC73',pins:P73}};if(mode==='dec')o.U3={s:22,n:14,name:'74HC00',pins:P00};return o};
+const LEDC=[30,34,38,42];
+function draw15(mode){return st=>{let o='';const C=COL;
+ // power for each 74HC73
+ for(const u of['U1','U2']){o+=wire(u+'.4j','B+:'+(pinPos(u,4).c),C.pwr)+wire(u+'.11a','TG:'+pinPos(u,11).c,C.gnd);
+  o+=wire(u+'.14b','T+:'+pinPos(u,14).c,C.pwr)+wire(u+'.10b','T+:'+pinPos(u,10).c,C.pwr)+wire(u+'.3j','B+:'+pinPos(u,3).c,C.pwr)+wire(u+'.7j','B+:'+pinPos(u,7).c,C.pwr);
+  if(mode!=='dec')o+=wire(u+'.2j','B+:'+pinPos(u,2).c,C.pwr)+wire(u+'.6j','B+:'+pinPos(u,6).c,C.pwr);}
+ o+=srcBox('h','CP 脈波','函數產生器')+wire('h:1h','U1.1h',C.cp);
+ const q=mode==='down'?[13,8,13]:[12,9,12];
+ o+=wire('U1.'+q[0]+'c','U1.5h',C.nxt,'mid')+wire('U1.'+q[1]+'c','U2.1h',C.nxt,'mid')+wire('U2.'+q[2]+'c','U2.5h',C.nxt,'mid');
+ if(mode==='dec'){o+=wire('U3.14a','T+:22',C.pwr)+wire('U3.7j','BG:28',C.gnd);
+  o+=wire('U1.9d','U3.1h',C.dec,'mid')+wire('U2.9d','U3.2i',C.dec,'mid');
+  const rows=['g','h','i','j'];[['U1',2],['U1',6],['U2',2],['U2',6]].forEach(([u,p],k)=>o+=wire('h:24'+rows[k],u+'.'+p+'g',C.clr,'down'));}
+ // LEDs
+ const src=['U1.12b','U1.9b','U2.12b','U2.9b'],nm=['QA','QB','QC','QD'];
+ src.forEach((s,i)=>{const L=LEDC[i];o+=wire(s,'h:'+L+'b',C.led,'up')+resH(L,'d')+wire('h:'+(L+3)+'a','TG:'+(L+3),C.gnd);
+  o+=`<g data-bit="${nm[i]}">`+ledSvg(L+2,L+3,'c',st[nm[i]],'LED '+nm[i])+'</g>';});
+ return o}}
+function ripple(st,mode){const prev={...st};st.QA=!st.QA;
+ const fire=(a,b)=>mode==='down'?(!prev[a]&&st[a]):(prev[a]&&!st[a]);
+ let pB=st.QB;if(fire('QA'))st.QB=!st.QB;const pa={...prev,QB:pB};
+ if(mode==='down'?(!pB&&st.QB):(pB&&!st.QB))st.QC=!st.QC;
+ const pC=prev.QC;if(mode==='down'?(!pC&&st.QC):(pC&&!st.QC))st.QD=!st.QD;}
+function mk15(id,tab,title,mode,desc,guide,wires,tnote){const e={id,tab,title,desc,guide,wires,tnote,ics:ICS15(mode),bits:['QA','QB','QC','QD'],order:['QD','QC','QB','QA'],tbits:['QA','QB','QC','QD'],showDec:true,decOrder:s=>s,edge:'fall',
+ init:()=>({QA:false,QB:false,QC:false,QD:false}),
+ pulse(){ripple(state,mode);let note='';if(mode==='dec'&&state.QB&&state.QD){note='到達 1010 → NAND 輸出 0 → 立即清除（暫態）';state.QA=state.QB=state.QC=state.QD=false}record(note)},
+ expected(){const r=[];for(let k=0;k<(mode==='dec'?11:17);k++){let v=mode==='up'?k%16:mode==='down'?(16-k%16)%16:k%10;r.push(v.toString(2).padStart(4,'0'))}return r}};
+ e.ics=ICS15(mode);e.draw=draw15(mode);e.controls=[['▼ 送入 1 個 CP 脈波',()=>e.pulse(),'b1'],['清除為 0000（CLR）',()=>{e.init&&Object.assign(state,e.init());record('按清除')},'b3']];return e}
+const EX=[
+mk15('a','圖 12-7a 十六進上數','圖 12-7a　十六進上數漣波計數器（74HC73 × 2、LED 顯示）','up',
+ '四個 JK 正反器的 J、K 皆接 +5V（toggle 模式），負緣觸發；前級 Q 接後級時脈。按「送入 1 個 CP 脈波」觀察 LED 由 0000 數到 1111 再回到 0000。',
+ ['<b>先看電源：</b>每顆 74HC73 的 VCC 是<b>腳 4</b>、GND 是<b>腳 11</b>（不是常見的 14／7），接反會燒毀。',
+  '<b>J、K、CLR 全部接 +5V（紅線）：</b>J＝1、K＝1 → 每個負緣翻轉一次；CLR 為低態清除，計數時必須接 1。',
+  '<b>CP（橘線）：</b>函數產生器只接到 U1 腳 1（FF-A 的時脈），其他級不接 CP——這就是「非同步」。',
+  '<b>紫線＝前級 Q → 後級 CP：</b>U1 腳 12（QA）→ 腳 5；U1 腳 9（QB）→ U2 腳 1；U2 腳 12（QC）→ U2 腳 5。',
+  '<b>藍線＝Q → 220Ω → LED：</b>LED 亮代表該位元為 1；由右到左讀作 QD QC QB QA。',
+  '<b>看波形：</b>QA 是 CP 的 1/2，QB 1/4，QC 1/8，QD 1/16；每一級都在前一級由 1 變 0 時翻轉。'],
+ [[COL.pwr,'U1、U2 腳 4（VCC）','+5V'],[COL.gnd,'U1、U2 腳 11（GND）','GND'],[COL.pwr,'腳 14（1J）、3（1K）、7（2J）、10（2K）','+5V（J＝K＝1）'],[COL.pwr,'腳 2（1CLR）、6（2CLR）','+5V（不清除）'],[COL.cp,'CP 脈波','U1 腳 1（1CLK）'],[COL.nxt,'U1 腳 12（QA）','U1 腳 5（2CLK）'],[COL.nxt,'U1 腳 9（QB）','U2 腳 1（1CLK）'],[COL.nxt,'U2 腳 12（QC）','U2 腳 5（2CLK）'],[COL.led,'QA、QB、QC、QD','各經 220Ω → LED → GND']],
+ '第 16 個脈波後回到 0000；第 17 個脈波應與第 1 個相同（0001），可用來檢查接線。'),
+mk15('b','圖 12-8a 十六進下數','圖 12-8a　十六進下數漣波計數器（後級 CP 取自前級 Q̄）','down',
+ '與上數唯一的差別：後級時脈改由前級的 Q̄ 取出。LED 仍接在 Q。第 1 個脈波後應顯示 1111，之後 15、14、13…遞減。',
+ ['<b>與圖 12-7a 比較：</b>電源、J、K、CLR、LED 接法完全相同，只有<b>紫線的起點</b>改變。',
+  '<b>紫線＝前級 Q̄ → 後級 CP：</b>U1 腳 13（Q̄A）→ 腳 5；U1 腳 8（Q̄B）→ U2 腳 1；U2 腳 13（Q̄C）→ U2 腳 5。',
+  '<b>為什麼變下數：</b>Q̄ 由 1 變 0，就是 Q 由 0 變 1；所以後級在前級「上升」時翻轉，計數值遞減。',
+  '<b>LED 仍接 Q（藍線）：</b>顯示的才是計數值；若誤接 Q̄，看到的會是反相的數字。',
+  '<b>看波形：</b>第 1 個脈波後四個輸出同時變 1（1111）；QD 在第 1～8 個脈波維持 1，第 9 個脈波後才變 0。'],
+ [[COL.pwr,'U1、U2 腳 4（VCC）','+5V'],[COL.gnd,'U1、U2 腳 11（GND）','GND'],[COL.pwr,'J、K、CLR（腳 14、3、7、10、2、6）','+5V'],[COL.cp,'CP 脈波','U1 腳 1'],[COL.nxt,'U1 腳 13（Q̄A）','U1 腳 5（2CLK）'],[COL.nxt,'U1 腳 8（Q̄B）','U2 腳 1（1CLK）'],[COL.nxt,'U2 腳 13（Q̄C）','U2 腳 5（2CLK）'],[COL.led,'QA、QB、QC、QD（Q 端）','各經 220Ω → LED → GND']],
+ '與表 12-1 對照：同一脈波數下，上數值 + 下數值 = 16（0 除外）。'),
+mk15('c','圖 12-9a 十進上數','圖 12-9a　十進上數漣波計數器（74HC73 × 2、74HC00 × 1）','dec',
+ '以十六進上數為基礎，加一個 NAND 解碼 QB 與 QD：計到 1010 時 NAND 輸出 0，送進四個 CLR 立即清為 0000，有效計數 0000～1001。',
+ ['<b>先完成圖 12-7a：</b>電源、J、K、紫線、藍線都相同；差別在 CLR 與新增的 74HC00（U3）。',
+  '<b>74HC00 電源：</b>腳 14 → +5V、腳 7 → GND。',
+  '<b>綠線＝解碼輸入：</b>U1 腳 9（QB）→ U3 腳 1（1A）；U2 腳 9（QD）→ U3 腳 2（1B）。',
+  '<b>紅紫線＝NAND 輸出 → 四個 CLR：</b>U3 腳 3（1Y）→ U1 腳 2、6 與 U2 腳 2、6。此時 CLR 不可再接 +5V！',
+  '<b>動作：</b>計到 1010 時 QB＝QD＝1 → NAND 輸出 0 → 立即清除；1010 只是極短暫態，LED 看不到。',
+  '<b>看記錄表：</b>第 10 個脈波後回到 0000，備註會標示「暫態清除」；第 11 個脈波應與第 1 個相同。'],
+ [[COL.pwr,'U1、U2 腳 4；U3 腳 14','+5V'],[COL.gnd,'U1、U2 腳 11；U3 腳 7','GND'],[COL.pwr,'J、K（腳 14、3、7、10）','+5V'],[COL.cp,'CP 脈波','U1 腳 1'],[COL.nxt,'QA→U1 腳 5；QB→U2 腳 1；QC→U2 腳 5','後級時脈'],[COL.dec,'U1 腳 9（QB）、U2 腳 9（QD）','U3 腳 1、2（NAND 輸入）'],[COL.clr,'U3 腳 3（NAND 輸出）','U1 腳 2、6；U2 腳 2、6（四個 CLR）'],[COL.led,'QA～QD','各經 220Ω → LED → GND']],
+ '1010 只存在極短暫態，不必填入表 12-3。')];
+EX[2].wnote='74HC00 其餘未用的閘輸入（腳 4、5、9、10、12、13）在 HC 系列不可浮接，實作時請接 GND（圖中為清楚起見省略）。';
+
+// ===== UI =====
+function bits(){return cur.bits.map(b=>state[b]?1:0)}
+function dec(){return cur.bits.reduce((s,b,i)=>s+(state[b]?1<<i:0),0)}
+function code(){return cur.order.map(b=>state[b]?1:0).join('')}
+function record(note){hist.push({n:hist.length,code:code(),dec:dec(),note:note||'',snap:{...state}});}
+function render(){const e=cur;document.getElementById('title').textContent=e.title;document.getElementById('desc').innerHTML=e.desc;
+ document.getElementById('bb').innerHTML=boardSvg(e);
+ document.getElementById('guide').innerHTML=e.guide.map(x=>'<li>'+x+'</li>').join('');
+ document.getElementById('wires').innerHTML='<table><tr><th>線色</th><th class="l">從</th><th class="l">到</th></tr>'+e.wires.map(r=>`<tr><td><span class="sw" style="background:${r[0]}"></span></td><td class="l">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('')+'</table>'+(e.wnote?`<div class="note">${e.wnote}</div>`:'');
+ const seq=e.expected();const curCode=code();
+ document.getElementById('theory').innerHTML=`<table><tr><th>CP</th><th>${e.order.join(' ')}</th>${e.showDec?'<th>十進位</th>':''}</tr>`+seq.map((s,i)=>`<tr class="${s===curCode?'hl':''}"><td>${i}</td><td style="font-family:Consolas,monospace;font-size:18px">${s}</td>${e.showDec?`<td>${parseInt(e.decOrder(s),2)}</td>`:''}</tr>`).join('')+'</table>'+(e.tnote?`<div class="note">${e.tnote}</div>`:'')+'<p style="font-size:14px">黃底＝目前狀態</p>';
+ document.getElementById('hist').innerHTML=`<table><tr><th>CP 數</th><th>${e.order.join(' ')}</th>${e.showDec?'<th>十進位</th>':''}<th>備註</th></tr>`+hist.map(h=>`<tr><td>${h.n}</td><td style="font-family:Consolas,monospace;font-size:18px">${h.code}</td>${e.showDec?`<td>${h.dec}</td>`:''}<td class="l" style="font-size:14px">${h.note}</td></tr>`).join('')+'</table>';
+ const ctl=document.getElementById('ctl');ctl.innerHTML=e.controls.map((c,i)=>`<button class="${c[2]}" data-i="${i}">${c[0]}</button>`).join('')+`<button class="b4" id="autoB">${auto?'■ 停止自動':'▶ 自動（1 Hz）'}</button><span class="disp">${e.order.join('')}＝${code()}${e.showDec?'（'+dec()+'）':''}</span>`;
+ ctl.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{e.controls[+b.dataset.i][1]();render()});
+ document.getElementById('autoB').onclick=()=>{if(auto){clearInterval(auto);auto=null}else auto=setInterval(()=>{e.pulse();render()},1000);render()};
+ document.querySelectorAll('[data-bit]').forEach(el=>el.onclick=()=>{if(!e.editable)return;state[el.dataset.bit]=!state[el.dataset.bit];record('手動設定位元（實驗用）');render()});
+ drawTiming();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===e.id))}
+function drawTiming(){const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.fillStyle='#0b1a0b';ctx.fillRect(0,0,W,H);
+ const sig=['CP'].concat(cur.tbits),lane=H/sig.length,h0=hist.slice(-21),sx=(W-90)/20,x0=70,te=cur.edge==='rise'?0.25:0.6;
+ ctx.strokeStyle='#1f3d1f';ctx.lineWidth=1;for(let k=0;k<=20;k++){ctx.beginPath();ctx.moveTo(x0+k*sx+sx*te,0);ctx.lineTo(x0+k*sx+sx*te,H-14);ctx.stroke()}
+ sig.forEach((s,i)=>{const lo=i*lane+lane*0.8,hi=i*lane+lane*0.25;ctx.fillStyle='#d1d5db';ctx.font='16px sans-serif';ctx.fillText(s,8,(lo+hi)/2+6);
+  ctx.strokeStyle=['#facc15','#22d3ee','#4ade80','#f472b6','#a78bfa','#fb923c'][i%6];ctx.lineWidth=2.5;ctx.beginPath();
+  if(s==='CP'){ctx.moveTo(x0,lo);for(let k=1;k<h0.length;k++){const b=x0+(k-1)*sx;ctx.lineTo(b+sx*0.25,lo);ctx.lineTo(b+sx*0.25,hi);ctx.lineTo(b+sx*0.6,hi);ctx.lineTo(b+sx*0.6,lo)}ctx.lineTo(x0+Math.max(h0.length-1,0)*sx+sx*0.6,lo)}
+  else{const v=k=>h0[k].snap[s]?hi:lo;if(h0.length){ctx.moveTo(x0,v(0));for(let k=1;k<h0.length;k++){const t=x0+(k-1)*sx+sx*te;ctx.lineTo(t,v(k-1));ctx.lineTo(t,v(k))}ctx.lineTo(x0+(h0.length-1)*sx+sx*0.6,v(h0.length-1))}}
+  ctx.stroke()});
+ ctx.fillStyle='#9ca3af';ctx.font='12px sans-serif';h0.forEach((h,k)=>{if(k>0)ctx.fillText(h.n,x0+(k-1)*sx+sx*0.35,H-2)})}
+const nav=document.getElementById('nav');EX.forEach(e=>{const b=document.createElement('button');b.textContent=e.tab;b.dataset.id=e.id;b.onclick=()=>{if(auto){clearInterval(auto);auto=null}cur=e;state=e.init();hist=[];record('起始狀態');render()};nav.appendChild(b)});
+const tip=document.getElementById('tip');document.addEventListener('mousemove',ev=>{const t=ev.target.dataset&&ev.target.dataset.t;if(t){tip.style.display='block';tip.textContent=t;tip.style.left=ev.clientX+12+'px';tip.style.top=ev.clientY+12+'px'}else tip.style.display='none'});
+cur=EX[0];state=cur.init();record('起始狀態');render();
+</script></body></html>

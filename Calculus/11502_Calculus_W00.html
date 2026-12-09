@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+:root{--bg:#ffffff;--ink:#14202b;--mute:#5a6b7a;--line:#d7e2ec;--fn:#1f5fae;--red:#c8322a;--grn:#2e7d5b;--panel:#f3f7fb;--org:#b26a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fn);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;padding:16px max(4vw,14px) 8px;max-width:1240px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.15}
+.top p{margin:4px 0 0;color:var(--mute)}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--mute)}
+.who input{width:9em;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.net{font-size:13px}.net.ok{color:var(--grn)}.net.wait{color:var(--red)}
+.units{display:flex;gap:6px;overflow-x:auto;padding:6px max(4vw,14px) 0;max-width:1240px;margin:0 auto;border-bottom:1px solid var(--line)}
+.units button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 12px;min-height:52px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;color:var(--mute)}
+.units button b{font-size:15px;color:var(--ink)}
+.units button small{font-size:12px}
+.units button[aria-current=page]{border-color:var(--red)}
+.units button[disabled]{opacity:.4;cursor:not-allowed}
+.units .done b::after{content:" ✓";color:var(--grn)}
+.main{display:grid;gap:18px;max-width:1240px;margin:0 auto;padding:16px max(4vw,14px)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}.labwrap{position:sticky;top:10px}}
+.fig{position:relative;height:clamp(280px,48vh,480px);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.cover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:rgba(243,247,251,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.locked .cover{display:flex}
+.cover b{font-size:21px}.cover span{color:var(--mute)}
+.lockicon{width:44px;height:44px;border-radius:50%;border:3px solid var(--red);display:grid;place-items:center;color:var(--red);font-weight:700;font-size:22px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 2px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.ctrl{border:0;margin:0;padding:0}
+.ctrl[disabled]{opacity:.45}
+.sl{display:block;margin:0 0 6px}
+.sl span{display:flex;justify-content:space-between;font-size:15px}
+.sl input{width:100%;height:40px;accent-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px;align-items:center}
+.seg>span{font-size:15px;color:var(--mute);margin-right:4px}
+.seg button,.act{min-height:42px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.read{background:var(--panel);border-radius:10px;padding:10px 14px;margin:6px 0}
+.read .big{font-size:clamp(20px,4.6vw,28px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.read .row{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--mute);margin-top:4px}
+.read table{border-collapse:collapse;width:100%;font-size:14px;margin-top:6px}
+.read th,.read td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+.read th{color:var(--mute);font-weight:400}
+.read tr.on td{color:var(--red);font-weight:700}
+.read .tbl{max-height:220px;overflow:auto}
+.panel h2{margin:0;font-size:22px;line-height:1.25}
+.meta{margin:2px 0 12px;color:var(--mute)}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.step h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:center}
+.step h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.locked .s2,.locked .s3{opacity:.45;pointer-events:none}
+.q{margin:0 0 8px;padding:8px 10px;border-left:3px solid var(--red);background:var(--panel);border-radius:0 8px 8px 0}
+.opts{display:grid;gap:6px;margin:0 0 8px}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opts input{margin-top:5px}
+.lab{display:block;font-size:15px;color:var(--mute)}
+textarea{width:100%;min-height:70px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:16px;margin:4px 0 8px;resize:vertical;color:var(--ink)}
+textarea[readonly]{background:var(--panel)}
+.btn{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ghost{min-height:42px;padding:6px 12px;border:1px dashed var(--fn);border-radius:8px;background:#fff;color:var(--fn);cursor:pointer}
+.hint{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.hint.err{color:var(--red)}.hint.ok{color:var(--grn)}
+.steps{margin:0 0 8px;padding-left:20px;font-size:15px}
+.obs{margin:8px 0;padding-left:20px;font-size:14px}
+.obs li{margin:2px 0}
+.obs button{border:0;background:none;color:var(--red);cursor:pointer;font-size:13px}
+.frame{margin:0 0 4px;font-size:14px;color:var(--mute);background:var(--panel);padding:6px 10px;border-radius:8px}
+.lite{display:none;margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff6e5;color:var(--org);font-size:14px}
+.is-lite .lite{display:block}
+.foot{max-width:1240px;margin:0 auto;padding:6px max(4vw,14px) 24px;font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>微積分數值實驗室</h1>
+    <p>預測 → 觀察 → 解釋：先鎖定預測，才能開始操作。</p>
+  </div>
+  <div class="who">
+    <label>學號 <input id="sid" autocomplete="off" inputmode="text" maxlength="20"></label>
+    <span id="net" class="net"></span>
+  </div>
+</header>
+
+<nav id="units" class="units" aria-label="單元"></nav>
+
+<main id="main" class="main">
+  <section class="labwrap">
+    <div class="fig" id="fig">
+      <canvas id="cv"></canvas>
+      <div class="cover" id="cover"><div class="lockicon">!</div><b>請先完成預測</b><span>鎖定預測後，數值實驗才會開啟。</span></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <fieldset class="ctrl" id="ctrl"></fieldset>
+    <div class="read" id="read"></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="utitle"></h2>
+    <p id="umeta" class="meta"></p>
+
+    <div class="step s1">
+      <h3><i>1</i>預測</h3>
+      <p class="q" id="pq"></p>
+      <div id="popts" class="opts"></div>
+      <label class="lab">預測理由（至少一句）<textarea id="preason" placeholder="我這樣預測，是因為……"></textarea></label>
+      <button class="btn" id="lockbtn" type="button">鎖定預測</button>
+      <p class="hint" id="lockmsg"></p>
+    </div>
+
+    <div class="step s2">
+      <h3><i>2</i>觀察</h3>
+      <ol class="steps" id="osteps"></ol>
+      <button class="ghost" id="snapbtn" type="button">＋ 加入目前數值到觀察紀錄</button>
+      <ul class="obs" id="obslist"></ul>
+      <label class="lab">觀察補充<textarea id="onote" placeholder="我看到……"></textarea></label>
+    </div>
+
+    <div class="step s3">
+      <h3><i>3</i>解釋</h3>
+      <p class="frame" id="eframe"></p>
+      <label class="lab">解釋<textarea id="explain"></textarea></label>
+      <button class="btn" id="sendbtn" type="button">送出本單元紀錄</button>
+      <p class="hint" id="sendmsg"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">紀錄只存學號，用於課堂回饋與成績計算；研究分析前會去識別化。</footer>
+
+<script>
+/* ===== 繪圖工具 ===== */
+const COL = { fn: '#1f5fae', red: '#c8322a', grn: '#2e7d5b', org: '#b26a00', gray: '#8a99a8', ink: '#14202b', grid: '#e6edf3', axis: '#9fb0bf', band: 'rgba(31,95,174,.08)' };
+const PI = Math.PI;
+function fmt(v, d) { if (!isFinite(v)) return '—'; const a = Math.abs(v); if (a < 1e-12) return '0'; if (a !== 0 && (a < 1e-4 || a >= 1e7)) return v.toExponential(Math.max(1, (d ?? 4) - 1)); return (+v.toFixed(d ?? 4)).toString(); }
+function fmtPi(k) { const r = Math.round(k * 1000) / 1000; if (r === 0) return '0'; if (r === 1) return 'π'; if (r === -1) return '−π'; const fr = [[0.5, '1/2'], [0.25, '1/4'], [1.5, '3/2'], [0.75, '3/4']]; for (const [v, t] of fr) { if (Math.abs(Math.abs(r) - v) < 1e-9) return (r < 0 ? '−' : '') + t + 'π'; } return (Number.isInteger(r) ? r : fmt(r, 3)) + 'π'; }
+function nice(r) { const raw = r / 7, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p; return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p; }
+
+function makePlot(cv, v) {
+  const b = cv.getBoundingClientRect(), dp = window.devicePixelRatio || 1;
+  cv.width = Math.round(b.width * dp); cv.height = Math.round(b.height * dp);
+  const c = cv.getContext('2d'); c.setTransform(dp, 0, 0, dp, 0, 0);
+  const W = b.width, H = b.height, L = 46, R = 12, T = 12, B = 30;
+  const X = x => L + (x - v.x0) / (v.x1 - v.x0) * (W - L - R);
+  const Y = y => T + (v.y1 - y) / (v.y1 - v.y0) * (H - T - B);
+  const inv = px => v.x0 + (px - L) / (W - L - R) * (v.x1 - v.x0);
+  c.clearRect(0, 0, W, H); c.font = '12px system-ui,sans-serif';
+  const P = {
+    c, W, H, X, Y, inv, v,
+    axes(o = {}) {
+      c.lineWidth = 1;
+      const xs = o.xpi ? PI / 2 : (o.xstep || nice(v.x1 - v.x0)), ys = o.ystep || nice(v.y1 - v.y0);
+      c.strokeStyle = COL.grid; c.fillStyle = '#5a6b7a';
+      for (let x = Math.ceil(v.x0 / xs) * xs; x <= v.x1 + 1e-9; x += xs) {
+        c.beginPath(); c.moveTo(X(x), T); c.lineTo(X(x), H - B); c.stroke();
+        c.textAlign = 'center'; c.fillText(o.xpi ? fmtPi(x / PI) : (o.xfmt ? o.xfmt(x) : fmt(x, 3)), X(x), H - B + 16);
+      }
+      for (let y = Math.ceil(v.y0 / ys) * ys; y <= v.y1 + 1e-9; y += ys) {
+        c.beginPath(); c.moveTo(L, Y(y)); c.lineTo(W - R, Y(y)); c.stroke();
+        c.textAlign = 'right'; c.fillText(o.yfmt ? o.yfmt(y) : fmt(y, 3), L - 6, Y(y) + 4);
+      }
+      c.strokeStyle = COL.axis; c.lineWidth = 1.5;
+      if (v.y0 < 0 && v.y1 > 0) { c.beginPath(); c.moveTo(L, Y(0)); c.lineTo(W - R, Y(0)); c.stroke(); }
+      if (v.x0 < 0 && v.x1 > 0) { c.beginPath(); c.moveTo(X(0), T); c.lineTo(X(0), H - B); c.stroke(); }
+      if (o.xlab) { c.textAlign = 'right'; c.fillText(o.xlab, W - R, H - 4); }
+    },
+    fn(f, col, w = 2.5, dash, x0, x1) {
+      const a = x0 ?? v.x0, bb = x1 ?? v.x1, N = 600;
+      c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath();
+      let pen = false, py = null;
+      for (let i = 0; i <= N; i++) {
+        const x = a + (bb - a) * i / N, y = f(x);
+        if (!isFinite(y) || Math.abs(y) > 1e7) { pen = false; py = null; continue; }
+        const sy = Y(y);
+        if (py !== null && Math.abs(sy - py) > H * 1.2) pen = false;
+        if (pen) c.lineTo(X(x), sy); else c.moveTo(X(x), sy);
+        pen = true; py = sy;
+      }
+      c.stroke(); c.setLineDash([]);
+    },
+    line(x1, y1, x2, y2, col, w = 1.8, dash) { c.strokeStyle = col; c.lineWidth = w; c.setLineDash(dash || []); c.beginPath(); c.moveTo(X(x1), Y(y1)); c.lineTo(X(x2), Y(y2)); c.stroke(); c.setLineDash([]); },
+    vline(x, col, dash) { this.line(x, v.y0, x, v.y1, col, 1.5, dash || [6, 5]); },
+    hline(y, col, dash) { this.line(v.x0, y, v.x1, y, col, 1.5, dash || [6, 5]); },
+    band(xa, xb, col) { c.fillStyle = col || COL.band; c.fillRect(X(xa), T, X(xb) - X(xa), H - T - B); },
+    dot(x, y, col, open, r = 5) { if (!isFinite(y)) return; c.beginPath(); c.arc(X(x), Y(y), r, 0, 7); if (open) { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = col; c.lineWidth = 2; c.stroke(); } else { c.fillStyle = col; c.fill(); } },
+    text(x, y, s, col, al) { c.fillStyle = col || COL.ink; c.textAlign = al || 'left'; c.font = '13px system-ui,sans-serif'; c.fillText(s, X(x), Y(y)); }
+  };
+  return P;
+}
+function tangent(P, f, df, t, half, col) { const m = df(t), y = f(t); P.line(t - half, y - m * half, t + half, y + m * half, col || COL.red, 2); P.dot(t, y, col || COL.red); }
+function table(head, rows, on) { return '<div class="tbl"><table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>' + rows.map((r, i) => '<tr' + (i === on ? ' class="on"' : '') + '>' + r.map(x => '<td class="num">' + x + '</td>').join('') + '</tr>').join('') + '</table></div>'; }
+
+/* ===== 12個單元 ===== */
+const LABS = {
+  U1: {
+    week: 2, type: '精簡', title: '參數對函數圖形的影響',
+    q: '把 y = sin(Bx) 的 B 由 1 改成 2，在 0 到 2π 之間會出現幾個完整波形？',
+    opts: ['半個', '1 個', '2 個', '4 個'],
+    steps: ['B = 1：數一數 0 到 2π 之間的完整波形', 'B = 2：再數一次', 'B = 3、B = 0.5：先預測再觀察', '把 B 與波形數整理成表格'],
+    frame: '我原本預測＿＿，實際看到＿＿個完整波形，因為 B 變大時週期 2π／B 會＿＿。',
+    legend: [[COL.red, 'y = A·sin(Bx)'], [COL.gray, 'y = sin x（對照）']],
+    init: () => ({ B: 1, A: 1 }),
+    controls: () => [{ t: 'range', k: 'B', label: 'B', min: 0.5, max: 4, step: 0.5 }, { t: 'range', k: 'A', label: 'A（振幅）', min: 0.5, max: 2, step: 0.5 }],
+    draw(P, s) { P.band(0, 2 * PI); P.axes({ xpi: true }); P.fn(Math.sin, COL.gray, 1.5, [5, 4]); P.fn(x => s.A * Math.sin(s.B * x), COL.red, 3); },
+    view: () => ({ x0: -0.4, x1: 2 * PI + 0.6, y0: -2.4, y1: 2.4 }),
+    read: s => `<div class="big">週期 = 2π／${s.B} = ${fmtPi(2 / s.B)}</div><div class="row"><span>0 到 2π 的完整波形</span><b class="num">${fmt(s.B, 2)} 個</b></div><div class="row"><span>振幅</span><b class="num">${s.A}</b></div>`,
+    snap: s => `B = ${s.B}、A = ${s.A}：週期 ${fmtPi(2 / s.B)}，0 到 2π 內有 ${fmt(s.B, 2)} 個完整波形`
+  },
+  U2: {
+    week: 3, type: '精簡', title: '指數成長與對數尺度',
+    q: '一張厚 0.1 公釐的紙不斷對折，大約對折幾次，厚度會超過台北101的高度（508公尺）？',
+    opts: ['約 20 次', '約 23 次', '約 100 次', '約 1000 次'],
+    steps: ['初始厚度 0.1 公釐，每對折一次乘 2', '拖動對折次數 n，找出厚度超過 508 公尺的 n', '切換為對數縱軸，觀察圖形形狀', '記錄 n = 10、20、23 時的厚度'],
+    frame: '我原本預測約＿＿次，實際是＿＿次，因為每對折一次厚度變成＿＿倍；在對數縱軸上，每次增加＿＿。',
+    legend: [[COL.red, '厚度'], [COL.org, '台北101（508公尺）']],
+    init: () => ({ n: 10, log: 'lin' }),
+    controls: () => [{ t: 'range', k: 'n', label: '對折次數 n', min: 0, max: 30, step: 1 }, { t: 'seg', k: 'log', label: '縱軸', opts: [['lin', '一般'], ['log', '對數']] }],
+    view(s) { const t = 1e-4 * 2 ** s.n; return s.log === 'log' ? { x0: -0.5, x1: 30.5, y0: -4.5, y1: 5.5 } : { x0: -0.5, x1: 30.5, y0: 0, y1: Math.max(700, t * 1.15) }; },
+    draw(P, s) {
+      const lg = s.log === 'log', T = k => 1e-4 * 2 ** k, g = k => lg ? Math.log10(T(k)) : T(k);
+      P.axes({ xstep: 5, ystep: lg ? 1 : undefined, yfmt: lg ? (y => '10^' + y) : (y => fmt(y, 0)), xlab: 'n' });
+      P.hline(lg ? Math.log10(508) : 508, COL.org);
+      for (let k = 0; k <= s.n; k++) P.dot(k, g(k), k === s.n ? COL.red : COL.fn, false, k === s.n ? 6 : 3.5);
+    },
+    read(s) { const t = 1e-4 * 2 ** s.n, txt = t < 1 ? fmt(t * 1000, 2) + ' 公釐' : t < 1000 ? fmt(t, 2) + ' 公尺' : fmt(t / 1000, 2) + ' 公里'; return `<div class="big">n = ${s.n}：厚度 ${txt}</div><div class="row"><span>與 508 公尺比較</span><b>${t > 508 ? '已超過' : '尚未超過'}</b></div>`; },
+    snap(s) { const t = 1e-4 * 2 ** s.n; return `n = ${s.n}：厚度 ${fmt(t, 4)} 公尺（${t > 508 ? '已超過' : '未超過'} 508 公尺）`; }
+  },
+  U3: {
+    week: 4, type: '完整', title: '極限的數值逼近',
+    q: '計算 (eˣ − 1)/x，令 x = 10⁻¹、10⁻²、…、10⁻¹⁵，計算結果會如何變化？',
+    opts: ['越來越接近 1', '越來越接近 0', '先接近 1，x 太小時出現明顯誤差', '越來越大'],
+    steps: ['f(x) = (eˣ − 1)/x，由 k = 1 開始（x = 10⁻ᵏ）', '把 k 逐次增加到 15', '記錄每次的計算結果與 |結果 − 1|', '觀察誤差在哪個 x 之後開始變大'],
+    frame: '我原本預測＿＿，實際觀察到＿＿；x 太小時，eˣ − 1 是兩個很接近的數相減，會＿＿。',
+    legend: [[COL.red, 'log₁₀|結果 − 1|']],
+    init: () => ({ k: 1 }),
+    controls: () => [{ t: 'range', k: 'k', label: 'k（x = 10⁻ᵏ）', min: 1, max: 15, step: 1 }],
+    val: k => { const x = 10 ** -k; return (Math.exp(x) - 1) / x; },
+    view: () => ({ x0: 0.5, x1: 15.5, y0: -12, y1: 0 }),
+    draw(P, s) { P.axes({ xstep: 1, ystep: 2, yfmt: y => '10^' + y, xlab: 'k' }); let px = null; for (let k = 1; k <= s.k; k++) { const e = Math.log10(Math.abs(LABS.U3.val(k) - 1)); if (px) P.line(px[0], px[1], k, e, COL.red, 1.5); P.dot(k, e, COL.red, k !== s.k); px = [k, e]; } },
+    read(s) { const rows = []; for (let k = 1; k <= s.k; k++) { const v = LABS.U3.val(k); rows.push(['10^-' + k, v.toPrecision(15), Math.abs(v - 1).toExponential(2)]); } const v = LABS.U3.val(s.k); return `<div class="big num">${v.toPrecision(15)}</div><div class="row"><span>|結果 − 1|</span><b class="num">${Math.abs(v - 1).toExponential(2)}</b></div>` + table(['x', '(eˣ−1)/x', '|結果−1|'], rows, rows.length - 1); },
+    snap(s) { const v = LABS.U3.val(s.k); return `x = 10^-${s.k}：結果 ${v.toPrecision(15)}，|結果 − 1| = ${Math.abs(v - 1).toExponential(2)}`; }
+  },
+  U4: {
+    week: 5, type: '完整', title: '二分法勘根',
+    q: '用二分法在 [1, 2] 求 √2，區間長度每次減半。要讓區間長度小於 0.001，至少要做幾次？',
+    opts: ['3 次', '10 次', '100 次', '1000 次'],
+    steps: ['f(x) = x² − 2，區間 [1, 2]', '每按一次「下一步」，記錄中點與保留的區間', '觀察區間長度何時小於 0.001', '把誤差改為 0.000001，先預測再觀察需要的次數'],
+    frame: '我原本預測＿＿次，實際是＿＿次，因為每做一次長度變成＿＿，2 的＿＿次方約為 1000。',
+    legend: [[COL.fn, 'f(x) = x² − 2'], [COL.red, '目前區間與中點']],
+    init: () => ({ a: 1, b: 2, hist: [], tol: '0.001' }),
+    controls: () => [{ t: 'act', label: '下一步', fn: s => { const f = x => x * x - 2, m = (s.a + s.b) / 2, fm = f(m); if (f(s.a) * fm < 0) s.b = m; else s.a = m; s.hist.push([s.hist.length + 1, m, fm, s.a, s.b]); } }, { t: 'act', label: '重設', fn: s => { s.a = 1; s.b = 2; s.hist = []; } }, { t: 'seg', k: 'tol', label: '誤差要求', opts: [['0.001', '0.001'], ['0.000001', '0.000001']] }],
+    view: () => ({ x0: 0.9, x1: 2.1, y0: -1.5, y1: 2.5 }),
+    draw(P, s) { P.band(s.a, s.b, 'rgba(200,50,42,.12)'); P.axes({}); P.fn(x => x * x - 2, COL.fn, 2.5); P.vline(s.a, COL.red); P.vline(s.b, COL.red); P.dot((s.a + s.b) / 2, 0, COL.red); },
+    read(s) { const len = s.b - s.a, ok = len < +s.tol; const rows = s.hist.slice(-10).map(h => [h[0], fmt(h[1], 6), h[2] > 0 ? '+' : '−', `[${fmt(h[3], 6)}, ${fmt(h[4], 6)}]`]); return `<div class="big num">區間 [${fmt(s.a, 7)}, ${fmt(s.b, 7)}]</div><div class="row"><span>已做 ${s.hist.length} 次，區間長度</span><b class="num">${fmt(len, 8)}</b></div><div class="row"><span>小於 ${s.tol}？</span><b>${ok ? '是 ✓' : '否'}</b></div>` + (rows.length ? table(['次數', '中點 m', 'f(m)', '保留區間'], rows, rows.length - 1) : ''); },
+    snap: s => `做了 ${s.hist.length} 次：區間 [${fmt(s.a, 7)}, ${fmt(s.b, 7)}]，長度 ${fmt(s.b - s.a, 8)}`
+  },
+  U5: {
+    week: 6, type: '精簡', title: '漸近線與長期趨勢',
+    q: '在 f(x) = (ax + 1)/(x − 3) 中把 a 由 2 改為 −1，水平漸近線會如何改變？',
+    opts: ['不變，仍為 y = 2', '變為 y = −1', '變為 y = 0', '變為 y = 3'],
+    steps: ['設定 a = 2，觀察 x 很大時 f(x) 靠近哪個數', '把 a 改為 −1，再觀察一次', '把分母改為 x² − 3，觀察水平漸近線', '把 a 與漸近線的關係整理成表格'],
+    frame: '我原本預測＿＿，實際觀察到＿＿，因為 x 很大時分子約為＿＿、分母約為＿＿，比值趨近＿＿。',
+    legend: [[COL.red, 'y = f(x)'], [COL.org, '漸近線（開啟時）']],
+    init: () => ({ a: 2, den: 'lin', asy: 'off' }),
+    controls: () => [{ t: 'range', k: 'a', label: 'a', min: -3, max: 3, step: 1 }, { t: 'seg', k: 'den', label: '分母', opts: [['lin', 'x − 3'], ['sq', 'x² − 3']] }, { t: 'seg', k: 'asy', label: '漸近線', opts: [['off', '隱藏'], ['on', '顯示']] }],
+    f: s => x => (s.a * x + 1) / (s.den === 'lin' ? x - 3 : x * x - 3),
+    view: () => ({ x0: -10, x1: 14, y0: -8, y1: 8 }),
+    draw(P, s) { P.axes({}); if (s.asy === 'on') { if (s.den === 'lin') { P.vline(3, COL.org); P.hline(s.a, COL.org); } else { P.vline(Math.sqrt(3), COL.org); P.vline(-Math.sqrt(3), COL.org); P.hline(0, COL.org); } } P.fn(LABS.U5.f(s), COL.red, 2.5); },
+    read(s) { const f = LABS.U5.f(s), xs = [10, 100, 1000, 10000]; return `<div class="big">f(x) = (${s.a}x + 1)/(${s.den === 'lin' ? 'x − 3' : 'x² − 3'})</div>` + table(['x', 'f(x)'], xs.map(x => [x, fmt(f(x), 6)]), 3); },
+    snap(s) { const f = LABS.U5.f(s); return `a = ${s.a}，分母 ${s.den === 'lin' ? 'x − 3' : 'x² − 3'}：f(1000) = ${fmt(f(1000), 5)}，f(10000) = ${fmt(f(10000), 5)}`; }
+  },
+  U6: {
+    week: 7, type: '完整', title: '割線逼近切線',
+    q: '在 y = x² 上固定點 P(1, 1)，把第二個點 Q 從 x = 2 逐漸移向 x = 1，割線斜率會如何變化？',
+    opts: ['越來越大', '越來越接近 2', '越來越接近 0', '越來越接近 1'],
+    steps: ['Q 的 x 座標依序設為 2、1.5、1.1、1.01', '記錄每次的割線斜率', '把 Q 改從左側（0.9、0.99）靠近', '比較兩側的結果'],
+    frame: '我原本預測＿＿，實際觀察到斜率趨近＿＿，因為割線斜率 = (q² − 1)/(q − 1) = ＿＿，q → 1 時趨近＿＿。',
+    legend: [[COL.fn, 'y = x²'], [COL.red, '割線 PQ']],
+    init: () => ({ q: 2 }),
+    controls: () => [{ t: 'range', k: 'q', label: 'Q 的 x 座標', min: 0, max: 2.5, step: 0.01 }, ...[2, 1.5, 1.1, 1.01, 0.99, 0.9].map(v => ({ t: 'act', label: 'q = ' + v, fn: s => { s.q = v; } }))],
+    dragKey: 'q',
+    view: () => ({ x0: -0.5, x1: 2.7, y0: -1, y1: 6.5 }),
+    draw(P, s) { P.axes({}); P.fn(x => x * x, COL.fn, 2.5); if (Math.abs(s.q - 1) > 1e-9) { const m = s.q + 1; P.line(-0.5, 1 + m * (-1.5), 2.7, 1 + m * 1.7, COL.red, 1.8); } P.dot(1, 1, COL.ink); P.dot(s.q, s.q * s.q, COL.red); P.text(1.05, 0.6, 'P', COL.ink); P.text(s.q + 0.05, s.q * s.q + 0.3, 'Q', COL.red); },
+    read: s => Math.abs(s.q - 1) < 1e-9 ? '<div class="big">Q 與 P 重合，無法畫割線</div>' : `<div class="big num">割線斜率 = ${fmt(s.q + 1, 4)}</div><div class="row"><span>Q</span><b class="num">(${fmt(s.q, 3)}, ${fmt(s.q * s.q, 4)})</b></div>`,
+    snap: s => Math.abs(s.q - 1) < 1e-9 ? 'Q 與 P 重合' : `Q 的 x = ${fmt(s.q, 3)}：割線斜率 ${fmt(s.q + 1, 4)}`
+  },
+  U7: {
+    week: 8, type: '完整', title: '導函數圖形',
+    q: '在 f(x) = x³ − 3x 上由左而右拖動切點，教材會把每一點的切線斜率畫成 f′ 的圖形。f′ 的圖形最低點會出現在哪裡？',
+    opts: ['x = −1', 'x = 0', 'x = 1', 'x = √3'],
+    steps: ['由左而右拖動切點（可直接拖曳圖形）', '觀察切線與綠色 f′ 圖形如何一起畫出', '記錄切線最陡往下的位置', '對照 f 的山頂、谷底與 f′ 的零點'],
+    frame: '我原本預測 f′ 的最低點在＿＿，實際在＿＿，因為 f 在那裡往下的＿＿最大，切線斜率最＿＿。',
+    legend: [[COL.fn, 'f(x) = x³ − 3x'], [COL.red, '切線'], [COL.grn, 'f′ 的軌跡']],
+    init: () => ({ t: -2.2 }),
+    controls: () => [{ t: 'range', k: 't', label: '切點 x', min: -2.2, max: 2.2, step: 0.05 }],
+    dragKey: 't',
+    view: () => ({ x0: -2.5, x1: 2.5, y0: -6, y1: 12 }),
+    draw(P, s) { P.axes({}); P.fn(x => x ** 3 - 3 * x, COL.fn, 2.5); P.fn(x => 3 * x * x - 3, COL.grn, 2.5, null, -2.2, s.t); P.dot(s.t, 3 * s.t * s.t - 3, COL.grn); tangent(P, x => x ** 3 - 3 * x, x => 3 * x * x - 3, s.t, 0.7); },
+    read: s => `<div class="big num">切線斜率 f′(${fmt(s.t, 2)}) = ${fmt(3 * s.t * s.t - 3, 3)}</div><div class="row"><span>f(${fmt(s.t, 2)})</span><b class="num">${fmt(s.t ** 3 - 3 * s.t, 3)}</b></div>`,
+    snap: s => `x = ${fmt(s.t, 2)}：f(x) = ${fmt(s.t ** 3 - 3 * s.t, 3)}，切線斜率 ${fmt(3 * s.t * s.t - 3, 3)}`
+  },
+  U8: {
+    week: 10, type: '完整', title: '局部線性',
+    q: '把 y = √x 在 x = 4 附近不斷放大，曲線與切線看起來會如何？',
+    opts: ['差距越來越明顯', '越來越難分辨', '差距不變', '曲線變成折線'],
+    steps: ['切點 x = 4，依序把視窗寬度設為 8、2、0.5、0.1', '每次記錄視窗右端曲線與切線的差距', '把切點改為 x = 0.01，重複觀察', '比較兩個切點需要放大的程度'],
+    frame: '我原本預測＿＿，實際觀察到＿＿，因為可微函數在切點附近可以用＿＿近似，放大後兩者的差距＿＿。',
+    legend: [[COL.fn, 'y = √x'], [COL.red, '切線 L(x)']],
+    init: () => ({ w: '8', a: '4' }),
+    controls: () => [{ t: 'seg', k: 'w', label: '視窗寬度', opts: [['8', '8'], ['2', '2'], ['0.5', '0.5'], ['0.1', '0.1']] }, { t: 'seg', k: 'a', label: '切點', opts: [['4', 'x = 4'], ['0.01', 'x = 0.01']] }],
+    L: s => { const a = +s.a, m = 1 / (2 * Math.sqrt(a)); return x => Math.sqrt(a) + m * (x - a); },
+    view(s) { const a = +s.a, w = +s.w, x0 = a - w / 2, x1 = a + w / 2, L = LABS.U8.L(s); const ys = [Math.sqrt(Math.max(0, x0)), Math.sqrt(x1), L(x0), L(x1)], lo = Math.min(...ys), hi = Math.max(...ys), pad = (hi - lo) * 0.15 || 0.1; return { x0, x1, y0: lo - pad, y1: hi + pad }; },
+    draw(P, s) { P.axes({}); P.fn(x => x >= 0 ? Math.sqrt(x) : NaN, COL.fn, 3); P.fn(LABS.U8.L(s), COL.red, 2, [6, 4]); P.dot(+s.a, Math.sqrt(+s.a), COL.red); },
+    read(s) { const x = +s.a + +s.w / 2, d = Math.abs(Math.sqrt(x) - LABS.U8.L(s)(x)); return `<div class="big num">右端差距 = ${fmt(d, 6)}</div><div class="row"><span>右端 x</span><b class="num">${fmt(x, 4)}</b></div><div class="row"><span>差距 ÷ 半寬</span><b class="num">${fmt(d / (+s.w / 2), 5)}</b></div>`; },
+    snap(s) { const x = +s.a + +s.w / 2, d = Math.abs(Math.sqrt(x) - LABS.U8.L(s)(x)); return `切點 ${s.a}、視窗寬 ${s.w}：右端差距 ${fmt(d, 6)}`; }
+  },
+  U9: {
+    week: 11, type: '完整', title: '合成函數的變化率',
+    q: '比較 y = sin x、sin(2x)、sin(3x) 在原點的切線斜率，sin(3x) 在原點的斜率是多少？',
+    opts: ['1', '3', '1/3', '0'],
+    steps: ['設定 B = 1，切點 x = 0，記錄斜率', '把 B 改為 2、3，各記錄一次', '把切點改在 x = π/4', '比較 B = 1 與 B = 2 的斜率'],
+    frame: '我原本預測＿＿，實際斜率是＿＿，因為 sin(Bx) 的圖形被壓縮＿＿倍，由連鎖律，導數為＿＿。',
+    legend: [[COL.fn, 'y = sin(Bx)'], [COL.red, '切線'], [COL.gray, 'y = sin x（對照）']],
+    init: () => ({ B: 1, t: '0' }),
+    controls: () => [{ t: 'range', k: 'B', label: 'B', min: 0.5, max: 3, step: 0.5 }, { t: 'seg', k: 't', label: '切點', opts: [['0', 'x = 0'], ['0.7853981633974483', 'x = π/4']] }],
+    view: () => ({ x0: -PI, x1: PI, y0: -2.2, y1: 2.2 }),
+    draw(P, s) { P.axes({ xpi: true }); P.fn(Math.sin, COL.gray, 1.5, [5, 4]); P.fn(x => Math.sin(s.B * x), COL.fn, 2.5); tangent(P, x => Math.sin(s.B * x), x => s.B * Math.cos(s.B * x), +s.t, 0.6); },
+    read: s => `<div class="big num">切線斜率 = ${fmt(s.B * Math.cos(s.B * +s.t), 4)}</div><div class="row"><span>B、切點</span><b>${s.B}、${s.t === '0' ? '0' : 'π/4'}</b></div>`,
+    snap: s => `B = ${s.B}、切點 ${s.t === '0' ? 'x = 0' : 'x = π/4'}：斜率 ${fmt(s.B * Math.cos(s.B * +s.t), 4)}`
+  },
+  U10: {
+    week: 13, type: '完整', title: '斜率的變化',
+    q: '在 f(x) = x³ − 3x² 上由左到右拖動切點，切線斜率在哪一點最小？',
+    opts: ['x = 0', 'x = 1', 'x = 2', 'x = 3'],
+    steps: ['切點由 x = −1 拖到 x = 3', '記錄 x = 0、0.5、1、1.5、2 的斜率', '開啟 f′ 圖形，找出 f′ 的最低點', '開啟 f″ 圖形，比較 f″ = 0 的位置'],
+    frame: '我原本預測＿＿，實際斜率最小在＿＿，因為這一點左邊斜率＿＿，右邊斜率＿＿，這一點是＿＿。',
+    legend: [[COL.fn, 'f(x) = x³ − 3x²'], [COL.red, '切線'], [COL.grn, 'f′'], [COL.org, 'f″']],
+    init: () => ({ t: -1, d1: 'off', d2: 'off' }),
+    controls: () => [{ t: 'range', k: 't', label: '切點 x', min: -1, max: 3, step: 0.05 }, { t: 'seg', k: 'd1', label: 'f′', opts: [['off', '隱藏'], ['on', '顯示']] }, { t: 'seg', k: 'd2', label: 'f″', opts: [['off', '隱藏'], ['on', '顯示']] }],
+    dragKey: 't',
+    view: () => ({ x0: -1.3, x1: 3.5, y0: -6, y1: 6 }),
+    draw(P, s) { P.axes({}); if (s.d1 === 'on') P.fn(x => 3 * x * x - 6 * x, COL.grn, 2); if (s.d2 === 'on') P.fn(x => 6 * x - 6, COL.org, 2); P.fn(x => x ** 3 - 3 * x * x, COL.fn, 2.5); tangent(P, x => x ** 3 - 3 * x * x, x => 3 * x * x - 6 * x, s.t, 0.6); },
+    read: s => `<div class="big num">切線斜率 = ${fmt(3 * s.t * s.t - 6 * s.t, 3)}</div><div class="row"><span>切點 x</span><b class="num">${fmt(s.t, 2)}</b></div>`,
+    snap: s => `x = ${fmt(s.t, 2)}：切線斜率 ${fmt(3 * s.t * s.t - 6 * s.t, 3)}`
+  },
+  U11: {
+    week: 14, type: '完整', title: '極值與端點',
+    q: '在區間 [0, 3] 上，f(x) = x³ − 3x 的最大值出現在哪裡？',
+    opts: ['x = 0', 'x = 1', 'x = 3', 'x = −1'],
+    steps: ['區間設為 [0, 3]，拖動點 P 觀察函數值', '記錄目前看到的最大值與位置', '把區間改為 [−2, 2]，重新找最大值', '把端點與臨界點整理成候選點表格'],
+    frame: '我原本預測最大值在＿＿，實際在＿＿，因為閉區間的絕對最大要比較＿＿與＿＿的函數值。',
+    legend: [[COL.fn, 'f(x) = x³ − 3x'], [COL.red, '點 P']],
+    init: () => ({ iv: '0,3', p: 0 }),
+    controls: () => [{ t: 'seg', k: 'iv', label: '區間', opts: [['0,3', '[0, 3]'], ['-2,2', '[−2, 2]']], after: s => { const [a, b] = s.iv.split(',').map(Number); s.p = Math.min(b, Math.max(a, s.p)); } }, { t: 'range', k: 'p', label: 'P 的 x 座標', min: -2, max: 3, step: 0.05, clamp: s => s.iv.split(',').map(Number) }],
+    dragKey: 'p',
+    view: s => s.iv === '0,3' ? { x0: -0.6, x1: 3.5, y0: -4, y1: 20 } : { x0: -2.6, x1: 2.6, y0: -4, y1: 4 },
+    draw(P, s) { const [a, b] = s.iv.split(',').map(Number), f = x => x ** 3 - 3 * x; P.band(a, b); P.axes({}); P.fn(f, COL.gray, 1.2, [4, 4]); P.fn(f, COL.fn, 3, null, a, b); P.dot(a, f(a), COL.fn); P.dot(b, f(b), COL.fn); P.dot(s.p, f(s.p), COL.red, false, 6); },
+    read: s => `<div class="big num">f(${fmt(s.p, 2)}) = ${fmt(s.p ** 3 - 3 * s.p, 3)}</div><div class="row"><span>區間</span><b>[${s.iv.replace(',', ', ')}]</b></div>`,
+    snap: s => `區間 [${s.iv.replace(',', ', ')}]，x = ${fmt(s.p, 2)}：f(x) = ${fmt(s.p ** 3 - 3 * s.p, 3)}`
+  },
+  U12: {
+    week: 16, type: '完整', title: '迭代求根與最小值',
+    q: '梯度下降處理 f(x) = (x − 2)² + 1，起點 x₀ = 0。學習率由 0.25 改為 1.1，結果會如何？',
+    opts: ['更快到達 x = 2', '一樣會到達，只是較慢', '左右跳動且越來越遠', '停在 x = 0 不動'],
+    steps: ['梯度下降：η = 0.25，按「下一步」五次並記錄 x 與 f(x)', '把 η 改為 1.1，重複五步', '再試 η = 0.5 與 η = 0.9，比較路徑', '切換到牛頓法，觀察 x² − 2 = 0 的迭代'],
+    frame: '我原本預測＿＿，實際觀察到＿＿，因為 η 太大時一步移動量 η·f′ 會＿＿最小值，跳到斜率更＿＿的地方。',
+    legend: [[COL.fn, '函數'], [COL.red, '迭代路徑']],
+    init: () => ({ mode: 'gd', eta: 0.25, xs: [0] }),
+    controls: () => [{ t: 'seg', k: 'mode', label: '方法', opts: [['gd', '梯度下降'], ['nt', '牛頓法']], after: s => { s.xs = [s.mode === 'gd' ? 0 : 1]; } }, { t: 'range', k: 'eta', label: '學習率 η（梯度下降）', min: 0.05, max: 1.2, step: 0.05, after: s => { s.xs = [s.mode === 'gd' ? 0 : 1]; } }, { t: 'act', label: '下一步', fn: s => { const x = s.xs[s.xs.length - 1]; if (s.xs.length > 40 || !isFinite(x) || Math.abs(x) > 1e6) return; s.xs.push(s.mode === 'gd' ? x - s.eta * 2 * (x - 2) : x - (x * x - 2) / (2 * x)); } }, { t: 'act', label: '重設', fn: s => { s.xs = [s.mode === 'gd' ? 0 : 1]; } }],
+    f: s => s.mode === 'gd' ? (x => (x - 2) ** 2 + 1) : (x => x * x - 2),
+    view: s => s.mode === 'gd' ? { x0: -6, x1: 10, y0: 0, y1: 40 } : { x0: 0.5, x1: 2.2, y0: -1.5, y1: 3 },
+    draw(P, s) { const f = LABS.U12.f(s); P.axes({}); P.fn(f, COL.fn, 2.5); if (s.mode === 'gd') { for (let i = 1; i < s.xs.length; i++) P.line(s.xs[i - 1], f(s.xs[i - 1]), s.xs[i], f(s.xs[i]), COL.red, 1.5); } else { for (let i = 1; i < s.xs.length; i++) { const x = s.xs[i - 1]; P.line(x, f(x), s.xs[i], 0, COL.red, 1.5, [5, 4]); P.line(s.xs[i], 0, s.xs[i], f(s.xs[i]), COL.gray, 1, [3, 3]); } } s.xs.forEach((x, i) => P.dot(x, f(x), COL.red, i < s.xs.length - 1, 5)); },
+    read(s) { const f = LABS.U12.f(s), n = s.xs.length - 1, x = s.xs[n]; return `<div class="big num">x${n} = ${fmt(x, 6)}，f(x${n}) = ${fmt(f(x), 6)}</div>` + table(['n', 'xₙ', 'f(xₙ)'], s.xs.map((v, i) => [i, fmt(v, 6), fmt(f(v), 6)]), n); },
+    snap(s) { const f = LABS.U12.f(s), n = s.xs.length - 1; return `${s.mode === 'gd' ? '梯度下降 η = ' + s.eta : '牛頓法'}，第 ${n} 步：x = ${fmt(s.xs[n], 6)}，f(x) = ${fmt(f(s.xs[n]), 6)}`; }
+  }
+};
+const UNIT_ORDER = Object.keys(LABS);
+</script>
+
+<script>
+(function () {
+  /* ---------- 儲存（localStorage 失敗時改用記憶體） ---------- */
+  const MEM = {};
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('calc:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return k in MEM ? MEM[k] : d; } },
+    set(k, v) { try { localStorage.setItem('calc:' + k, JSON.stringify(v)); } catch (e) { MEM[k] = v; } }
+  };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const now = () => new Date().toISOString();
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  /* ---------- 伺服器呼叫（本機預覽時使用模擬） ---------- */
+  const HAS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+  function call(fn, arg) {
+    return new Promise((ok, no) => {
+      if (!HAS_GAS) { setTimeout(() => fn === 'getConfig' ? ok({ units: {} }) : ok({ ok: true, dup: false, known: true }), 200); return; }
+      google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](arg);
+    });
+  }
+
+  /* ---------- 送出佇列 ---------- */
+  let queue = store.get('queue', []), busy = false;
+  function enqueue(rec) { queue.push(rec); store.set('queue', queue); flush(); }
+  async function flush() {
+    if (busy || !queue.length) { net(); return; }
+    busy = true; net();
+    while (queue.length) {
+      try {
+        const r = await call('submitRecord', queue[0]);
+        queue.shift(); store.set('queue', queue);
+        if (r && r.known === false) warnSid();
+      } catch (e) { break; }
+    }
+    busy = false; net();
+  }
+  function net() {
+    const el = $('net');
+    if (queue.length) { el.className = 'net wait'; el.textContent = `尚有 ${queue.length} 筆待上傳`; }
+    else { el.className = 'net ok'; el.textContent = HAS_GAS ? '已同步' : '預覽模式'; }
+  }
+  function warnSid() { $('lockmsg').className = 'hint err'; $('lockmsg').textContent = '學號不在修課名單中，請確認後再操作。'; }
+  window.addEventListener('online', flush);
+  setInterval(flush, 15000);
+
+  /* ---------- 狀態 ---------- */
+  let cfg = { units: {} }, cur = null, S = null, st = null, P = null, plotView = null;
+  const state = u => store.get('u:' + u, { choice: '', reason: '', locked: false, lockedAt: '', obs: [], note: '', explain: '', sent: false });
+  const save = () => store.set('u:' + cur, st);
+  const isOpen = u => !(cfg.units[u] && cfg.units[u].open === false);
+
+  /* ---------- 單元列 ---------- */
+  function renderNav() {
+    $('units').innerHTML = UNIT_ORDER.map(u => {
+      const L = LABS[u], s = state(u);
+      return `<button type="button" data-u="${u}" class="${s.sent ? 'done' : ''}" ${isOpen(u) ? '' : 'disabled'} ${u === cur ? 'aria-current="page"' : ''}><b>${u}</b><small>第${L.week}週・${L.type}</small></button>`;
+    }).join('');
+  }
+  $('units').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (b && !b.disabled) open(b.dataset.u); });
+
+  /* ---------- 開啟單元 ---------- */
+  function open(u) {
+    cur = u; store.set('cur', u);
+    const L = LABS[u]; st = state(u); S = L.init();
+    const saved = store.get('p:' + u, null); if (saved) Object.assign(S, saved);
+    renderNav();
+    $('utitle').textContent = `${u}　${L.title}`;
+    $('umeta').textContent = `第${L.week}週・${L.type}單元`;
+    $('main').classList.toggle('is-lite', L.type === '精簡');
+    $('pq').textContent = L.q;
+    $('popts').innerHTML = L.opts.map((t, i) => { const c = 'ABCD'[i]; return `<label><input type="radio" name="pc" value="${c}" ${st.choice === c ? 'checked' : ''}><span><b>${c}</b>　${esc(t)}</span></label>`; }).join('');
+    $('preason').value = st.reason;
+    $('osteps').innerHTML = L.steps.map(s => `<li>${esc(s)}</li>`).join('');
+    $('onote').value = st.note;
+    $('eframe').textContent = '句型參考：' + L.frame;
+    $('explain').value = st.explain;
+    $('legend').innerHTML = L.legend.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('');
+    buildControls();
+    applyLock();
+    renderObs();
+    $('sendmsg').textContent = st.sent ? '本單元已送出；修改後可再送出一次。' : '';
+    $('sendmsg').className = 'hint';
+    redraw();
+  }
+
+  function applyLock() {
+    const locked = st.locked;
+    $('main').classList.toggle('locked', !locked);
+    $('ctrl').disabled = !locked;
+    $('popts').querySelectorAll('input').forEach(i => i.disabled = locked);
+    $('preason').readOnly = locked;
+    $('lockbtn').disabled = locked;
+    $('lockbtn').textContent = locked ? '預測已鎖定' : '鎖定預測';
+    $('lockmsg').className = 'hint';
+    $('lockmsg').textContent = locked ? `已於 ${new Date(st.lockedAt).toLocaleString('zh-TW', { hour12: false })} 鎖定，預測不可修改。` : '鎖定後不能再修改預測。';
+  }
+
+  /* ---------- 控制項 ---------- */
+  function buildControls() {
+    const L = LABS[cur], box = $('ctrl'); box.innerHTML = '';
+    let actRow = null;
+    L.controls().forEach(c => {
+      if (c.t === 'range') {
+        actRow = null;
+        const w = document.createElement('label'); w.className = 'sl';
+        w.innerHTML = `<span>${c.label}<b class="num"></b></span><input type="range" min="${c.min}" max="${c.max}" step="${c.step}">`;
+        const inp = w.querySelector('input'), out = w.querySelector('b');
+        const sync = () => { inp.value = S[c.k]; out.textContent = S[c.k]; };
+        inp.addEventListener('input', () => {
+          let v = +inp.value;
+          if (c.clamp) { const [a, b] = c.clamp(S); v = Math.min(b, Math.max(a, v)); inp.value = v; }
+          S[c.k] = v; out.textContent = v; if (c.after) c.after(S); changed();
+        });
+        w._sync = sync; sync(); box.appendChild(w);
+      } else if (c.t === 'seg') {
+        actRow = null;
+        const w = document.createElement('div'); w.className = 'seg';
+        w.innerHTML = `<span>${c.label}</span>` + c.opts.map(([v, t]) => `<button type="button" data-v="${v}">${t}</button>`).join('');
+        const sync = () => w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(S[c.k]))));
+        w.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[c.k] = b.dataset.v; if (c.after) c.after(S); changed(); });
+        w._sync = sync; sync(); box.appendChild(w);
+      } else if (c.t === 'act') {
+        if (!actRow) { actRow = document.createElement('div'); actRow.className = 'seg'; box.appendChild(actRow); }
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'act'; b.textContent = c.label;
+        b.addEventListener('click', () => { c.fn(S); changed(); });
+        actRow.appendChild(b);
+      }
+    });
+  }
+  function syncControls() { $('ctrl').querySelectorAll('.sl,.seg').forEach(w => w._sync && w._sync()); }
+  function changed() { store.set('p:' + cur, S); syncControls(); redraw(); }
+
+  /* ---------- 繪圖 ---------- */
+  function redraw() {
+    const L = LABS[cur];
+    plotView = typeof L.view === 'function' ? L.view(S) : L.view;
+    P = makePlot($('cv'), plotView);
+    L.draw(P, S);
+    $('read').innerHTML = L.read(S);
+  }
+  let rq = 0; window.addEventListener('resize', () => { cancelAnimationFrame(rq); rq = requestAnimationFrame(() => cur && redraw()); });
+
+  /* 拖曳圖形改變參數（有 dragKey 的單元） */
+  (function drag() {
+    const cv = $('cv'); let on = false;
+    function move(e) {
+      const L = LABS[cur]; if (!L.dragKey || !st.locked || !P) return;
+      const r = cv.getBoundingClientRect(), x = P.inv((e.touches ? e.touches[0].clientX : e.clientX) - r.left);
+      const c = L.controls().find(k => k.k === L.dragKey);
+      let lo = c.min, hi = c.max; if (c.clamp) [lo, hi] = c.clamp(S);
+      let v = Math.round(Math.min(hi, Math.max(lo, x)) / c.step) * c.step;
+      S[L.dragKey] = +v.toFixed(6); changed();
+    }
+    cv.addEventListener('pointerdown', e => { on = true; cv.setPointerCapture(e.pointerId); move(e); });
+    cv.addEventListener('pointermove', e => { if (on) move(e); });
+    cv.addEventListener('pointerup', () => { on = false; });
+    cv.style.touchAction = 'pan-y';
+  })();
+
+  /* ---------- 預測 ---------- */
+  $('popts').addEventListener('change', e => { if (e.target.name === 'pc') { st.choice = e.target.value; save(); } });
+  $('preason').addEventListener('input', () => { st.reason = $('preason').value; save(); });
+  $('lockbtn').addEventListener('click', () => {
+    const sid = $('sid').value.trim(), msg = $('lockmsg');
+    msg.className = 'hint err';
+    if (!sid) { msg.textContent = '請先在右上角輸入學號。'; $('sid').focus(); return; }
+    if (!st.choice) { msg.textContent = '請選擇一個預測選項。'; return; }
+    if (st.reason.replace(/\s/g, '').length < 5) { msg.textContent = '請寫下預測理由（至少5個字）。'; $('preason').focus(); return; }
+    st.locked = true; st.lockedAt = now(); save();
+    enqueue({ id: uid(), sid, unit: cur, stage: 'predict', choice: st.choice, reason: st.reason, lockedAt: st.lockedAt, obs: '', explain: '', clientTime: now(), params: JSON.stringify(S).slice(0, 500) });
+    applyLock(); redraw();
+  });
+
+  /* ---------- 觀察 ---------- */
+  function renderObs() {
+    $('obslist').innerHTML = st.obs.map((o, i) => `<li>${esc(o)} <button type="button" data-i="${i}" aria-label="刪除這筆">刪除</button></li>`).join('');
+  }
+  $('snapbtn').addEventListener('click', () => { st.obs.push(LABS[cur].snap(S)); save(); renderObs(); });
+  $('obslist').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; st.obs.splice(+b.dataset.i, 1); save(); renderObs(); });
+  $('onote').addEventListener('input', () => { st.note = $('onote').value; save(); });
+
+  /* ---------- 解釋與送出 ---------- */
+  $('explain').addEventListener('input', () => { st.explain = $('explain').value; save(); });
+  $('sendbtn').addEventListener('click', () => {
+    const sid = $('sid').value.trim(), msg = $('sendmsg'), L = LABS[cur];
+    msg.className = 'hint err';
+    if (!st.locked) { msg.textContent = '請先完成並鎖定預測。'; return; }
+    if (!sid) { msg.textContent = '請先輸入學號。'; return; }
+    const obs = st.obs.concat(st.note.trim() ? ['補充：' + st.note.trim()] : []).join('\n');
+    if (L.type === '完整') {
+      if (obs.replace(/\s/g, '').length < 5) { msg.textContent = '請至少加入一筆觀察紀錄或寫下觀察補充。'; return; }
+      if (st.explain.replace(/\s/g, '').length < 5) { msg.textContent = '請寫下解釋（至少5個字）。'; $('explain').focus(); return; }
+    }
+    enqueue({ id: uid(), sid, unit: cur, stage: 'final', choice: st.choice, reason: st.reason, lockedAt: st.lockedAt, obs, explain: st.explain, clientTime: now(), params: JSON.stringify(S).slice(0, 500) });
+    st.sent = true; save(); renderNav();
+    msg.className = 'hint';
+    msg.textContent = '傳送中…';
+    const at = cur; setTimeout(() => { if (cur !== at) return; msg.textContent = queue.length ? '已存在本機，網路恢復後會自動上傳。' : '已送出，謝謝！'; }, 2500);
+  });
+
+  /* ---------- 精簡單元提示 ---------- */
+  const lite = document.createElement('p'); lite.className = 'lite';
+  lite.textContent = '本單元為精簡單元：完整度只計算預測（選項與理由）；觀察與解釋可作為課堂討論使用。';
+  document.querySelector('.s1').insertBefore(lite, $('pq'));
+
+  /* ---------- 學號 ---------- */
+  $('sid').value = store.get('sid', '');
+  $('sid').addEventListener('change', () => { $('sid').value = $('sid').value.trim().toUpperCase(); store.set('sid', $('sid').value); flush(); });
+
+  /* ---------- 啟動 ---------- */
+  function start(c) {
+    cfg = c || { units: {} };
+    let u = store.get('cur', UNIT_ORDER[0]);
+    if (!LABS[u] || !isOpen(u)) u = UNIT_ORDER.find(isOpen) || UNIT_ORDER[0];
+    open(u); flush();
+  }
+  call('getConfig').then(start, () => start(null));
+})();
+</script>
+
+</body>
+</html>
