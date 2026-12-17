@@ -22,16 +22,16 @@ tr.hl td{background:#fef3c7}.histwrap{max-height:340px;overflow:auto}
 #tip{position:fixed;background:#111;color:#fff;padding:4px 8px;border-radius:6px;font-size:15px;pointer-events:none;display:none;z-index:9}
 ol.steps li{margin:6px 0}
 </style></head><body>
-<header><h1>數位邏輯實習十五　並聯載入計數器與移位暫存計數器｜Tinkercad 模擬範例圖</h1><p>Tinkercad 只有 74HC 系列：模十計數器以 74HC93 實現；環式／強生計數器以 74HC74（雙 D，上升緣）× 2 實現；VCC = +5 V</p></header><nav id="nav"></nav><main>
+<header><h1>數位邏輯實習十五　並聯載入計數器與移位暫存計數器｜Tinkercad 模擬範例圖</h1><p>網頁模擬以74HC161示範並聯載入；Tinkercad接線範例中，模十計數器以 74HC93 實現；環式／強生計數器以 74HC74（雙 D，上升緣）× 2 實現；VCC = +5 V</p></header><nav id="nav"></nav><main>
 <div class="card"><h2 id="title"></h2><div id="desc"></div></div>
-<div class="card"><h3>麵包板接線圖（滑鼠停在 IC 腳位可看名稱）</h3><div id="bb"></div>
+<div class="card"><h3 id="boardTitle">麵包板接線圖（滑鼠停在 IC 腳位可看名稱）</h3><div id="bb"></div>
 <div class="ctl" id="ctl"></div>
 <div class="guide"><h3>📖 讀圖重點</h3><ol id="guide"></ol></div></div>
 <div class="grid"><div class="card"><h3>接線表</h3><div id="wires"></div></div>
 <div class="card"><h3>理論預期：計數序列</h3><div id="theory"></div></div></div>
-<div class="grid"><div class="card"><h3>實際記錄（每送一個脈波記一列）</h3><div class="histwrap"><div id="hist"></div></div></div>
-<div class="card"><h3>時序波形（邏輯分析儀）</h3><canvas id="cv" width="900" height="380"></canvas><p style="font-size:14px;margin:6px 0 0">顯示最近 20 個脈波；高＝1、低＝0。</p></div></div>
-<div class="card"><h3>Tinkercad 操作提醒</h3><ol class="steps"><li><b>建立電路：</b>tinkercad.com → Circuits → Create new Circuit。</li><li><b>放置元件：</b>Breadboard、74HC93 或 74HC74 × 2、Slide Switch（CP、START）、LED × 4、Resistor 220Ω × 4、Power Supply 5 V。</li><li><b>供電：</b>先接電源（紅線 +5V、黑線 GND），再接晶片電源腳、輸入、輸出與 LED；兩片麵包板時，兩片的 +5V、GND 軌都要各自接電源。</li><li><b>腳位確認：</b>晶片跨中央溝、缺口朝左、腳 1 在左下；實際接線以 Tinkercad 元件上顯示的腳位為準。PRE、CLR 為低態動作，不用時接 +5V，不可懸空。</li><li><b>延伸：</b>以函數產生器（1 Hz、5 V 方波）取代 CP 開關，觀察 Q0～Q3 波形並與狀態表比對。</li></ol></div>
+<div class="grid"><div class="card"><h3>實際記錄（僅有效時脈邊緣累加CP數）</h3><div class="histwrap"><div id="hist"></div></div></div>
+<div class="card"><h3>時序波形（邏輯分析儀）</h3><canvas id="cv" width="900" height="380"></canvas><p style="font-size:14px;margin:6px 0 0">顯示最近20次操作。高＝1、低＝0，＊代表非時脈事件，不增加CP數。波形為理想化示意，未繪出各級傳播延遲。</p></div></div>
+<div class="card" id="tips"><h3>Tinkercad 操作提醒</h3><ol class="steps"><li><b>建立電路：</b>tinkercad.com → Circuits → Create new Circuit。</li><li><b>放置元件：</b>Breadboard、74HC93 或 74HC74 × 2、Slide Switch（CP、START）、LED × 4、Resistor 220Ω × 4、Power Supply 5 V。</li><li><b>供電：</b>先接電源（紅線 +5V、黑線 GND），再接晶片電源腳、輸入、輸出與 LED；兩片麵包板時，兩片的 +5V、GND 軌都要各自接電源。</li><li><b>腳位確認：</b>晶片跨中央溝、缺口朝左、腳 1 在左下；實際接線以 Tinkercad 元件上顯示的腳位為準。PRE、CLR 為低態動作，不用時接 +5V，不可懸空。</li><li><b>延伸：</b>以函數產生器（1 Hz、5 V 方波）取代 CP 開關，觀察 Q0～Q3 波形並與狀態表比對。</li></ol></div>
 </main><div id="tip"></div>
 <script>
 // ===== shared engine =====
@@ -77,11 +77,11 @@ const P74=['','1CLR（低態清除）','1D','1CLK（上升緣）','1PRE（低態
 function leds(src,names,LS,st){let o='';src.forEach((s,i)=>{const L=LS[i];o+=wire(s,'h:'+L+'b',COL.led,'up')+resH(L,'d')+wire('h:'+(L+3)+'a','TG:'+(L+3),COL.gnd)+`<g data-bit="${names[i]}" style="cursor:pointer">`+ledSvg(L+2,L+3,'c',st[names[i]],'LED '+names[i])+'</g>'});return o}
 function sw(c,label,pos){return wire('h:'+c+'j','BG:'+c,COL.gnd)+wire('h:'+(c+2)+'j','B+:'+(c+2),COL.pwr)+switchSvg(c,'f',label,pos)}
 const mod10={id:'a',tab:'圖 15-5A 模十計數器',title:'圖 15-5A　74HC93 模十計數器（清除法，74HC93 × 1、LED × 4）',
- desc:'Tinkercad 沒有 74LS161／74HC161，改以 74HC93 實現圖 15-2(c) 的「非同步清除法」模十：QB、QD 接 R0(1)、R0(2)，計到 1010 時立即清除，形成 0～9。撥動 CP 開關（由 +5V 撥到 GND＝負緣）即計數一次。',
+ desc:'本接線範例以 74HC93 實現圖 15-2(c) 的「非同步清除法」模十：QB、QD 接 R0(1)、R0(2)，計到 1010 時立即清除，形成 0～9。撥動 CP 開關（由 +5V 撥到 GND＝負緣）即計數一次。',
  ics:{U1:{s:6,n:14,name:'74HC93',pins:P93}},bits:['QA','QB','QC','QD'],order:['QD','QC','QB','QA'],tbits:['QA','QB','QC','QD'],showDec:true,decOrder:s=>s,edge:'fall',
  init:()=>({QA:false,QB:false,QC:false,QD:false,cp:true}),
  fall(){const s=state,p={...s};s.QA=!s.QA;if(p.QA&&!s.QA){const pb=s.QB;s.QB=!s.QB;if(pb&&!s.QB){const pc=s.QC;s.QC=!s.QC;if(pc&&!s.QC)s.QD=!s.QD}}
-  let n='';if(s.QB&&s.QD){n='到達 1010 → R0(1)＝R0(2)＝1 → 立即清除（暫態）';s.QA=s.QB=s.QC=s.QD=false}record(n)},
+  let n='';if(s.QB&&s.QD){n='到達 1010 → R0(1)＝R0(2)＝1 → 立即清除（暫態）';s.QA=s.QB=s.QC=s.QD=false}record(n,true)},
  draw(st){let o=wire('U1.5j','B+:10',COL.pwr)+wire('U1.10a','TG:10',COL.gnd);
   o+=wire('U1.12c','U1.1h',COL.fb,'mid')+wire('U1.9c','U1.2i',COL.dec,'mid')+wire('U1.11c','U1.3g',COL.nxt,'mid');
   o+=sw(16,'CP 開關',st.cp)+wire('h:17h','U1.14d',COL.cp,'mid');
@@ -90,7 +90,7 @@ const mod10={id:'a',tab:'圖 15-5A 模十計數器',title:'圖 15-5A　74HC93 �
  guide:['<b>電源：</b>74HC93 的 VCC 是<b>腳 5</b>、GND 是<b>腳 10</b>（不是 14／7）；下方 +5V 軌接 5 V，上下 GND 軌以黑線相連。',
   '<b>青線 QA → CKB：</b>腳 12（QA）接腳 1（CKB），把 ÷2 與 ÷8 串成 4 位元二進位計數器。',
   '<b>橘線 CP：</b>CP 開關中間腳 → 腳 14（CKA）；開關兩端分別接 GND 與 +5V。由 +5V 撥到 GND 時產生負緣，計數一次。',
-  '<b>綠線、紫線＝清除解碼：</b>腳 9（QB）→ 腳 2［R0(1)］；腳 11（QD）→ 腳 3［R0(2)］。兩者同為 1（即 1010）時非同步清除。',
+  '<b>綠線、紫線＝清除解碼：</b>腳 9（QB）→ 腳 2［R0(1)］；腳 11（QD）→ 腳 3［R0(2)］。兩者同為 1（正常上數時首次出現在1010）時非同步清除。',
   '<b>LED：</b>QA～QD 各經 220Ω 接 LED 再接地；由右到左讀作 QD QC QB QA。',
   '<b>看記錄表：</b>數到 1001（9）後，下一個脈波出現 1010 的瞬間就被清為 0000，備註會標示「暫態」。'],
  wires:[[COL.pwr,'74HC93 腳 5（VCC）','+5V'],[COL.gnd,'74HC93 腳 10（GND）','GND'],[COL.fb,'腳 12（QA）','腳 1（CKB）'],[COL.cp,'CP 開關中間腳','腳 14（CKA）'],[COL.dec,'腳 9（QB）','腳 2［R0(1)］'],[COL.nxt,'腳 11（QD）','腳 3［R0(2)］'],[COL.led,'QA（12）、QB（9）、QC（8）、QD（11）','各經 220Ω → LED → GND']],
@@ -103,7 +103,7 @@ function shiftEx(kind){const ring=kind==='ring';const e={id:ring?'b':'c',tab:rin
   '與環式計數器的差別：回授改接 Q̄3 → D0。先撥 START 清為 0000，之後每個 CP 上升緣只有一個位元改變，共 8 個狀態（扭環計數器）。可點 LED 手動改變狀態做實驗。',
  ics:{U1:{s:4,n:14,name:'74HC74',pins:P74},U2:{s:14,n:14,name:'74HC74',pins:P74}},bits:['Q0','Q1','Q2','Q3'],order:['Q3','Q2','Q1','Q0'],tbits:['Q0','Q1','Q2','Q3'],showDec:false,edge:'rise',editable:true,
  init:()=>({Q0:ring,Q1:false,Q2:false,Q3:false,cp:false,start:true}),
- rise(){const s=state,p={...s};s.Q0=ring?p.Q3:!p.Q3;s.Q1=p.Q0;s.Q2=p.Q1;s.Q3=p.Q2;record('')},
+ rise(){const s=state,p={...s};s.Q0=ring?p.Q3:!p.Q3;s.Q1=p.Q0;s.Q2=p.Q1;s.Q3=p.Q2;record('',true)},
  startFn(){state.Q0=ring;state.Q1=state.Q2=state.Q3=false;record(ring?'START：Q0 預置為 1，其餘清除':'START：全部清除為 0000')},
  draw(st){let o=wire('U1.14a','T+:4',COL.pwr)+wire('U1.7j','BG:10',COL.gnd)+wire('U2.14a','T+:14',COL.pwr)+wire('U2.7j','BG:20',COL.gnd);
   o+=wire('U1.5g','U1.12c',COL.dec,'mid')+wire('U1.9c','U2.2g',COL.dec,'mid')+wire('U2.5g','U2.12c',COL.dec,'mid')+wire(ring?'U2.9c':'U2.8c','U1.2g',COL.nxt,'mid');
@@ -134,23 +134,72 @@ function shiftEx(kind){const ring=kind==='ring';const e={id:ring?'b':'c',tab:rin
  e.controls=[['CP 開關撥動',()=>{state.cp=!state.cp;if(state.cp)e.rise()},'b1'],['送入 1 個完整脈波（GND→+5V）',()=>{state.cp=false;e.rise();state.cp=false},'b2'],['START（撥到 GND 再回 +5V）',()=>e.startFn(),'b3']];
  if(ring)e.controls.push(['模擬通電未預置（0000）',()=>{state.Q0=state.Q1=state.Q2=state.Q3=false;record('通電未預置：0000')},'b4']);
  e.stepFn=e.controls[1][1];return e}
-const EX=[mod10,shiftEx('ring'),shiftEx('john')];
+// 74HC161：非同步清除優先於同步載入，載入優先於計數致能。
+const parallel={
+ id:'d',tab:'並聯載入 74HC161',title:'74HC161　同步並聯載入與模十計數（網頁模擬）',
+ desc:'先送入1個脈波載入0110，再把LOAD切為1，觀察上數。開啟「15回載」可在1111後的下一個上升緣載回輸入值。',
+ bits:['QA','QB','QC','QD'],order:['QD','QC','QB','QA'],tbits:['QA','QB','QC','QD'],edge:'rise',showDec:true,decOrder:s=>s,
+ init:()=>({QA:false,QB:false,QC:false,QD:false,D3:false,D2:true,D1:true,D0:false,CLR:true,LOAD:false,ENP:true,ENT:true,loop:false}),
+ data:()=>[3,2,1,0].reduce((v,i)=>2*v+Number(state['D'+i]),0),
+ set(v){this.bits.forEach((b,i)=>state[b]=!!(v&(1<<i)))},
+ load:()=>!state.LOAD||(state.loop&&dec()===15),
+ action:()=>!state.CLR?'清除':parallel.load()?'載入':state.ENP&&state.ENT?'上數':'保持',
+ stepFn(){
+  const action=this.action();
+  if(action==='清除')this.set(0);
+  if(action==='載入')this.set(this.data());
+  if(action==='上數')this.set((dec()+1)%16);
+  record(action,true);
+ },
+ panel(){
+  const d=this.data(),fmt=v=>v.toString(2).padStart(4,'0');
+  return '<div class="guide">並聯輸入 D3～D0　<b>'+fmt(d)+'（'+d+'）</b>　→　74HC161　→　輸出 QD～QA　<b>'+code()+'（'+dec()+'）</b><br>實際LOAD腳位＝'+Number(!this.load())+'　下一個CP上升緣將<b>'+this.action()+'</b></div>';
+ },
+ expected(){
+  let v=dec();const seq=[];
+  for(let i=0;i<=16;i++){
+   seq.push(v.toString(2).padStart(4,'0'));
+   if(!state.CLR)v=0;
+   else if(!state.LOAD||(state.loop&&v===15))v=this.data();
+   else if(state.ENP&&state.ENT)v=(v+1)%16;
+  }
+  return seq;
+ },
+ tnote:'第0列為目前狀態。固定各開關，預測接下來16個脈波的輸出。',
+ guide:['點選D3～D0設定輸入值。CLR＝0立即清除，不需等待CP；恢復為1後才可載入或計數。',
+ 'LOAD＝0時，每個上升緣都會重新載入，即使ENP或ENT為0也一樣。LOAD＝1且兩個致能端均為1時才上數，否則保持。',
+ '模十練習：設定0110，載入一次後將LOAD切為1，兩個致能端設為1，開啟15回載。序列為6、7、…、15、6，共10個狀態。',
+ '15回載模擬外接解碼閘：實際LOAD腳位＝手動LOAD AND NAND(QD,QC,QB,QA)。關閉時，正常上數由15回到0。'],
+ wires:[[COL.pwr,'16（VCC）','+5V'],[COL.gnd,'8（GND）','GND'],[COL.cp,'2（CLK）','CP上升緣'],[COL.clr,'1（CLR）、9（LOAD）','低態有效'],[COL.dec,'3、4、5、6（A～D）','D0、D1、D2、D3'],[COL.nxt,'7（ENP）、10（ENT）','計數致能'],[COL.led,'14、13、12、11','QA、QB、QC、QD'],[COL.fb,'15（RCO）','進位輸出，本例未使用']],
+ get controls(){
+  return ['D3','D2','D1','D0','CLR','LOAD','ENP','ENT','loop'].map(k=>[
+   k==='loop'?'15回載：'+(state.loop?'開':'關'):(k==='LOAD'?'手動':'')+k+'＝'+Number(state[k]),
+   ()=>{state[k]=!state[k];if(k==='CLR'&&!state.CLR)this.set(0);record(k==='loop'?'15回載'+(state.loop?'開':'關'):k+'＝'+Number(state[k])+(k==='CLR'&&!state.CLR?'（立即清除）':''))},
+   k==='CLR'?'b3':state[k]?'b2':'b4'
+  ]).concat([['▲ 送入1個CP脈波',()=>this.stepFn(),'b1']]);
+ }
+};
+const EX=[mod10,parallel,shiftEx('ring'),shiftEx('john')];
 
 // ===== UI =====
 function bits(){return cur.bits.map(b=>state[b]?1:0)}
 function dec(){return cur.bits.reduce((s,b,i)=>s+(state[b]?1<<i:0),0)}
 function code(){return cur.order.map(b=>state[b]?1:0).join('')}
-function record(note){hist.push({n:hist.length,code:code(),dec:dec(),note:note||'',snap:{...state}});}
+function record(note,clock=false){
+ const n=(hist.at(-1)?.n??0)+Number(clock);
+ hist.push({n,clock,code:code(),dec:dec(),note:note||'',snap:{...state}});}
 function render(){const e=cur;document.getElementById('title').textContent=e.title;document.getElementById('desc').innerHTML=e.desc;
- document.getElementById('bb').innerHTML=boardSvg(e);
+ document.getElementById('boardTitle').textContent=e.panel?'並聯輸入與控制訊號':'麵包板接線圖（滑鼠停在 IC 腳位可看名稱）';
+ document.getElementById('tips').hidden=!!e.panel;
+ document.getElementById('bb').innerHTML=e.panel?e.panel():boardSvg(e);
  document.getElementById('guide').innerHTML=e.guide.map(x=>'<li>'+x+'</li>').join('');
  document.getElementById('wires').innerHTML='<table><tr><th>線色</th><th class="l">從</th><th class="l">到</th></tr>'+e.wires.map(r=>`<tr><td><span class="sw" style="background:${r[0]}"></span></td><td class="l">${r[1]}</td><td class="l">${r[2]}</td></tr>`).join('')+'</table>'+(e.wnote?`<div class="note">${e.wnote}</div>`:'');
  const seq=e.expected();const curCode=code();
- document.getElementById('theory').innerHTML=`<table><tr><th>CP</th><th>${e.order.join(' ')}</th>${e.showDec?'<th>十進位</th>':''}</tr>`+seq.map((s,i)=>`<tr class="${s===curCode?'hl':''}"><td>${i}</td><td style="font-family:Consolas,monospace;font-size:18px">${s}</td>${e.showDec?`<td>${parseInt(e.decOrder(s),2)}</td>`:''}</tr>`).join('')+'</table>'+(e.tnote?`<div class="note">${e.tnote}</div>`:'')+'<p style="font-size:14px">黃底＝目前狀態</p>';
+ document.getElementById('theory').innerHTML=`<table><tr><th>${e.panel?'後續CP數':'CP'}</th><th>${e.order.join(' ')}</th>${e.showDec?'<th>十進位</th>':''}</tr>`+seq.map((s,i)=>`<tr class="${(e.panel?i===0:s===curCode)?'hl':''}"><td>${i}</td><td style="font-family:Consolas,monospace;font-size:18px">${s}</td>${e.showDec?`<td>${parseInt(e.decOrder(s),2)}</td>`:''}</tr>`).join('')+'</table>'+(e.tnote?`<div class="note">${e.tnote}</div>`:'')+'<p style="font-size:14px">黃底＝目前狀態</p>';
  document.getElementById('hist').innerHTML=`<table><tr><th>CP 數</th><th>${e.order.join(' ')}</th>${e.showDec?'<th>十進位</th>':''}<th>備註</th></tr>`+hist.map(h=>`<tr><td>${h.n}</td><td style="font-family:Consolas,monospace;font-size:18px">${h.code}</td>${e.showDec?`<td>${h.dec}</td>`:''}<td class="l" style="font-size:14px">${h.note}</td></tr>`).join('')+'</table>';
  const ctl=document.getElementById('ctl');ctl.innerHTML=e.controls.map((c,i)=>`<button class="${c[2]}" data-i="${i}">${c[0]}</button>`).join('')+`<button class="b4" id="autoB">${auto?'■ 停止自動':'▶ 自動（1 Hz）'}</button><span class="disp">${e.order.join('')}＝${code()}${e.showDec?'（'+dec()+'）':''}</span>`;
  ctl.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{e.controls[+b.dataset.i][1]();render()});
- document.getElementById('autoB').onclick=()=>{if(auto){clearInterval(auto);auto=null}else auto=setInterval(()=>{e.pulse();render()},1000);render()};
+ document.getElementById('autoB').onclick=()=>{if(auto){clearInterval(auto);auto=null}else auto=setInterval(()=>{e.stepFn();render()},1000);render()};
  document.querySelectorAll('[data-bit]').forEach(el=>el.onclick=()=>{if(!e.editable)return;state[el.dataset.bit]=!state[el.dataset.bit];record('手動設定位元（實驗用）');render()});
  drawTiming();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===e.id))}
 function drawTiming(){const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.fillStyle='#0b1a0b';ctx.fillRect(0,0,W,H);
@@ -158,10 +207,10 @@ function drawTiming(){const cv=document.getElementById('cv'),ctx=cv.getContext('
  ctx.strokeStyle='#1f3d1f';ctx.lineWidth=1;for(let k=0;k<=20;k++){ctx.beginPath();ctx.moveTo(x0+k*sx+sx*te,0);ctx.lineTo(x0+k*sx+sx*te,H-14);ctx.stroke()}
  sig.forEach((s,i)=>{const lo=i*lane+lane*0.8,hi=i*lane+lane*0.25;ctx.fillStyle='#d1d5db';ctx.font='16px sans-serif';ctx.fillText(s,8,(lo+hi)/2+6);
   ctx.strokeStyle=['#facc15','#22d3ee','#4ade80','#f472b6','#a78bfa','#fb923c'][i%6];ctx.lineWidth=2.5;ctx.beginPath();
-  if(s==='CP'){ctx.moveTo(x0,lo);for(let k=1;k<h0.length;k++){const b=x0+(k-1)*sx;ctx.lineTo(b+sx*0.25,lo);ctx.lineTo(b+sx*0.25,hi);ctx.lineTo(b+sx*0.6,hi);ctx.lineTo(b+sx*0.6,lo)}ctx.lineTo(x0+Math.max(h0.length-1,0)*sx+sx*0.6,lo)}
+  if(s==='CP'){ctx.moveTo(x0,lo);for(let k=1;k<h0.length;k++){const b=x0+(k-1)*sx;if(!h0[k].clock){ctx.lineTo(b+sx*0.6,lo);continue}ctx.lineTo(b+sx*0.25,lo);ctx.lineTo(b+sx*0.25,hi);ctx.lineTo(b+sx*0.6,hi);ctx.lineTo(b+sx*0.6,lo)}ctx.lineTo(x0+Math.max(h0.length-1,0)*sx+sx*0.6,lo)}
   else{const v=k=>h0[k].snap[s]?hi:lo;if(h0.length){ctx.moveTo(x0,v(0));for(let k=1;k<h0.length;k++){const t=x0+(k-1)*sx+sx*te;ctx.lineTo(t,v(k-1));ctx.lineTo(t,v(k))}ctx.lineTo(x0+(h0.length-1)*sx+sx*0.6,v(h0.length-1))}}
   ctx.stroke()});
- ctx.fillStyle='#9ca3af';ctx.font='12px sans-serif';h0.forEach((h,k)=>{if(k>0)ctx.fillText(h.n,x0+(k-1)*sx+sx*0.35,H-2)})}
+ ctx.fillStyle='#9ca3af';ctx.font='12px sans-serif';h0.forEach((h,k)=>{if(k>0)ctx.fillText(h.clock?h.n:"＊",x0+(k-1)*sx+sx*0.35,H-2)})}
 const nav=document.getElementById('nav');EX.forEach(e=>{const b=document.createElement('button');b.textContent=e.tab;b.dataset.id=e.id;b.onclick=()=>{if(auto){clearInterval(auto);auto=null}cur=e;state=e.init();hist=[];record('起始狀態');render()};nav.appendChild(b)});
 const tip=document.getElementById('tip');document.addEventListener('mousemove',ev=>{const t=ev.target.dataset&&ev.target.dataset.t;if(t){tip.style.display='block';tip.textContent=t;tip.style.left=ev.clientX+12+'px';tip.style.top=ev.clientY+12+'px'}else tip.style.display='none'});
 cur=EX[0];state=cur.init();record('起始狀態');render();

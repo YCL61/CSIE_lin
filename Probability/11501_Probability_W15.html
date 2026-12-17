@@ -142,7 +142,7 @@ table.mini{width:auto;font-size:15px}table.mini td,table.mini th{padding:3px 10p
 <div class="ctl" id="lPar"><button class="btn" id="lRe">重新抽樣</button></div>
 <figure class="pic"><div class="fig"><svg id="lHist"></svg></div>
 <div class="legend"><span><i style="background:var(--re)"></i>讀得少（5 小時以下）</span><span><i style="background:var(--im)"></i>讀得多（超過 5 小時）</span><span><i style="background:var(--ink)"></i>全班平均</span></div>
-<figcaption>成績分佈（模擬學生），兩組柱子面積合計為 1。※ 數字為教學示意，非實際資料。</figcaption></figure>
+<figcaption>成績分佈（模擬學生），兩組柱子面積合計為 1。成績以縮放至0～100分的Beta分配模擬，滑桿設定各組的母體平均與標準差。</figcaption></figure>
 <div class="cards">
 <div class="card"><h3>條件期望值：知道組別後的預測</h3><div class="cmp"><span class="re">已知讀得少 → 預測</span><b id="lP1"></b><span class="im">已知讀得多 → 預測</span><b id="lP2"></b><span>不知道組別 → 預測</span><b id="lP0"></b></div></div>
 <div class="card"><h3>全期望值定律</h3><div class="step" id="lTot"></div><p class="note" id="lTotS"></p></div>
@@ -496,7 +496,13 @@ const ex={a:{EY:'8/15',VY:'11/225',EV:'1/27',VE:'8/675'},b:{EY:'7/12',VY:'11/144
 /* ---------- 1. life example ---------- */
 {
  const st={p:.5,m1:60,m2:80,s1:10,s2:10,N:3};let G=[],Y=[];
- const sim=()=>{const n=NN(st.N);G=[];Y=[];for(let i=0;i<n;i++){const g=Math.random()<st.p?1:0,y=Math.min(100,Math.max(0,(g?st.m2:st.m1)+(g?st.s2:st.s1)*rn()));G.push(g);Y.push(y)}};
+ // 將 Beta 分配縮放至 0～100，保留滑桿指定的母體平均與標準差。
+ const score=(m,s)=>{
+  const p=m/100,k=m*(100-m)/(s*s)-1;
+  const a=rgamma(p*k),b=rgamma((1-p)*k);
+  return 100*(a/(a+b));
+ };
+ const sim=()=>{const n=NN(st.N);G=[];Y=[];for(let i=0;i<n;i++){const g=Math.random()<st.p?1:0,y=g?score(st.m2,st.s2):score(st.m1,st.s1);G.push(g);Y.push(y)}};
  const r=()=>{
   const{p,m1,m2,s1,s2}=st,n=Y.length,y1=Y.filter((v,i)=>!G[i]),y2=Y.filter((v,i)=>G[i]);
   const mu=(1-p)*m1+p*m2,EV=(1-p)*s1*s1+p*s2*s2,VE=p*(1-p)*(m2-m1)**2;
@@ -624,18 +630,28 @@ const ex={a:{EY:'8/15',VY:'11/225',EV:'1/27',VE:'8/675'},b:{EY:'7/12',VY:'11/144
  $('rRe').onclick=()=>{sim();r()};sim();r();
 }
 
+function validWeights(st,btn,target,clear,graphs){
+ const valid=st.wA+st.wB+st.wC>0;
+ btn.disabled=!valid;
+ if(!valid){
+  for(const id of clear)$(id).replaceChildren();
+  for(const id of graphs)bind($(id),()=>$(id).replaceChildren());
+  $(target).textContent='請至少設定一條產線的權重大於0。';
+ }
+ return valid;
+}
 /* ---------- 5. strata ---------- */
 {
  const L=['A','B','C'],C=['var(--re)','var(--ok)','var(--im)'];
  const st={wA:.5,wB:.3,wC:.2,mA:.95,mB:.90,mC:.80,N:3};let S=null;
- const W=()=>{const s=st.wA+st.wB+st.wC||1;return[st.wA/s,st.wB/s,st.wC/s]},M=()=>[st.mA,st.mB,st.mC];
- const sim=()=>{const n=NN(st.N),w=W(),m=M();S={line:new Uint8Array(n),ok:new Uint8Array(n)};for(let i=0;i<n;i++){const u=Math.random(),k=u<w[0]?0:u<w[0]+w[1]?1:2;S.line[i]=k;S.ok[i]=Math.random()<m[k]?1:0}};
+ const W=()=>{const s=st.wA+st.wB+st.wC;return[st.wA/s,st.wB/s,st.wC/s]},M=()=>[st.mA,st.mB,st.mC];
+ const sim=()=>{if(!validWeights(st,btn,'sEs',['sE','sN','sNs','sTab'],['sMos','sRun'])){S=null;return}const n=NN(st.N),w=W(),m=M();S={line:new Uint8Array(n),ok:new Uint8Array(n)};for(let i=0;i<n;i++){const u=Math.random(),k=u<w[0]?0:u<w[0]+w[1]?1:2;S.line[i]=k;S.ok[i]=Math.random()<m[k]?1:0}};
  const mos=(s,w,m,tot)=>{const Wd=s.clientWidth,H=s.clientHeight;if(!Wd||!H)return;const ml=48,mr=16,mt=14,mb=32,pw=Wd-ml-mr,ph=H-mt-mb,X=v=>ml+v*pw,Y=v=>mt+ph-v*ph;let g='',c=0;
   for(const v of [0,.2,.4,.6,.8,1])g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Y(v)+5}" text-anchor="end">${f(v,1)}</text><text x="${X(v)}" y="${H-8}" text-anchor="middle">${f(v,1)}</text>`;
   w.forEach((wi,i)=>{if(wi<=0){return}const x0=X(c),x1=X(c+wi);g+=`<rect x="${x0+1}" y="${Y(m[i])}" width="${Math.max(0,x1-x0-2)}" height="${Y(0)-Y(m[i])}" fill="${C[i]}" opacity=".8"/>`;if(x1-x0>56)g+=`<text class="k" x="${(x0+x1)/2}" y="${Y(m[i])+ (m[i]>.12?24:-8)}" text-anchor="middle">${L[i]}：${f(m[i],2)}</text>`;c+=wi});
   g+=`<line x1="${ml}" x2="${Wd-mr}" y1="${Y(tot)}" y2="${Y(tot)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 4"/><text class="k" x="${Wd-mr-6}" y="${Y(tot)-8}" text-anchor="end">整體 ${f(tot,3)}</text>`;s.innerHTML=g};
  const r=()=>{
-  const w=W(),m=M(),tot=w.reduce((s,v,i)=>s+v*m[i],0),n=S.line.length;
+  if(!S)return;const w=W(),m=M(),tot=w.reduce((s,v,i)=>s+v*m[i],0),n=S.line.length;
   bind($('sMos'),()=>mos($('sMos'),w,m,tot));
   const cnt=[0,0,0],ok=[0,0,0];for(let i=0;i<n;i++){cnt[S.line[i]]++;ok[S.line[i]]+=S.ok[i]}const tok=ok[0]+ok[1]+ok[2];
   $('sE').textContent=f(tot,4);$('sEs').innerHTML=`${w.map((v,i)=>`${f(v,2)}×${f(m[i],2)}`).join(' + ')} = ${f(tot,4)}<br>模擬 ${n.toLocaleString('zh-TW')} 片：良品比例 <b>${f(tok/n,4)}</b>`;
@@ -857,10 +873,10 @@ const n0=v=>v.toLocaleString('zh-TW');
 /* 例 p.42 */
 {
  const L=['A','B','C'],st={wA:.5,wB:.3,wC:.2,mA:.95,mB:.90,mC:.80,N:4};let sm=null;
- const go=()=>{const s=st.wA+st.wB+st.wC||1,w=[st.wA/s,st.wB/s,st.wC/s],m=[st.mA,st.mB,st.mC];return{w,m}};
- const sim=()=>{const{w,m}=go(),n=NN(st.N);let ok=0;for(let i=0;i<n;i++){const u=Math.random(),k=u<w[0]?0:u<w[0]+w[1]?1:2;if(Math.random()<m[k])ok++}sm=[ok,n]};
+ const go=()=>{const s=st.wA+st.wB+st.wC,w=[st.wA/s,st.wB/s,st.wC/s],m=[st.mA,st.mB,st.mC];return{w,m}};
+ const sim=()=>{if(!validWeights(st,btn,"e7S",[],["e7F"])){sm=null;return}const{w,m}=go(),n=NN(st.N);let ok=0;for(let i=0;i<n;i++){const u=Math.random(),k=u<w[0]?0:u<w[0]+w[1]?1:2;if(Math.random()<m[k])ok++}sm=[ok,n]};
  const r=()=>{
-  const{w,m}=go(),E=w.reduce((s,v,i)=>s+v*m[i],0),un=(m[0]+m[1]+m[2])/3,lo=Math.max(0,Math.floor((Math.min(...m)-.1)*10)/10);
+  if(!sm)return;const{w,m}=go(),E=w.reduce((s,v,i)=>s+v*m[i],0),un=(m[0]+m[1]+m[2])/3,lo=Math.max(0,Math.floor((Math.min(...m)-.1)*10)/10);
   bind($('e7F'),()=>plot($('e7F'),{x:[-.6,2.6],y:[lo,1.02],xt:[0,1,2],xf:v=>`${L[v]}（w=${f(w[v],2)}）`,ml:44,hls:[{y:E,c:'var(--im)',d:1,l:`E[Y] = ${f(E,3)}`},{y:un,c:'var(--mut)',d:1}],s:[{bars:m.map((v,i)=>[i,v]),w:.6,c:'var(--reA)'}]}));
   ST($('e7S'),[['資料',`<table class="mini"><tr><th>產線</th><th>w<sub>i</sub></th><th>μ<sub>i</sub></th><th>w<sub>i</sub>μ<sub>i</sub></th></tr>${L.map((l,i)=>`<tr><td>${l}</td><td>${f(w[i],3)}</td><td>${f(m[i],2)}</td><td>${f(w[i]*m[i],3)}</td></tr>`).join('')}<tr><td>合計</td><td>1.000</td><td>—</td><td><b>${f(E,3)}</b></td></tr></table>`],
    ['加權得整體良率',`E[Y] = Σ μ<sub>i</sub>w<sub>i</sub> = ${L.map((l,i)=>`${f(m[i],2)}(${f(w[i],2)})`).join(' + ')}<br>= ${w.map((v,i)=>f(v*m[i],3)).join(' + ')} = <b>${f(E,3)}</b>`],
