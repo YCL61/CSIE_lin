@@ -1,0 +1,24 @@
+﻿建立第一個Android App　Part I-Ch.02
+在Designer依序加入標題LblInfo和兩個按鈕BtnMore、BtnHome。設定按鈕為「介紹」與「首頁」，標題初值為「紙的旅行」。
+手機與電腦使用可互通的網路。選Connect、AI Companion並掃描配對碼。修改標題確認同步，再到Projects匯出.aia。
+
+事件流程（App Inventor虛擬碼）
+當 BtnMore.Click 發生
+    設定 LblInfo.Text 為「回收紙裝置」
+當 BtnHome.Click 發生
+    設定 LblInfo.Text 為「紙的旅行」
+
+除錯挑戰
+當 BtnHome.Click 發生
+    設定 BtnMore.Text 為「首頁」
+按下首頁後，兩個按鈕都寫著首頁，介紹文字卻沒有消失。
+
+獨立實作
+新增「作者」與「材質」兩個入口，並保留首頁。
+
+參考邏輯（完成後再開啟核對）
+當 BtnAuthor.Click 發生
+    設定 LblInfo.Text 為「阿青」
+當 BtnMedia.Click 發生
+    設定 LblInfo.Text 為「回收紙」
+從作者頁或材質頁回首頁都要看見「紙的旅行」。交付.aia與操作影片，說明測試裝置。

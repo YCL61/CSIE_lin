@@ -1,0 +1,29 @@
+﻿訊息與對話框－迴圈結構（2）　Part I-Ch.07
+加入BtnMake、Notifier1和LblTickets。ShowChooseDialog的訊息填「產生票券嗎」，兩個按鈕文字為「製作」、「取消」，cancelable設為false。
+在AfterChoosing比較choice與「製作」。相同才呼叫MakeTickets，否則顯示「已取消」。
+
+事件流程（App Inventor虛擬碼）
+當 BtnMake.Click 發生
+    呼叫 Notifier1.ShowChooseDialog
+當 Notifier1.AfterChoosing(choice) 發生
+    如果 choice =「製作」就呼叫 MakeTickets
+    否則設定 LblTickets.Text 為「已取消」
+
+除錯挑戰
+當 BtnMake.Click 發生
+    顯示選擇對話框
+    呼叫 MakeTickets
+程式顯示對話框後繼續往下執行，尚未取得choice就開始出票。
+
+獨立實作
+限制整數票數為1至5，取消與超出範圍時都不能產生票號。
+
+參考邏輯（完成後再開啟核對）
+若 choice ≠「製作」就顯示「已取消」
+否則若 n < 1 或 n > 5 就顯示「數量錯誤」
+否則
+    清空票號文字
+    對 i 從 1 到 n 每次加 1
+        在文字尾端加入票號 i
+    更新畫面
+使用0、1、5、6測邊界，再取消一次。僅確認且合法時可產生票號。另用數字檢查拒絕空白及小數。

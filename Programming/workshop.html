@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品工坊｜應用程式設計</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172c46;font:17px/1.7 "Microsoft JhengHei",sans-serif}main,header>div{max-width:1140px;margin:auto;padding:22px}header{background:#102941;color:white}header a{color:#9ce5d2}h1,h2,h3,p{margin:0 0 .65em}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:23px}h3{color:#075f5b}small{font-size:14px}a{color:#07588c}button,select,input,textarea{font:inherit;padding:8px 12px;border:1px solid #a7b9cb;border-radius:7px;background:white;color:inherit;max-width:100%}button,summary{cursor:pointer;font-weight:bold}button:hover,button[aria-pressed=true]{background:#0b665e;color:white}button.primary{background:#ffcf68;color:#152940;border-color:#ffc44f}nav,.line{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{margin-bottom:18px}section,.card,details{background:white;padding:22px;border-radius:12px;border:1px solid #dbe4ec;margin-bottom:16px}section .card{background:#f4f8fa}label{display:block;margin:9px 0;font-weight:bold}textarea,input:not([type=checkbox]){display:block;width:100%;font-weight:400}input[type=checkbox]{width:19px;height:19px;vertical-align:middle}textarea{min-height:96px}output,.note{display:block;background:#e2f5ee;color:#124e4c;border-left:4px solid #087866;padding:12px;margin:12px 0;white-space:pre-line}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid>*{min-width:0}.big{font:bold 32px monospace;color:#09665c}summary{color:#0b665e}li{margin-bottom:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#122c46;color:white;padding:16px;border-radius:8px}progress{width:100%;accent-color:#087866}footer{padding:16px 0;border-top:1px solid #c9d5dd}#clock{font-size:52px}button:disabled{opacity:.55} @media(max-width:740px){.grid{grid-template-columns:1fr}main,header>div,section,.card,details{padding:14px}nav button{font-size:15px;padding:7px}}@media print{header,nav,footer,button,#save{display:none}section,.card{border:0}pre{background:white;color:black}}
+svg g[id]>*:first-child{fill:white;stroke:#476981;stroke-width:2}svg g.active>*:first-child{fill:#075f5b}svg g.active text{fill:white}</style>
+<header><div><a href="index.html">← 課程入口</a>　設計學院　115-2 應用程式設計<h1>作品工坊｜從使用情境到上臺展示</h1>沿用課堂作品，每週留下可驗證的成果。</div></header>
+<main><nav id="tabs"></nav>
+<section><div class="line"><select id="week" aria-label="週次"></select><a id="lab">回本週實驗室</a><a id="sheet">實作學習單</a></div><br><div class="grid"><div><h2 id="topic"></h2><p id="story"></p><p id="task"></p><div class="note" id="deliver"></div></div><div><h3>同伴挑戰</h3><p id="challenge"></p><label>本週紀錄<textarea id="answer" placeholder="寫下操作、結果、修正及截圖檔名"></textarea></label><small id="count"></small></div></div>
+<details><summary>選擇專題方向，練習提出差異</summary><p>全班先用印刷站練習，再把同一個程式概念移到自己的題目。選一件能在課堂完成的功能。</p>
+<ul><li>互動導覽｜將語音故事改成展品導覽。兩個選項應顯示不同結局，並能回到起點。</li><li>訂單管理｜將紙材換成餐點或文創商品，展示不同組合、費用明細及取消訂單。</li><li>校園服務｜用模擬人數估計候位情形。標明資料來源與更新方式，區分模擬及即時資料。</li><li>遊戲與視覺設計｜用計數與條件設計闖關。展示得分、失敗、重新開始，說明自製圖樣如何提示狀態。</li></ul></details>
+<label>作品暫名<input data-k="name" placeholder="例如 展場印刷站"></label><label>誰遇到什麼問題？原方法的限制與本組的改進是什麼？<textarea data-k="need"></textarea></label><label>最小可展示功能與通過條件<input data-k="goal" placeholder="例如 一筆訂單只計一次包裝費，取消時不出票"></label></section>
+<section hidden><h2>試算與除錯｜同一筆訂單，兩種算法</h2><p>一般紙每張35元，相紙60元，每筆包裝20元。只接受單一數字1至5。取消時不計費。選擇一種算法，先預測正確金額，再找出錯誤。</p>
+<div class="grid"><div class="card"><label>紙材 <select id="paper"><option value="35">一般紙</option><option value="60">相紙</option></select></label><label>張數<input id="qty" value="2"></label><label>算法 <select id="bug"><option value="1">甲｜每張加包裝費</option><option value="0">乙｜整筆加包裝費</option></select></label><label>預測正確金額（元），無效請填「拒絕」<input id="guess"></label><button class="primary" id="run">確認訂單</button> <button id="cancel">取消訂單</button></div>
+<div><h3>判斷路徑與變數</h3><output id="result" aria-live="polite">先試1張，再試4張。哪一筆能區分兩種算法？</output><div id="history"></div></div></div>
+<div class="card"><h3>追蹤本次訂單</h3><p>按「確認訂單」或「取消訂單」，觀察深色節點。這張圖將確認與張數檢查分開，示範本頁試算器的執行順序。請找出與下方App先檢查再彈出對話框的差異。</p>
+<svg viewBox="0 0 640 360" style="max-width:630px;width:100%;display:block;margin:auto" role="img" aria-label="先確認訂單，再判斷張數。取消或不合法皆不計費，合法才計價。">
+<defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#577285"/></marker></defs>
+<g stroke="#577285" stroke-width="2" marker-end="url(#arr)" fill="none"><path d="M230 96V134"/><path d="M385 52H440"/><path d="M385 181H440"/><path d="M230 227V274"/><path d="M535 84V104H626V303H592"/><path d="M535 213V270"/><path d="M382 303H476"/></g>
+<g text-anchor="middle" font-size="21" fill="#143451"><text x="410" y="43">否</text><text x="410" y="171">否</text><text x="207" y="122">是</text><text x="207" y="259">是</text>
+<g id="startNode"><path d="M75 52L230 7L385 52L230 96Z"/><text x="230" y="60">確認訂單？</text></g>
+<g id="cancelNode"><rect x="442" y="20" width="186" height="64" rx="6"/><text x="535" y="60">取消，不計費</text></g>
+<g id="validNode"><path d="M75 181L230 136L385 181L230 227Z"/><text x="230" y="189">張數為1至5？</text></g>
+<g id="rejectNode"><rect x="442" y="149" width="181" height="64" rx="6"/><text x="532" y="189">提醒重填</text></g>
+<g id="calcNode"><rect x="78" y="275" width="304" height="56" rx="6"/><text x="230" y="311">計算費用並核對</text></g>
+<g id="endNode"><rect x="478" y="272" width="113" height="62" rx="31"/><text x="535" y="311">結束</text></g></g></svg></div><details open><summary>App Inventor積木搭建指南｜選紙、確認與出票</summary>
+<p>加入兩個紙材按鈕、文字方塊TxtQty、確認按鈕BtnMake、標籤LblResult及對話框Notifier1。設定全域單價為35、等待回覆為假。每次訂單僅顯示本筆結果。</p>
+<pre>BtnPlain.Click → 單價設為35
+BtnPhoto.Click → 單價設為60
+程序 Quote(單價, 張數) 回傳 單價 × 張數 ＋ 20
+BtnMake.Click
+  若正在等待回覆 → 不處理
+  否則先清空結果，去除張數前後空白
+    若文字不在清單「1」「2」「3」「4」「5」內 → 提醒重填
+    否則 → 記住本次單價與張數，等待回覆設為真
+           呼叫 ShowChooseDialog（確認金額、訂單、製作、取消、假）
+Notifier1.AfterChoosing(choice)
+  若等待回覆為真 → 先設為假
+    若選擇製作 → 清空票號，從1到本次張數，每次加1，串接票號
+                 顯示 Quote 的結果與票號
+    否則 → 顯示已取消</pre>
+<p>把上述步驟畫成流程圖。用菱形標明輸入是否合法及是否確認，從每個判斷畫出兩條箭頭。確認5張相紙應顯示320元及5個票號。</p></details>
+<details><summary>Python延伸｜三筆訂單，0代表略過</summary><p>下載後用Python 3開啟執行。此版本用0略過本筆，與App的取消按鈕分開處理。輸入三筆一般紙2、0、3張，最後應為215元。再把第二筆換成6，觀察錯誤提示。</p><a download href="W15/orders.py">下載可執行範例</a><pre id="code"></pre></details>
+<h3>換成自己的作品</h3><p>請在自己的App或Python程式執行。上方試算只示範計價，無法驗證你的程式。</p><div id="cases"></div></section>
+<section hidden><h2>作品海報｜讓讀者看懂成果</h2><p>以A1直式海報練習編排。保留圖說空間，完成後請同學從圖上找出輸入、判斷與結果。</p>
+<div class="grid"><div><label>作品簡介草稿<textarea style="min-height:210px" data-k="abstract" placeholder="情境與困難、設計特色、程式如何處理、具體測試結果、尚未完成之處"></textarea></label><output id="words"></output></div>
+<div><h3>把宣稱改成證據</h3><p>「系統很方便」可改寫為「選相紙2張後，畫面分列120元與20元，合計140元。取消後沒有產生票號。」</p><label>證據對照<textarea data-k="proof" placeholder="圖1的條件 → 圖2的程式位置 → 圖3的操作結果"></textarea></label><label>開發工具 <select data-k="tool"><option>App Inventor</option><option>Python</option></select></label></div></div>
+<div id="check"></div><output id="ready"></output><p>實際解析度可用圖片像素寬÷印出寬度（英吋）估算。例如原圖寬1600像素，印出寬8英吋，為200dpi。放大截圖不會補回細節。</p></section>
+<section hidden><h2>同儕互評｜先看海報，再看展示</h2><p>請同學先看海報，逐項寫下判斷依據，再看實際操作。分數僅供練習與修訂。</p><div class="grid" id="rubric"></div><output id="total" aria-live="polite"></output>
+<h3>展示練習</h3><p>自訂練習為90秒。前20秒說明問題與特色，接著50秒展示正常及錯誤操作，最後20秒指出一項限制和改進。這是課堂練習時間。</p><div class="line"><span class="big" id="clock">01:30</span><button id="go">開始</button><button id="reset">重設</button><button id="ask">抽一道追問</button></div><output id="question">如果同學改一項輸入，你能先預測再操作嗎？</output><label>展示成績（百分制）<input type="number" min="0" max="100" step="any" data-k="oral"></label><output id="final"></output><label>下一版優先改哪一點？用哪一筆資料驗證？<textarea data-k="fix"></textarea></label></section>
+<footer><p id="save"></p><div class="line"><button class="primary" id="export">匯出作品紀錄</button><button id="restore">匯入紀錄</button><input hidden type="file" id="file" accept=".json"><button id="report">下載文字學習單</button><a href="index.html">分週教案</a></div><small>不會自動繳交。共用電腦請勿填寫個資。匯入會取代目前紀錄，請先匯出備份。</small></footer></main>
+<script>const weeks=[["W01","從觀察找到問題","展場志工常把包裝費重複收取。訪問一位同學，請他描述上次下單時最困惑的步驟。","用「誰在何時遇到什麼困難」寫一句話，再說明與一般計算機的差別。圖示用自繪或有授權的素材。","需求句、訪談摘要與素材來源","只寫「讓生活更方便」時，如何看出設計確實改善了哪一步？"],["W02","畫出第一次操作","在導覽首頁加上「看紙樣」與「看費用」兩個入口，按鈕分別切換圖片及說明文字。","先讓同學不看說明找出包裝費，再根據他的第一個動作調整按鈕名稱。","首頁與點擊後畫面各一張，圈出改變處","換回首頁後還看得到上一款的費用嗎？"],["W03","追蹤數量變化","把展場計數器的count改成印量。設初值0，按一次加1，按一組加2，重設歸零。","把數量與單價分開記錄。先寫預測再操作「加1、加2、重設、加2」。","逐步記錄畫面與變數，應為1、3、0、2","若只把標籤歸零，下一次加2會得到什麼？"],["W04","找出多算的費用","沿用本週變式，每張42元、每筆包裝15元。比較42×數量＋15與（42＋15）×數量。","手算1張與4張，對照積木。指出哪一筆能抓出錯誤、誤差多少。","1張同為57元，4張正確183元、錯誤228元","為什麼只測1張會讓錯誤通過？"],["W05","讓不同紙材共用程序","本週改用課堂範例價目。一般紙35元，相紙60元，每筆包裝20元。兩個按鈕都呼叫同一個估價程序。","程序接收單價與張數，回傳乘積加20。在兩個按鈕事件各改一個單價參數。","程序積木與兩次呼叫，2張分別為90元與140元","包裝費改為25元時，要改哪幾處？"],["W06","把限制畫成分支","展場體驗限30人。先問是否已達30人，再決定可否入場，圖示旁要加上文字提示。","畫出判斷菱形及是、否兩條路徑。從29人連按兩次，再重設。","30、30、0三個狀態，附額滿提示及分支積木","若每組2人，29人時還能沿用「目前人數小於30」嗎？"],["W07","替每件作品編號","為取件單產生連續編號。把起點設為1、終點設為張數、步長設為1。","先清空本次清單，迴圈內加一個編號，結束後只顯示一次完整訊息。","輸入3應有1、2、3，再輸入1應只剩1","若把清空清單移到迴圈內，會留下幾個編號？"],["W08","完成可操作的第一版","整合選紙、試算與確認出票。只在收到「製作」回覆後才產生票號。","參照下方積木步驟，從首頁走到取件單。用取消、0張、5張與重複確認測試，再交換操作。","保存.aia、流程圖、開發與操作截圖，先完成一版海報","取消後還有新票號嗎？重複回覆會新增第二筆嗎？"],["W10","用相同資料重現結果","將一般紙2張的案例改寫為Python，依序指定單價35、張數2及包裝費20，再計算合計。","先用固定值執行，逐行註記何時得到70與90。對照App畫面。","程式碼及輸出並排，標記一致或不同之處","若先算合計才修改張數，輸出會自動改變嗎？"],["W11","讓同學能核算收據","用格式化字串顯示紙材、張數、小計、包裝及合計。每個金額保留兩位小數。","以一般紙3張示範如何從105.00加20.00得到125.00，再拍一張相紙收據。","兩張有單位且欄位對齊的輸出，附一行說明","兩張收據的差額能從明細算出來嗎？"],["W12","讓輸入能重現","將固定單價及張數換成input，運算前轉為整數，作品編號保留字串。","輸入編號007、單價35與2張，再改成60與2張。記錄空白輸入時程式的反應，留待分支單元修正。","列出輸入、預期、實際及一項尚未處理的錯誤","何者需要參與乘法？編號轉整數會失去什麼？"],["W13","把規格寫成可測函式","寫出quote(price, qty, fee)，只回傳金額，把輸入和列印移到函式外。","依序呼叫quote(35,2,20)與quote(35,2,0)，圈出代表自取的參數。","兩筆結果90與70，附參數意義及作品海報草稿","改為自取時，程式內是否仍藏有固定加20的算式？"],["W14","用邊界檢查說明與程式","先重做展間26、27、29、30人的狀態測試，再將相同方法轉用在每筆限1至5張的訂單。","在轉整數前先檢查輸入。依序測試空白、0、1、5、6與小數，逐一對照流程圖及輸出。","這六筆中只有1和5通過，標出更正前後的判斷式","若把小於等於5寫成小於5，哪一筆會失敗？"],["W15","三批訂單與展示彩排","從逐批累計改為三筆一般紙訂單，各筆獨立收包裝費。0代表略過。","用2、0、3測一次，逐輪讀出90、90、215。下載下方Python範例對照，再演練一次錯誤輸入。","逐輪追蹤表、作品程式與展示用的海報","若把三筆合併成一筆才計價，為什麼會少20元？"],["W16","用Turtle製作原創標記","以相同周長400畫正方形與正五邊形。比較每邊長與每次旋轉的角度。","在繪圖工具輸入邊長100與80、外角90與72。挑一款做成紙樣標記，搭配文字辨識。","附程式、兩款圖樣與用途，註明自行繪製","移除顏色後，使用者仍能分出兩款紙材嗎？"],["W17","把圖樣變成可解說的成果","以正五邊形重複10次，每完成一個圖形轉36度，產生取件單圖章。","先比較重複5次與10次的差異。用一句話說明內圈與外圈，再以流程、操作、結果完成模擬展示。","雙迴圈程式、圖樣、修訂後海報及一題同儕問答","如果外圈改為12次，怎樣讓圖樣仍均勻繞滿一周？"]], $=id=>document.getElementById(id), key='DEU11502-v1'
+$('code').textContent="\"\"\"展場印刷站｜W15延伸。以三筆訂單測試，0代表略過。\"\"\"\ndef quote(price, qty, fee):\n    return price * qty + fee\n\n\ndef order(kind, raw):\n    if raw == \"0\":\n        return 0\n    if kind not in (\"一般紙\", \"相紙\") or raw not in (\"1\", \"2\", \"3\", \"4\", \"5\"):\n        return None\n    price = 35 if kind == \"一般紙\" else 60\n    return quote(price, int(raw), 20)\n\n\ndef main():\n    total = 0\n    for i in range(1, 4):\n        print(f\"第{i}筆\")\n        kind = input(\"紙材（一般紙或相紙）：\").strip()\n        raw = input(\"張數（1至5，0略過）：\").strip()\n        cost = order(kind, raw)\n        if cost is None:\n            print(\"資料錯誤，本筆不計費。\")\n        elif cost == 0:\n            print(\"已略過。\")\n        else:\n            total += cost\n            print(f\"{kind} {raw}張，含包裝20元，本筆{cost}元\")\n        print(f\"累計{total}元\")\n\n\nif __name__ == \"__main__\":\n    main()\n"
+let d={},current,tab=0
+try{d=JSON.parse(localStorage.getItem(key))||{}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(d));$('save').textContent='紀錄保存在此瀏覽器，離開前請匯出。'}catch{$('save').textContent='無法使用本機儲存，關閉前請匯出。'}}
+const names=['每週任務','程式測試','海報檢核','評分與展示']
+names.forEach((x,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'　'+x;b.onclick=()=>show(i);$('tabs').append(b)})
+function show(i){tab=i;document.querySelectorAll('section').forEach((s,j)=>{s.hidden=i!==j;$('tabs').children[j].setAttribute('aria-pressed',String(i===j))})}
+for(const [w,t] of weeks)$('week').add(new Option(w+' '+t,w))
+function week(){
+let [w,t,s,a,f,q]=weeks.find(r=>r[0]===location.hash.slice(1))||weeks[0];current=w;$('week').value=w
+for(let [id,val] of Object.entries({topic:t,story:s,task:a,deliver:'本週留下｜'+f,challenge:q,answer:''}))$(id).textContent=val
+$('lab').href='lab.html#'+w;$('sheet').href=w+'/實作學習單.txt';$('answer').value=d[w]||'';show(0);update()}
+$('week').onchange=()=>location.hash=$('week').value;window.onhashchange=week
+$('answer').oninput=e=>{d[current]=e.target.value;save();update()}
+const cases=['一般操作','邊界值','無效輸入或取消','修正後重測']
+cases.forEach((x,i)=>$('cases').insertAdjacentHTML('beforeend','<label>'+x+'<textarea data-k="case'+i+'" placeholder="輸入或操作 → 預期 → 實際 → 通過與否及原因"></textarea></label>'))
+function test(cancel){
+let raw=$('qty').value.trim(),q=Number(raw),p=Number($('paper').value),v=$('guess').value.trim(),valid=/^[1-5]$/.test(raw),amt=q*p+20,wrong=$('bug').value==='1'
+if(!cancel&&!v){$('result').textContent='請先填寫預測。';return}
+let nodes=['startNode','endNode',...(cancel?['cancelNode']:['validNode',valid?'calcNode':'rejectNode'])]
+document.querySelectorAll('svg g[id]').forEach(g=>g.classList.toggle('active',nodes.includes(g.id)))
+let actual=wrong?(p+20)*q:amt
+let msg=cancel?'已取消，不計費。':!valid?'拒絕輸入，不計費。':(wrong?'（'+p+'＋20）×'+q:p+'×'+q+'＋20')+'＝'+actual+'元。正確金額'+amt+'元。'+(actual!==amt?'多收'+(actual-amt)+'元。':'本筆相符，請換張數再試。')
+$('result').textContent=(cancel?'':((valid?Number(v)===amt:v==='拒絕')?'預測正確。':'請核對預測。'))+msg
+d.log=[(wrong?'甲':'乙')+'｜單價'+p+'，張數「'+raw+'」｜'+(cancel?'':'預測'+v+'｜')+msg,...(d.log||[])].slice(0,12);$('guess').value='';save();update()}
+$('run').onclick=()=>test(false);$('cancel').onclick=()=>test(true)
+const rub=[['設計理念與創新性',25,'誰會用？跟原做法相比改善哪一步？'],['程式設計與技術實作',30,'流程、積木或程式及輸出是否一致？能否說明難點？'],['功能完整性與實用性',25,'主要任務能否完成？輸入錯誤如何恢復？'],['海報內容與呈現',20,'圖文可讀嗎？能否從截圖重現操作？']]
+rub.forEach(([title,n,p],i)=>$('rubric').insertAdjacentHTML('beforeend','<div class="card"><h3>'+title+'</h3>'+p+'<label>得分（上限'+n+'）<input type="number" min="0" max="'+n+'" step="any" data-k="s'+i+'"></label><label>評分依據<input data-k="why'+i+'"></label></div>'))
+const checks=['題目、班級、組員、指導老師、上課時段齊全','簡介約200至300字，已區分完成功能與後續構想','流程圖1張，判斷條件與實作相符','開發畫面2至3張，標出關鍵積木','操作畫面2至3張，能看出前後變化','圖檔至少200dpi，文字及圖說清楚易讀','已核對素材授權，測試畫面使用虛構資料','已核對檔名，保存可編輯原檔及PDF']
+function checkList(){let py=d.tool==='Python';$('check').replaceChildren();checks.forEach((s,i)=>{if(py&&i===4)return;if(py&&i===3)s='程式開發畫面1張，建議另附執行結果';let k='k'+i+(i===3&&py?'py':'');$('check').insertAdjacentHTML('beforeend','<label><input type="checkbox" data-k="'+k+'"> '+s+'</label>')});document.querySelectorAll('#check input').forEach(x=>x.checked=!!d[x.dataset.k])}
+function score(k,n){let x=d[k];return x!=null&&String(x).trim()!==''&&Number.isFinite(+x)&&+x>=0&&+x<=n?+x:null}
+function update(){
+$('count').textContent='已記錄 '+weeks.filter(([w])=>d[w]?.trim()).length+' / 16 週'
+$('history').textContent='最近測試（最多保留12筆）';for(let s of (d.log||[]).slice(0,3)){let p=document.createElement('p');p.textContent=s;p.style.overflowWrap='anywhere';$('history').append(p)}
+let n=Array.from((d.abstract||'').replace(/\s/g,'')).length;$('words').textContent=n+'字（含標點、不含空白）｜'+(n<200?'可補一組輸入與輸出。':n>300?'可精簡背景說明。':'已達練習字數。')
+$('ready').textContent='自行確認 '+document.querySelectorAll('#check :checked').length+' / '+$('check').children.length+' 項，請同伴再核對海報。'
+let a=rub.map(([,n],i)=>score('s'+i,n)),p=a.includes(null)?null:a.reduce((x,y)=>x+y,0),o=score('oral',100)
+$('total').textContent=p===null?'請將四項分數填在各自範圍內。':'作品海報 '+p.toFixed(1)+' / 100'
+$('final').textContent=p===null||o===null?'填妥海報與展示成績後試算綜合回饋（展示0至100分）。':'綜合回饋｜'+p.toFixed(1)+' × 80% ＋ '+o+' × 20% ＝ '+(p*.8+o*.2).toFixed(1)+' 分'}
+document.addEventListener('input',e=>{let x=e.target,k=x.dataset.k;if(!k)return;d[k]=x.type==='checkbox'?x.checked:x.value;if(k==='tool')checkList();save();update()})
+function init(){checkList();document.querySelectorAll('[data-k]').forEach(x=>{if(x.type!=='checkbox')x.value=d[x.dataset.k]??(x.tagName==='SELECT'?'App Inventor':'')});week();save()}
+function download(file,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('export').onclick=()=>download('作品工坊.json',JSON.stringify({key,d},null,2))
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{let file=e.target.files[0];if(!file)return;let z=JSON.parse(await file.text());if(z.key!==key||!z.d||Array.isArray(z.d)||typeof z.d!=='object'||Object.entries(z.d).some(([k,v])=>k==='log'?!(Array.isArray(v)&&v.every(t=>typeof t==='string')):!(/^k\d/.test(k)?typeof v==='boolean':typeof v==='string')))throw Error();if(confirm('確定以匯入檔取代目前紀錄？')){d=z.d;init()}}catch{alert('請選擇本工坊匯出的JSON檔。')}finally{e.target.value=''}}
+$('report').onclick=()=>download('作品紀錄.txt','\ufeff'+['作品工坊｜'+(d.name||'未命名'),...weeks.map(([w,t])=>w+' '+t+'\n'+(d[w]||'待補')),...document.querySelectorAll('label:has([data-k])')].map(v=>typeof v==='string'?v:v.firstChild.textContent.trim()+' '+(v.querySelector('[data-k]').type==='checkbox'?(v.querySelector('input').checked?'已核對 ':'待核對 ')+v.textContent.trim():v.querySelector('[data-k]').value)).concat(d.log||[],$('total').textContent,$('final').textContent).join('\n'))
+let left=90,id=null,until
+function clock(){ $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}
+function stop(){clearInterval(id);id=null;$('go').textContent=left?'繼續':'再練一次'}
+$('go').onclick=()=>{if(id){stop();return}if(!left)left=90;clock();until=Date.now()+left*1000;$('go').textContent='暫停';id=setInterval(()=>{left=Math.max(0,Math.ceil((until-Date.now())/1000));clock();if(!left)stop()},200)}
+$('reset').onclick=()=>{stop();left=90;clock();$('go').textContent='開始'}
+let questions=['哪個測試最能找出錯誤？','資料是實測、模擬或手動輸入？','請指出流程圖中對應這段程式的分支。','若改成另一種使用者，介面要改哪裡？','你如何取得圖片使用權？']
+$('ask').onclick=()=>$('question').textContent=questions[Math.floor(Math.random()*questions.length)]
+init()
+if(location.search==='?review')show(3)
+</script></html>

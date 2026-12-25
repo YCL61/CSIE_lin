@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>用函式整理重複規則｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W13　Python　／　讓撰寫程式更容易</small><h1>用函式整理重複規則</h1><p>把估價方法寫成函式，讓兩筆訂單都能呼叫。</p><div class="actions"><a href="lab.html#W13">開始互動實驗</a><a href="workshop.html#W13">本週作品工坊</a><a href="slides/11502_Programming_W13.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">在函式內把return換成print，外層再印一次，畫面會多出哪一行？</p><p><b>條件A　</b>單價 35，張數 3，函式結尾 return</p><p><b>條件B　</b>單價 35，張數 3，函式結尾 print</p><p>用「上一步」和「下一步」檢視變化。區分函式內部的輸出與呼叫端接到的值。</p></article>
+<figure><a href="lab.html#W13"><img src="screens/W13.webp" alt="用函式整理重複規則互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>Python示範程式</h2><pre>def quote(price, qty):
+    subtotal = price * qty
+    return subtotal + 20
+
+print(quote(35, 3))
+print(quote(50, 3))
+</pre><a download href="W13/demo.py">下載Python範例</a></section>
+<section><h2>實作與驗收</h2><p>增加第三個參數fee，讓每筆訂單能設定不同包裝費。</p><p>繳交函式與兩組呼叫結果。</p><details><summary>完成後查看測試標準</summary><p>quote(35, 3, 0)應得105，quote(35, 3, 20)應得125。</p></details><div class="actions"><a download href="W13/practice.txt">下載實作學習單</a><a href="workshop.html#W13">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>只執行函式定義，會立刻出現金額嗎？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W12.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W14.html">下一週教案</a></footer></body></html>

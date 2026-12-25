@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海報估價與運算式｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W04　App Inventor　／　使用介面設計－運算子與運算式</small><h1>海報估價與運算式</h1><p>讓使用者輸入張數，按下估價後看到包含包裝費的總價。</p><div class="actions"><a href="lab.html#W04">開始互動實驗</a><a href="workshop.html#W04">本週作品工坊</a><a href="slides/11502_Programming_W04.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">每張35元、包裝20元。印3張時，將包裝費放在乘法裡會多收多少？</p><p><b>條件A　</b>印刷張數 3，包裝費 20，計價方式 每筆</p><p><b>條件B　</b>印刷張數 3，包裝費 20，計價方式 每張</p><p>用「上一步」和「下一步」檢視變化。固定單價與包裝費，只換張數。哪個輸入會讓錯誤隱藏？</p></article>
+<figure><a href="lab.html#W04"><img src="screens/W04.webp" alt="海報估價與運算式互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>使用介面設計－運算子與運算式　Part I-Ch.04
+將單價固定為35元。新增TxtQty、BtnCalc與LblTotal，張數提示寫「請輸入正整數」。
+在加法左側接乘法，右側填包裝費。將所得接到LblTotal.Text，先使用1及3測試。
+
+事件流程（App Inventor虛擬碼）
+當 BtnCalc.Click 發生
+    設定 LblTotal.Text 為
+        35 × TxtQty.Text + 20</pre><a download href="W04/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>改為每張42元、每筆包裝費15元，畫面要看得出兩種費用。</p><p>繳交1張與4張的手算和App結果。</p><details><summary>完成後查看測試標準</summary><p>預期57元及183元。請說明在哪一步加入包裝費。</p></details><div class="actions"><a download href="W04/practice.txt">下載實作學習單</a><a href="workshop.html#W04">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>只知道兩張總額90元、三張125元，如何反推單價？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W03.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W05.html">下一週教案</a></footer></body></html>

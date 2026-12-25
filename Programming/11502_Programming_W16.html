@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>海龜的行進方向與外角｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W16　Python　／　Turtle繪圖工具（1）</small><h1>海龜的行進方向與外角</h1><p>用迴圈畫出封閉正多邊形，從行進方向解釋轉角。</p><div class="actions"><a href="lab.html#W16">開始互動實驗</a><a href="turtle.html#W16">Turtle繪圖</a><a href="workshop.html#W16">本週作品工坊</a><a href="slides/11502_Programming_W16.pptx" download>下載簡報（41頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">邊數3、邊長100。分別轉60度和120度，哪一種可以回到起點？</p><p><b>條件A　</b>邊數 3，角度 外角，邊長 100</p><p><b>條件B　</b>邊數 3，角度 內角，邊長 100</p><p>用「上一步」和「下一步」檢視變化。比較三角形與正方形，哪種圖形會讓內外角錯誤不容易被發現？</p></article>
+<figure><a href="lab.html#W16"><img src="screens/W16.webp" alt="海龜的行進方向與外角互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>Python示範程式</h2><pre>import turtle as t
+sides = 3
+for i in range(sides):
+    t.forward(100)
+    t.left(360 / sides)
+t.done()
+</pre><a download href="W16/demo.py">下載Python範例</a></section>
+<section><h2>實作與驗收</h2><p>用同一份程式畫正方形與正五邊形，兩圖周長都設為400。</p><p>繳交兩張圖與邊長、轉角算式。</p><details><summary>完成後查看測試標準</summary><p>每邊分別為100與80，轉角分別為90度與72度。</p></details><div class="actions"><a download href="W16/practice.txt">下載實作學習單</a><a href="workshop.html#W16">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>只測正方形，能發現把外角寫成內角的錯嗎？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W15.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W17.html">下一週教案</a></footer></body></html>

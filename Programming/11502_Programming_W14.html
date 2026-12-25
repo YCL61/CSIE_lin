@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>展間人數與分支判斷｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W14　Python　／　程式會轉彎</small><h1>展間人數與分支判斷</h1><p>根據輸入的人數回報剩餘名額，並攔下不合理的紀錄。</p><div class="actions"><a href="lab.html#W14">開始互動實驗</a><a href="workshop.html#W14">本週作品工坊</a><a href="slides/11502_Programming_W14.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">同樣輸入30，先判斷大於等於27與先判斷等於30有何差異？</p><p><b>條件A　</b>人數 30，合法值判斷順序 先額滿</p><p><b>條件B　</b>人數 30，合法值判斷順序 先提醒</p><p>用「上一步」和「下一步」檢視變化。不合法的輸入一律先攔截，再比較分支順序。</p></article>
+<figure><a href="lab.html#W14"><img src="screens/W14.webp" alt="展間人數與分支判斷互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>Python示範程式</h2><pre>n = int(input(&quot;目前人數：&quot;))
+if n &lt; 0 or n &gt; 30:
+    print(&quot;請核對人數&quot;)
+elif n == 30:
+    print(&quot;額滿&quot;)
+else:
+    print(f&quot;剩餘 {30-n} 位&quot;)
+</pre><a download href="W14/demo.py">下載Python範例</a></section>
+<section><h2>實作與驗收</h2><p>增加「即將額滿」提示，剩1至3位時啟用。</p><p>繳交26、27、29、30的輸出與判斷順序。</p><details><summary>完成後查看測試標準</summary><p>先處理錯誤與額滿，再判斷n &gt;= 27。</p></details><div class="actions"><a download href="W14/practice.txt">下載實作學習單</a><a href="workshop.html#W14">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>將elif改為另一個獨立的if，可能出現幾個提示？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W13.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W15.html">下一週教案</a></footer></body></html>

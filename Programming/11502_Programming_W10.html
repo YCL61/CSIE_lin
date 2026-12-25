@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>展名與人數的程式執行順序｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W10　Python　／　Python程式語言概述</small><h1>展名與人數的程式執行順序</h1><p>建立一個檔案，依序顯示展名及累計人數。</p><div class="actions"><a href="lab.html#W10">開始互動實驗</a><a href="workshop.html#W10">本週作品工坊</a><a href="slides/11502_Programming_W10.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">起始3人，新增2人。先顯示再增加與先增加再顯示，輸出是否相同？</p><p><b>條件A　</b>起始人數 3，新增人數 2，顯示順序 更新前</p><p><b>條件B　</b>起始人數 3，新增人數 2，顯示順序 更新後</p><p>用「上一步」和「下一步」檢視變化。分開記錄螢幕輸出與最後儲存的值。</p></article>
+<figure><a href="lab.html#W10"><img src="screens/W10.webp" alt="展名與人數的程式執行順序互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>Python示範程式</h2><pre>title = &quot;光影展&quot;
+count = 0
+print(title)
+count = count + 2
+print(count)
+</pre><a download href="W10/demo.py">下載Python範例</a></section>
+<section><h2>實作與驗收</h2><p>記錄第一批3人、第二批5人，分別顯示每批入場後的人數。</p><p>繳交.py檔和執行畫面。</p><details><summary>完成後查看測試標準</summary><p>畫面應依序出現3與8。說明哪一行會改變人數。</p></details><div class="actions"><a download href="W10/practice.txt">下載實作學習單</a><a href="workshop.html#W10">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>執行print(count + 1)後，count會增加嗎？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W08.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W11.html">下一週教案</a></footer></body></html>

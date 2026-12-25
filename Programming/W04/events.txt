@@ -1,0 +1,23 @@
+﻿使用介面設計－運算子與運算式　Part I-Ch.04
+將單價固定為35元。新增TxtQty、BtnCalc與LblTotal，張數提示寫「請輸入正整數」。
+在加法左側接乘法，右側填包裝費。將所得接到LblTotal.Text，先使用1及3測試。
+
+事件流程（App Inventor虛擬碼）
+當 BtnCalc.Click 發生
+    設定 LblTotal.Text 為
+        35 × TxtQty.Text + 20
+
+除錯挑戰
+設定 total 為 (35 + 20) × qty
+設定 LblTotal.Text 為 total
+只用1張測試，兩種算式都通過。請找出最小的正整數反例。
+
+獨立實作
+讓使用者另填印刷單價，畫面分開列出小計、包裝與總額。
+
+參考邏輯（完成後再開啟核對）
+設定 subtotal 為 price × qty
+設定 total 為 subtotal + 20
+設定 LblPrint.Text 為 subtotal
+設定 LblTotal.Text 為 total
+單價42元時，1張62元、4張188元。修改單價時不可讓包裝費跟著改變。

@@ -1,0 +1,24 @@
+﻿使用者互動設計－程序　Part I-Ch.05
+從Procedures加入有結果的程序Quote，按齒輪加入price與qty，將算式接到result。
+普通紙、厚紙與相紙三個按鈕分別傳入35、50及60。第二個引數都讀取TxtQty.Text。
+
+事件流程（App Inventor虛擬碼）
+程序 Quote(price, qty)
+    回傳 price × qty + 20
+普通紙按鈕呼叫 Quote(35, 3)
+厚紙按鈕呼叫 Quote(50, 3)
+
+除錯挑戰
+普通紙呼叫 Quote(35, qty)
+厚紙直接計算 50 × qty + 20
+包裝費改成25元後，厚紙印2張仍顯示120元。
+
+獨立實作
+增加第三個參數fee，支援自取免包裝與寄送兩種方式。
+
+參考邏輯（完成後再開啟核對）
+程序 Quote(price, qty, fee)
+    回傳 price × qty + fee
+自取呼叫 Quote(50, 2, 0)
+寄送呼叫 Quote(50, 2, 25)
+相同單價與張數，自取100元、寄送125元。把每筆訂單拆開測試，確認沒有重複加費。

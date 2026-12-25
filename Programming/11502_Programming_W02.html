@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>第一個Android導覽作品｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W02　App Inventor　／　建立第一個Android App</small><h1>第一個Android導覽作品</h1><p>製作一張可以展開與收合的作品說明卡。觀眾不必重新開啟App就能回到首頁。</p><div class="actions"><a href="lab.html#W02">開始互動實驗</a><a href="workshop.html#W02">本週作品工坊</a><a href="slides/11502_Programming_W02.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">依序按介紹、首頁、作者。若首頁事件沒有設定文字，第二步會看到什麼？</p><p><b>條件A　</b>按鍵順序 介紹、首頁，首頁事件 有設定</p><p><b>條件B　</b>按鍵順序 介紹、首頁，首頁事件 未設定</p><p>用「上一步」和「下一步」檢視變化。比較每次按下按鈕後的標題，找出第一個分歧點。</p></article>
+<figure><a href="lab.html#W02"><img src="screens/W02.webp" alt="第一個Android導覽作品互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>建立第一個Android App　Part I-Ch.02
+在Designer依序加入標題LblInfo和兩個按鈕BtnMore、BtnHome。設定按鈕為「介紹」與「首頁」，標題初值為「紙的旅行」。
+手機與電腦使用可互通的網路。選Connect、AI Companion並掃描配對碼。修改標題確認同步，再到Projects匯出.aia。
+
+事件流程（App Inventor虛擬碼）
+當 BtnMore.Click 發生
+    設定 LblInfo.Text 為「回收紙裝置」
+當 BtnHome.Click 發生
+    設定 LblInfo.Text 為「紙的旅行」</pre><a download href="W02/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>新增「作者」按鈕，顯示自訂的創作代號。</p><p>匯出.aia專案，附上三個按鈕的測試結果。</p><details><summary>完成後查看測試標準</summary><p>從作者頁按首頁也要回到原來的標題。</p></details><div class="actions"><a download href="W02/practice.txt">下載實作學習單</a><a href="workshop.html#W02">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>手機看得到最新畫面，為何仍需匯出.aia？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W01.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W03.html">下一週教案</a></footer></body></html>

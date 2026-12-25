@@ -1,0 +1,496 @@
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>應用程式設計實驗室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#132b47;background:#f2f4fa;font:17px/1.6 "Microsoft JhengHei",sans-serif}header{background:#142b4c;color:white;padding:17px 4%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}main{max-width:1260px;padding:18px;margin:auto}h1,h2,p{margin:0 0 12px}h1{font-size:29px}h2{font-size:21px;color:#373398}button,input,textarea,select{font:inherit;padding:8px 12px;border:1px solid #bac4d5;border-radius:9px;color:#142b4c;background:white;max-width:100%}button{background:#4536b8;color:white;border:0;font-weight:bold;cursor:pointer}button:hover{background:#283a89}button:disabled{opacity:.45;cursor:default}header button{background:#324d76}button.alt{color:#30218e;background:#eae7ff}article,section{padding:22px;background:white;border-radius:18px;margin-bottom:16px;border:1px solid #dae1ed}article{border-left:6px solid #6959e6}textarea{width:100%;display:block;margin:8px 0;resize:vertical}#play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}#screen{position:relative;background:#152745;color:white;min-height:360px;border-radius:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:26px;font-size:19px;text-align:center;overflow:hidden}#screen small{color:#afc5ee;font-size:16px}#screen strong{font-size:42px;color:#8affe1;line-height:1.4;margin:14px 0;white-space:pre-wrap}#screen b{display:block;color:#182642;background:#ffcf75;padding:9px 24px;border-radius:10px;margin:16px 0}#screen pre{font:23px/1.65 Consolas,monospace;text-align:left;white-space:pre-wrap;margin:8px 0}#screen canvas{width:min(100%,440px);height:auto}#screen .bar{width:90%;background:#425274;height:20px;margin:15px;border-radius:5px;overflow:hidden}#screen .bar i{height:100%;background:#ffbc69;display:block}#screen .ticket{padding:10px;background:#e5fffa;color:#123258;display:inline-block;margin:4px;border-radius:8px}#controls label{display:block;margin-bottom:10px;font-weight:bold}#controls select{display:block;width:100%;margin-top:3px}#controls{margin-bottom:12px}fieldset{border:0;margin:0;padding:0;min-width:0}#records li{margin:8px 0;border-bottom:1px solid #dce3ee;padding:7px}#records button{margin-left:10px;font-size:14px}#guide{background:#fff3d4;padding:12px;border-radius:9px}#notice{color:#7e3116;font-weight:bold}#lesson{width:360px}#answer{padding:14px;background:#d5f5ec;margin:12px 0;border-radius:12px}#actions{display:flex;gap:8px;flex-wrap:wrap}summary{cursor:pointer;font-weight:bold;color:#45459a}#code{background:#f1f5fa;padding:12px;overflow:auto;white-space:pre-wrap}footer{font-size:15px;color:#52627b;margin-bottom:30px}#lab[hidden],#answer[hidden]{display:none}@media(max-width:760px){#play{grid-template-columns:1fr}main{padding:9px}article,section{padding:15px}#screen strong{font-size:32px}#screen{min-height:245px}h1{font-size:24px}#screen pre{font-size:16px}}
+</style>
+<style>
+:root{--fg:#182740;--accent:#5143c7;--mute:#51657e;--border:#d6dfed;--panel:#fff}
+body{background:#edf2f8;color:var(--fg);font-size:16px;margin:0}
+header{background:#101b32;padding:13px max(3vw,calc((100vw - 1300px)/2));gap:12px;justify-content:flex-start}
+header strong{font-size:19px;letter-spacing:.4px;display:flex;align-items:center;gap:12px}
+header strong:before{content:'</>';font:bold 18px monospace;color:#0b203c;background:#72f7cb;padding:7px 5px;border-radius:9px}
+header select{margin-left:auto;background:#263957;border-color:#405475;color:white;font-size:15px}
+main{max-width:1340px;padding:18px 22px}
+h1{font-size:clamp(22px,2.2vw,32px);margin:10px 0 4px;line-height:1.35}
+#case{font-size:17px;color:#445773}
+#tabs{display:flex;gap:7px;overflow:auto;padding:0 0 4px}
+#tabs button{flex:1;min-width:49px;color:#475673;background:transparent;border:1px solid #d1dae9;font-size:14px;padding:6px 5px;font-variant-numeric:tabular-nums}
+#tabs button.active,#tabs button:hover{color:white;background:var(--accent);border-color:var(--accent)}
+#tabs button:nth-child(9){margin-left:10px}
+#stage{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(345px,1fr);gap:18px;align-items:start;margin:14px 0 18px}
+#panel{background:#101c33;overflow:hidden;border-radius:20px;box-shadow:0 9px 22px #172d4915;color:#f2f7ff}
+#view{position:relative;background:#101c33}
+#scene{width:100%;display:block;aspect-ratio:800/430;touch-action:pan-y;cursor:pointer}
+#panelbar,.rail,.tools{display:flex;align-items:center;gap:10px;padding:10px 18px;flex-wrap:wrap}
+#panelbar{border-bottom:1px solid #32435b;justify-content:space-between}
+#live{font:bold 14px monospace;color:#86ffda;letter-spacing:.5px}
+#live:before{content:'●';margin-right:8px}
+#panel button,#panel select{border:1px solid #394962;background:#223552;color:#f2f6ff;padding:6px 11px;font-size:14px;line-height:1.5}
+#panel button:hover{background:#394e77}
+#panel #go{background:#68f5cc;color:#092a35;border-color:#68f5cc;min-width:78px}
+#stepText{padding:9px 18px;background:#1c3050;font:600 16px/1.5 'Microsoft JhengHei',sans-serif;min-height:44px;color:#f8faff}
+#rail{display:flex;align-items:center;padding:9px 18px 0;gap:15px}
+#timeline{flex:1;min-width:60px;accent-color:#74f8cf;padding:0;cursor:ew-resize}
+#pos{font:14px monospace;color:#c4d6eb}
+#pace{margin-left:auto}
+#sceneHelp{color:#bcd0ee;font-size:14px}
+article,section{border:none;box-shadow:0 5px 18px #27356409;margin-bottom:14px;padding:20px}
+#stage article{margin:0}
+#pre h2,#config h2,h2{color:#273956;margin-bottom:12px}
+#question{font-size:18px;font-weight:700}
+#sid{font-size:14px;width:155px}
+#pred{margin:14px 0;min-height:112px}
+#lock,#add{width:100%;padding:11px 6px;background:#5143c7}
+#lock:hover,#add:hover{background:#35259b}
+#switchMode{border:1px solid #b5c2d5;background:white;color:#4039a8;margin-top:13px;width:100%}
+#stext{color:var(--mute);margin:14px 0 0;font-size:14px}
+#controls fieldset{margin:9px 0 14px}
+legend{font-size:14px;font-weight:700;color:#4a5f78;margin-bottom:5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{flex:auto;background:#f2f5fa;color:#36435d;font-size:15px;padding:6px 9px;border:1px solid #dce4ef;font-weight:600}
+.opts button[aria-pressed=true]{color:#4034bc;background:#eae8ff;border-color:#8071e6;box-shadow:inset 0 0 0 1px #8071e6}
+#guide{font-size:15px;margin:12px 0;background:#fff4d9;color:#7c4c09}
+#actions button{flex:1}
+#pairbtn{background:#e5f7f1;color:#07634e}
+#reset{font-size:14px}
+#lab details{margin-bottom:12px}
+#notice{margin:10px 0}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#pair canvas{width:100%;border-radius:12px;background:#101c33;display:block}
+#pair p{font-weight:bold;margin:7px 0}
+#pair div{min-width:0}
+#pausePair{margin-bottom:16px}
+[hidden]{display:none!important}
+button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid #ec9251;outline-offset:2px}
+#panel:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
+#panel:fullscreen #scene{height:calc(100vh - 220px);width:100%;object-fit:contain}
+#panel:fullscreen #view{width:min(100vw,calc((100vh - 220px)*1.86));margin:auto}
+#panel:fullscreen #stepText{font-size:21px}
+@media(max-width:990px){#stage{grid-template-columns:1fr}#lesson{width:auto;max-width:100%}header select{margin-left:0}main{padding:14px}#pair{grid-template-columns:1fr}}
+@media(max-width:600px){#tabs{gap:5px}#stage{margin:10px 0;gap:10px}header{padding:11px 14px;gap:7px}header strong{font-size:16px}header select{flex:1;min-width:120px;font-size:13px}header button{font-size:13px}main{padding:9px}#case{font-size:15px}#panelbar,.tools{padding:8px;gap:6px}#panel button,#panel select{font-size:13px;padding:5px 7px}#panel #go{min-width:60px}#stepText{font-size:14px;padding:8px}#sceneHelp{font-size:12px}#live{font-size:12px}article,section{padding:15px}#panel{border-radius:12px}#pred{min-height:86px}}
+</style><header><a style="color:#a2f4dc" href="index.html">分週教案</a><strong>樹德科技大學　應用程式設計實驗室</strong><select aria-label="選擇週次" id="lesson"></select><button id="all">匯出全部紀錄</button><a style="display:inline-block;background:#ffe197;color:#152c47;padding:6px 12px;border-radius:8px;font-weight:bold" id="workshop" href="workshop.html#W01">作品工坊</a></header>
+<main><div style="display:flex;flex-wrap:wrap;gap:8px;margin:15px 0"><a style="padding:10px 14px;border-radius:10px;background:#ffcf59;color:#1d3449;text-decoration:none;font-size:16px;font-weight:bold" href="bee.html">W15　像蜜蜂一樣嗡嗡嗡</a><a style="padding:10px 14px;border-radius:10px;background:#00675f;color:white;text-decoration:none;font-size:16px;font-weight:bold" href="turtle.html#W16">W16　Turtle繪圖工具（一）</a><a style="padding:10px 14px;border-radius:10px;background:#264885;color:white;text-decoration:none;font-size:16px;font-weight:bold" href="turtle.html#W17">W17　Turtle繪圖工具（二）</a></div><nav id="tabs" aria-label="切換週次"></nav><h1 id="title"></h1><p id="case"></p>
+<div id="stage">
+<div id="panel"><div id="panelbar"><span id="live">互動舞台</span><span id="sceneHelp">拖曳時間軸，觀察每一步</span><button id="expand">全螢幕</button></div>
+<div id="view"><canvas id="scene" width="1600" height="860" tabindex="0" aria-label="程式執行動畫，按空白鍵播放或暫停，左右鍵逐步操作"></canvas></div>
+<div id="stepText" aria-live="polite"></div>
+<div id="rail"><input aria-label="動畫進度" id="timeline" type="range" min="0" max="10000" value="0"><span id="pos"></span></div>
+<div class="tools"><button id="go">Ⅱ 暫停</button><button id="restart">↻ 重播</button><button id="back">上一步</button><button id="next">下一步</button><select id="pace" aria-label="播放速度"><option value=".5">0.5 倍</option><option value="1" selected>1 倍</option><option value="2">2 倍</option><option value="4">4 倍</option></select></div></div>
+<article id="pre"><h2>01　先猜猜看</h2><p id="question"></p>
+<label>學習代號　<input id="sid" maxlength="30" placeholder="選填，請勿用真名"></label><textarea id="pred" aria-label="預測與理由" rows="4" placeholder="我預測……，因為……"></textarea><button id="lock">鎖定預測，開始實驗</button><button id="switchMode">直接試玩動畫</button><p id="stext">課堂練習請先鎖定預測。試玩模式不寫入學習紀錄。</p></article>
+<article id="config" hidden><h2 id="modeName">02　操作實驗</h2><div id="actions"><button class="alt" id="a">條件A</button><button class="alt" id="b">條件B</button><button id="pairbtn">並排比較</button></div><div id="controls"></div><p id="guide"></p><button id="add">記錄這次結果</button><button class="alt" id="exitDemo">返回課堂預測</button><div id="feedback" role="status"></div></article>
+</div>
+<article id="slideLab" hidden style="margin:16px auto"><details id="byPage"><summary style="font-weight:bold;cursor:pointer">按簡報頁碼練習Python</summary><select id="spage" aria-label="投影片頁碼"></select> <a id="filePage" download>下載.py</a><p id="pageNote"></p><pre id="sampleText" style="overflow:auto;background:#122b42;color:white;padding:14px"></pre><input id="sin" hidden value="03" aria-label="張數" placeholder="輸入張數或留空" maxlength="20"><button id="runPage">核對輸出</button> <button id="animatePage">套用動畫</button> <a id="tPage" hidden>在Turtle工具開啟本頁</a><pre id="soutput" style="white-space:pre-wrap"></pre><small>此區以網頁模擬指定範例。完整程式請下載至IDLE執行。</small></details></article><section hidden id="compare"><h2>同時播放兩組條件</h2><button id="pausePair">重新比較</button> <button id="pairGo">暫停比較</button> <button class="alt" id="closePair">收起</button><input type="range" min="0" max="1000" style="display:block;width:100%;padding:0;accent-color:#5143c7" aria-label="比較進度" id="pairSeek" value="0"><div id="pair"><div><p id="pa"></p><canvas id="ca" width="1200" height="645"></canvas><p id="sa"></p></div><div><p id="pb"></p><canvas id="cb" width="1200" height="645"></canvas><p id="sb"></p></div></div></section>
+<div id="lab" hidden><section><h2>觀察紀錄</h2><details><summary>查看已鎖定的預測</summary><p id="oldPred"></p><button class="alt" id="reset">重新實驗</button></details><details><summary id="caption"></summary><pre id="code"></pre></details>
+<ol id="records"></ol><p id="count"></p></section>
+<section><h2>3　解釋與互評</h2><p id="explain"></p><textarea aria-label="解釋" id="why" rows="3" placeholder="比較兩筆觀察，指出是哪個運算、條件或事件造成差異。"></textarea>
+<textarea id="peer" aria-label="同儕提問" rows="2" placeholder="同儕挑戰（選填）　請同伴提出一個能推翻你原本預測的例子。"></textarea>
+<button id="done">完成紀錄並核對解析</button> <button id="save" class="alt">下載本週紀錄</button><div id="answer" hidden></div><div id="quiz" hidden><h2>4　換你挑戰</h2><p id="progress"></p><div id="problems"></div><button id="download" onclick="document.getElementById('save').click()">下載含挑戰結果的紀錄</button></div></section></div>
+<div role="status" id="notice"></div><footer>課堂模擬器依各週規則計算結果，完整作品請在MIT App Inventor或桌面Python環境執行。資料僅存於這個瀏覽器，離開公用電腦前請下載紀錄，再清除本機資料。<button class="alt" id="clear">清除本機資料</button></footer></main>
+<script>
+const questions=[[["按下按鈕卻只有按鈕本身改字。該檢查哪一處？","標籤背景色","事件內設定的元件名稱","手機音量","1","事件來源可以和接收文字的元件不同。"],["把按鈕的Text改成「開始」，程式中的BtnShow要跟著改嗎？","不用，元件名稱未變","一定要改","必須重建專案","0","Text是畫面上的文字，Name才是程式識別用的名稱。"]],[["要讓同學接手修改App，交付哪個檔案？","畫面截圖","安裝檔",".aia專案","2","同學需要能開啟元件與程式編輯器的原始專案。"],["介紹頁沒有返回首頁。哪個測試能直接驗證修正成果？","重新開機","按介紹，再按首頁","只看第一次開啟","1","必須先離開初始狀態，才知道返回按鈕是否有效。"]],[["人數3人，只把Label改成0，再按加一會顯示多少？","4","1","0","0","畫面的改動沒有清除count。"],["初始0，依序加2、加1、完整重設、加2，最後是？","5","3","2","2","完整重設之前的兩筆資料不再影響結果。"]],[["每張40元，包裝每筆10元，哪個算式正確？","(40 + 10) × 張數","40 × 張數 + 10","40 + 張數 × 10","1","印刷費隨張數改變，包裝費不隨張數改變。"],["同樣單價，印4張而每張都收包裝費，會多收多少？","10元","40元","30元","2","多收的次數是張數減一。"]],[["哪一種寫法能讓三顆按鈕共用同一套價格規則？","各貼一份相同算式","三顆按鈕都叫同一名字","各自傳入單價呼叫同一程序","2","規則只維護在一個地方，價格由參數帶進去。"],["Quote(45, 2, 15)先乘單價與數量再加費用，結果是？","105","120","90","0","15元只加一次。"]],[["上限30，滿30應停用按鈕。哪個條件會晚一人？","人數大於30","人數大於等於30","剩餘名額小於等於0","0","把30代入三個判斷，看看哪一個為假。"],["達到上限後，只換紅色圖示還缺什麼？","增加畫面亮度","限制加一並同步文字","更改程式名稱","1","圖示改變不會自動阻止事件執行。"]],[["要在最後顯示完整清單一次，對話框放哪裡？","迴圈前","迴圈內","迴圈後","2","顯示時要等所有編號都加入之後。"],["從3開始，到11，每次加3，最後一筆是？","11","9","12","1","依序是3、6、9，12已超出終點。"]],[["按取消仍然出票，應把出票程序移到哪裡？","顯示對話框之前","AfterChoosing的確認分支","初始化畫面時","1","先等使用者選擇，再根據回傳的文字決定。"],["合法票數1至5，哪組最能驗證兩端邊界？","0、1、5、6","2、3、4","1、2、3","0","上下限和剛好在兩端範圍外的值都要測。"]],[["count = 4後執行print(count + 2)，原本的count是多少？","6","2","4","2","print顯示算式結果，不會把結果存回變數。"],["count原為4，先加2存回，再印count，會看到？","4","6","2","1","指定完成後，變數已經是新值。"]],[["畫面出現原樣的{total}，最先檢查什麼？","引號前有沒有f","數字太大","螢幕解析度","0","格式化字串需要f前綴。"],["8.2f顯示90時，數字前有幾格空白？","2","3","4","1","90.00占5個字元，包含小數點。"]],[["作品編號007要保留前導零，怎麼存？","轉成整數","轉成浮點數","保留字串","2","編號不必用於加減運算。"],["輸入文字04，用int轉換後乘以3，得到什麼？","12","040404","43","0","整數轉換先將04變成4。"]],[["函式只執行print，外層印出函式回傳值時會多一行什麼？","0","None","空字串","1","沒有明確回傳結果的Python函式預設回傳None。"],["計價函式回傳單價乘數量再加20。單價30、4件時回傳？","120","200","140","2","先算120，再加一筆包裝費。"]],[["先判斷n >= 27，再用elif判斷n == 30。輸入30會執行哪段？","第一段","第二段","兩段","0","if與elif只採用第一個成立的條件。"],["只允許0至30，哪個表示超出範圍？","n < 0 and n > 30","n < 0 or n > 30","n <= 0 or n >= 30","1","小於0或大於30，符合其中一個即可。"]],[["累計結果只剩最後一批，哪一行最可能放錯位置？","印出表頭","讀取每批人數","total = 0","2","每輪歸零會抹掉之前的結果。"],["range(2, 8, 2)會依序給出哪些數字？","2、4、6","2、4、6、8","0、2、4、6","0","Python的range不包含結束值。"]],[["畫正五邊形，每一步轉幾度？","108度","72度","60度","1","一圈360度由五次轉向平均分配。"],["周長360的正六邊形，每條邊多長？","90","72","60","2","總周長由六條等長的邊組成。"]],[["外圈旋轉寫在整個迴圈結束後，會看到什麼？","同一個圖形重疊","自動平均旋轉","圖形越來越大","0","每次畫完的方向都相同，最後才會轉一次。"],["內圈5條邊，外圈8次，共執行幾次前進？","13","40","45","1","每次外圈都會完整執行五次前進。"]]];const L=[{"id": "W01", "w": 1, "official": "App Inventor與Android基礎介紹，課程能力指標簡介、智慧財產權觀念宣導", "ch": "Part I-Ch.01", "title": "Android應用程式如何回應觸控", "q": "按下「看展名」後，怎麼讓標籤顯示「光影展」，同時保留按鈕原來的提示？", "t1": "元件與屬性", "v1": "Button是能被點擊的元件。Text是顯示在元件上的文字。元件名稱用來在程式中辨識它。", "t2": "更名與改字的差異", "v2": "把Button1重新命名為BtnShow，觀眾未必看得出差別。把Text改成「看展名」，按鈕上的字就會變。", "s1": "先開啟ai2.appinventor.mit.edu，建立MyShow。將Button與Label拖到Screen1，分別改名BtnShow與LblTitle。", "s2": "在Properties把按鈕文字設成「看展名」，標籤設成「尚未開展」。在Blocks找出BtnShow.Click及設定LblTitle.Text的積木。", "predict": "點擊一次後，哪個元件變了？如果改把事件的設定目標換成按鈕呢？", "ctrl": [["目標", "標籤", "按鈕"], ["點擊次數", "0", "1", "2"]], "a": [0, 1], "b": [1, 1], "reason": "兩次都只改一個元件。改變設定目標，事件來源仍是同一個按鈕。", "look": "點擊前先讀取初值，再對照一次和兩次點擊。", "bad": "當 BtnShow.Click 發生\n    設定 BtnShow.Text 為「光影展」", "sym": "觀眾看到按鈕變成展名，但「尚未開展」一直留在畫面。", "fix": "觸發來源與修改目標可以不同。改用LblTitle.Text，保留按鈕的操作提示。", "task": "設計第二個按鈕BtnReset，讓展場可以交給下一位觀眾。", "sol": "當 BtnReset.Click 發生\n    設定 LblTitle.Text 為「尚未開展」\n    設定 BtnShow.Text 為「看展名」", "answer": "開啟、點擊、重設、再點擊，四個階段的標籤應依序為尚未開展、光影展、尚未開展、光影展。", "exit": "若兩個元件的Text相同，程式如何區分？", "why": "事件和屬性使用元件名稱辨識。畫面上可以有兩個同名按鈕，但開發環境內要有不同的元件名稱。", "topic": "第一個互動作品", "tq": "點一下按鈕，展覽名稱會出現在哪裡？", "objective": "讓手機顯示自己的展覽名稱。先畫出點擊前後的畫面，再說明哪個元件負責回應。", "principle": "按鈕收到事件，標籤顯示結果", "concept": "Designer安排畫面上的元件。Blocks決定事件發生後要執行哪些動作。", "setup": "到ai2.appinventor.mit.edu建立MyShow。放入Button與Label，命名為BtnShow與LblTitle。", "code": "當 BtnShow.Click 發生\n    設定 LblTitle.Text 為「光影展」", "comment": "把按鈕文字設為「看展名」，標籤初值設為「尚未開展」。切到Blocks後，從兩個元件抽屜拖出事件與設定積木。", "test": "點擊前後，按鈕和標籤各顯示什麼？", "result": "按鈕始終寫著「看展名」。標籤由「尚未開展」改為「光影展」。", "bug": "若按鈕自己變成展名，檢查設定積木的元件名稱。", "lab": "把展名換成自己的作品，再設計一個不同的開場提示。", "submit": "繳交點擊前後的畫面與積木截圖。", "criterion": "請同學指出觸發事件的元件和改變的屬性。"}, {"id": "W02", "w": 2, "official": "建立第一個Android App", "ch": "Part I-Ch.02", "title": "第一個Android導覽作品", "q": "作品、作者與首頁共用一小塊手機畫面。如何讓觀眾自由切換，且永遠可以回到首頁？", "t1": "Designer與Blocks", "v1": "Designer定義一開始看見什麼。Blocks決定點擊之後改變什麼。測試時先確認兩個按鈕都能獨立回應。", "t2": "即時測試與專案保存", "v2": "AI Companion可即時看畫面。匯出的.aia保留可編輯專案，Android安裝檔則供裝置安裝。", "s1": "在Designer依序加入標題LblInfo和兩個按鈕BtnMore、BtnHome。設定按鈕為「介紹」與「首頁」，標題初值為「紙的旅行」。", "s2": "手機與電腦使用可互通的網路。選Connect、AI Companion並掃描配對碼。修改標題確認同步，再到Projects匯出.aia。", "predict": "依序按介紹、首頁、作者。若首頁事件沒有設定文字，第二步會看到什麼？", "ctrl": [["按鍵順序", "介紹、首頁", "首頁、介紹", "介紹、首頁、作者"], ["首頁事件", "有設定", "未設定"]], "a": [0, 0], "b": [0, 1], "reason": "正確的首頁事件會恢復「紙的旅行」。漏掉設定時，點擊不會自動還原初始屬性。", "look": "比較每次按下按鈕後的標題，找出第一個分歧點。", "bad": "當 BtnHome.Click 發生\n    設定 BtnMore.Text 為「首頁」", "sym": "按下首頁後，兩個按鈕都寫著首頁，介紹文字卻沒有消失。", "fix": "保留兩個按鈕文字，兩個事件都應寫入LblInfo.Text。", "task": "新增「作者」與「材質」兩個入口，並保留首頁。", "sol": "當 BtnAuthor.Click 發生\n    設定 LblInfo.Text 為「阿青」\n當 BtnMedia.Click 發生\n    設定 LblInfo.Text 為「回收紙」", "answer": "從作者頁或材質頁回首頁都要看見「紙的旅行」。交付.aia與操作影片，說明測試裝置。", "exit": "手機看得到最新畫面，為何仍需匯出.aia？", "why": "配對預覽只代表目前可以測試。可編輯的專案檔才能作為版本備份，讓同學匯入後檢查事件與元件。", "topic": "展覽電子名片", "tq": "觀眾如何在介紹頁與首頁之間切換？", "objective": "製作一張可以展開與收合的作品說明卡。觀眾不必重新開啟App就能回到首頁。", "principle": "兩個事件可以修改同一個標籤", "concept": "改變按鈕的Text只會改外觀。要讓內容跟著變，必須在相應的Click事件中設定標籤。", "setup": "新增LblInfo、BtnMore與BtnHome。把LblInfo.Text設為「紙的旅行」，按鈕文字設成「介紹」與「首頁」。", "code": "當 BtnMore.Click 發生\n    設定 LblInfo.Text 為「回收紙裝置」\n當 BtnHome.Click 發生\n    設定 LblInfo.Text 為「紙的旅行」", "comment": "開啟Connect選單的AI Companion，在同一個可互通的Wi-Fi網路上用MIT AI2 Companion掃描配對碼。", "test": "依序按「介紹、介紹、首頁」，標籤如何變化？", "result": "前兩次都顯示「回收紙裝置」，最後回到「紙的旅行」。", "bug": "首頁沒反應時，確認設定積木有扣在BtnHome.Click內。", "lab": "新增「作者」按鈕，顯示自訂的創作代號。", "submit": "匯出.aia專案，附上三個按鈕的測試結果。", "criterion": "從作者頁按首頁也要回到原來的標題。"}, {"id": "W03", "w": 3, "official": "Android程式設計入門－變數與常數", "ch": "Part I-Ch.03", "title": "展場計數器的變數與常數", "q": "迎賓志工輪班後，計數器歸零了，下一批入場卻跳回舊人數。哪裡沒有清乾淨？", "t1": "狀態與畫面", "v1": "全域變數count保存累計人數。畫面只是某一刻的顯示結果。每個事件結束時，標籤應與count一致。", "t2": "固定值與可變值", "v2": "每組人數設定為2，整場不變。累計人數會隨點擊改變。App Inventor可用不再改寫的變數表示固定設定。", "s1": "建立全域count與groupSize，分別給0和2。加入BtnAdd、BtnPair、BtnReset與LblCount。", "s2": "每個事件都先更新count再更新畫面。測試兩人同行後立即重設，接著再按一次單人入場。", "predict": "先加入兩批人，再重設並加1。只清畫面時，最後的人數是多少？", "ctrl": [["每批人數", "2", "3", "5"], ["重設範圍", "人數及畫面", "只有畫面"]], "a": [0, 0], "b": [0, 1], "reason": "每批2人時，兩批共4人。若只清畫面，下一次仍從4開始算，畫面跳到5。", "look": "把count和畫面分成兩欄。哪一列首先出現不同的值？", "bad": "當 BtnReset.Click 發生\n    設定 LblCount.Text 為 0", "sym": "歸零後立刻看不出異常，再按加一才發現舊值仍在。", "fix": "重設時也要指定count為0，最後以count更新標籤。", "task": "把兩人同行改成每組3人。設定groupSize初值為3，重設時只清除count。", "sol": "初始化全域 count 為 0\n初始化全域 groupSize 為 3\n當 BtnPair.Click 發生\n    設定 count 為 count + groupSize\n    設定 LblCount.Text 為 count\n當 BtnReset.Click 發生\n    設定 count 為 0\n    設定 LblCount.Text 為 count", "answer": "每組固定3人。依序按團體、團體、重設、單人，輸出3、6、0、1。", "exit": "把count初始化放在每次加一的開頭會怎樣？", "why": "每次都先回到0再加1，結果永遠是1。初始化要在第一次使用前完成。", "topic": "參觀人數計數器", "tq": "為什麼按了五次，畫面還是顯示1？", "objective": "每按一次就記錄一位訪客。換下一場時，工作人員可以將數字歸零。", "principle": "變數保留上一次的結果", "concept": "count記錄人數，初值為0。每次加1，其中的1是固定值。標籤只負責顯示目前人數。", "setup": "放入BtnAdd、BtnReset與LblCount。從Variables抽屜建立全域變數count，讓兩個按鈕都能使用。", "code": "初始化全域 count 為 0\n當 BtnAdd.Click 發生\n    設定 count 為 count + 1\n    設定 LblCount.Text 為 count", "comment": "更新人數後再顯示。重設按鈕必須同時把count與LblCount.Text改為0。", "test": "連按三次加一、按重設，再按一次加一，結果是多少？", "result": "逐次顯示1、2、3、0、1。若最後顯示4，程式只清掉了畫面。", "bug": "若每次都得到1，檢查事件中是否先把count設回0。", "lab": "新增「兩人同行」按鈕，每次增加2人。", "submit": "繳交積木與操作紀錄，標明每次點擊後的count。", "criterion": "兩人同行版測2、2、1，應得5。三人團體版測3、3、重設、1，最後應得1。"}, {"id": "W04", "w": 4, "official": "使用介面設計－運算子與運算式", "ch": "Part I-Ch.04", "title": "海報估價與運算式", "q": "同一間輸出店的兩套報價系統，印一張都收55元，印三張卻差了40元。", "t1": "每張費用與每筆費用", "v1": "印刷費隨張數成比例增加，包裝費每筆只收一次。把元和張寫在算式旁可以檢查計價單位。", "t2": "運算順序", "v2": "乘法先於加法。視覺化程式用內外層表現括號，最內層先計算，再把結果交給外層。", "s1": "將單價固定為35元。新增TxtQty、BtnCalc與LblTotal，張數提示寫「請輸入正整數」。", "s2": "在加法左側接乘法，右側填包裝費。將所得接到LblTotal.Text，先使用1及3測試。", "predict": "每張35元、包裝20元。印3張時，將包裝費放在乘法裡會多收多少？", "ctrl": [["印刷張數", "1", "3", "5", "10"], ["包裝費", "20", "0", "35"], ["計價方式", "每筆", "每張"]], "a": [1, 0, 0], "b": [1, 0, 1], "reason": "3張時正確為125元，錯誤為165元。兩式的差額等於包裝費乘以多算的張數。", "look": "固定單價與包裝費，只換張數。哪個輸入會讓錯誤隱藏？", "bad": "設定 total 為 (35 + 20) × qty\n設定 LblTotal.Text 為 total", "sym": "只用1張測試，兩種算式都通過。請找出最小的正整數反例。", "fix": "輸入2張時正確為90元，錯誤為110元。應將包裝費放在乘法外。", "task": "讓使用者另填印刷單價，畫面分開列出小計、包裝與總額。", "sol": "設定 subtotal 為 price × qty\n設定 total 為 subtotal + 20\n設定 LblPrint.Text 為 subtotal\n設定 LblTotal.Text 為 total", "answer": "單價42元時，1張62元、4張188元。修改單價時不可讓包裝費跟著改變。", "exit": "只知道兩張總額90元、三張125元，如何反推單價？", "why": "兩筆差額35元是多印一張的費用。從90元扣掉兩張70元，得出包裝費20元。", "topic": "海報輸出估價", "tq": "單張35元，印3張再加20元包裝費，總共多少？", "objective": "讓使用者輸入張數，按下估價後看到包含包裝費的總價。", "principle": "算式中的括號會改變計費方式", "concept": "每張海報都要算印刷費，整筆訂單只加一次包裝費。先算乘法，再做加法。", "setup": "用TextBox輸入正整數張數，命名TxtQty。加入BtnCalc與LblTotal，並寫清楚計價單位。", "code": "當 BtnCalc.Click 發生\n    設定 LblTotal.Text 為\n        35 × TxtQty.Text + 20", "comment": "在加法積木左側接乘法積木，右側填20。先用有效的數字測試，顯示金額後再加上「元」。", "test": "3張時，35 × 3 + 20與（35 + 20）× 3差多少？", "result": "正確總價是125元。第二式得到165元，多收了兩次包裝費，共40元。", "bug": "只測1張時兩式都是55元，因此至少再測一筆多張訂單。", "lab": "改為每張42元、每筆包裝費15元，畫面要看得出兩種費用。", "submit": "繳交1張與4張的手算和App結果。", "criterion": "預期57元及183元。請說明在哪一步加入包裝費。"}, {"id": "W05", "w": 5, "official": "使用者互動設計－程序", "ch": "Part I-Ch.05", "title": "把紙材選擇寫成程序", "q": "三種紙材都能估價。包裝費改了，為何只有厚紙仍然收舊價格？", "t1": "參數與引數", "v1": "程序中的price與qty是參數。呼叫時傳入的35和3是引數，依位置對應到這兩個名稱。", "t2": "回傳值與畫面更新", "v2": "計價程序回傳數字，可用於加總或顯示。將金額加上「元」的動作留在介面，方便後續運算。", "s1": "從Procedures加入有結果的程序Quote，按齒輪加入price與qty，將算式接到result。", "s2": "普通紙、厚紙與相紙三個按鈕分別傳入35、50及60。第二個引數都讀取TxtQty.Text。", "predict": "兩筆訂單分開算與合併算，會差幾次包裝費？", "ctrl": [["每張單價", "35", "50", "60"], ["每筆張數", "2", "3", "4"], ["訂單", "一筆", "兩筆分開", "兩筆合併"]], "a": [0, 0, 1], "b": [0, 0, 2], "reason": "兩筆各2張時分開算180元，合併為160元。每呼叫一次整筆計價程序就加收一次20元。", "look": "在每次呼叫旁寫下price、qty、回傳總額。", "bad": "普通紙呼叫 Quote(35, qty)\n厚紙直接計算 50 × qty + 20", "sym": "包裝費改成25元後，厚紙印2張仍顯示120元。", "fix": "厚紙按鈕也要呼叫Quote，兩種紙材就會共用同一個包裝費設定。", "task": "增加第三個參數fee，支援自取免包裝與寄送兩種方式。", "sol": "程序 Quote(price, qty, fee)\n    回傳 price × qty + fee\n自取呼叫 Quote(50, 2, 0)\n寄送呼叫 Quote(50, 2, 25)", "answer": "相同單價與張數，自取100元、寄送125元。把每筆訂單拆開測試，確認沒有重複加費。", "exit": "單價與張數傳反，為何原本的總金額可能仍正確？", "why": "乘法具有交換律。若要對滿10張訂單打折，傳反就會讓單價被誤當成張數。測試時需另外檢查數量。", "topic": "共用的估價程序", "tq": "有兩種紙材時，如何只寫一次計算方式？", "objective": "讓海報估價器支援普通紙和厚紙。兩種紙材只差單價，包裝費相同。", "principle": "程序把會變的資料當成參數", "concept": "建立有回傳值的程序Quote。輸入單價price與張數qty，輸出整筆訂單的金額。", "setup": "從Procedures選有結果的程序，用齒輪加入price及qty。將算式接在result位置。", "code": "程序 Quote(price, qty)\n    回傳 price × qty + 20\n普通紙按鈕呼叫 Quote(35, 3)\n厚紙按鈕呼叫 Quote(50, 3)", "comment": "分別在兩個Click事件中把呼叫結果指定給LblTotal.Text，再將範例中的3換成張數輸入框。", "test": "同樣印3張，兩種紙材各多少錢？", "result": "普通紙125元，厚紙170元。兩者差45元，等於每張價差15元乘以3。", "bug": "若包裝費改為25元，僅修改程序中的固定值，再測兩種紙材。", "lab": "再加一款每張60元的相紙，沿用原來的20元包裝費。", "submit": "繳交一個計價程序、三個按鈕事件與測試表。", "criterion": "相紙印2張應為140元，三個事件都要呼叫同一個程序。"}, {"id": "W06", "w": 6, "official": "選擇與圖像元件－條件判斷", "ch": "Part I-Ch.06", "title": "展場圖示與條件判斷", "q": "場地只能容納30人。第30位觀眾入場的瞬間，下一位會看到什麼？", "t1": "真假值與邊界", "v1": "若人數已達上限，應切換圖示。等於上限是第一筆需要阻止入場的情況。", "t2": "介面一致性", "v2": "狀態變化要同步更新文字、圖像與按鈕。即使觀眾無法辨認顏色，也應能看到明確提示。", "s1": "加入ImgState、LblState與BtnAdd。上傳自製open.png及full.png，注意大小寫。", "s2": "入場前檢查是否還有空位。更新人數後呼叫顯示程序，再按重設按鈕檢查圖示能否復原。", "predict": "目前29人，按一次入場後，使用大於和大於等於會有何差異？", "ctrl": [["目前人數", "28", "29", "30"], ["判斷條件", "大於等於30", "大於30"], ["入場按鍵", "未按", "按一次"]], "a": [1, 0, 1], "b": [1, 1, 1], "reason": "第30人入場後，嚴格大於的判斷仍會顯示可入場。大於等於才會立即切換。", "look": "分別記下按鍵前後人數與入場狀態，檢查兩者是否一致。", "bad": "如果 count > 30\n    顯示「額滿」\n否則\n    顯示「可入場」", "sym": "測試29與31都正確，偏偏在30人時仍放行。", "fix": "改成count ≥ 30，並在加一之前檢查count < 30。顯示額滿本身不會阻止按鈕改變數字。", "task": "設計三種狀態，剩餘3位以內提示即將額滿，滿30人停止入場。", "sol": "如果 count ≥ 30\n    顯示「額滿」並停用入場\n否則如果 count ≥ 27\n    顯示「即將額滿」\n否則\n    顯示「可入場」", "answer": "26人可入場，27與29人即將額滿，30人額滿。重設到0人時重新啟用按鈕。", "exit": "先檢查count ≥ 27，之後才用否則如果檢查30，會出現什麼問題？", "why": "30已符合第一個條件，後面的分支不會執行。應從限制最嚴格的條件開始判斷。", "topic": "展間容量與圖像提示", "tq": "第30位觀眾進場時，圖示要不要改變？", "objective": "容量上限是30人。未滿時顯示可入場圖示，達到上限時切換成額滿圖示。", "principle": "條件要涵蓋剛好等於上限的情形", "concept": "使用大於或等於比較人數與30。條件成立執行then，否則執行else。", "setup": "上傳自製的full.png及open.png，新增Image元件ImgState與Label元件LblState。", "code": "如果 count ≥ 30\n    設定 ImgState.Picture 為 full.png\n    設定 LblState.Text 為「額滿」\n否則\n    設定 ImgState.Picture 為 open.png\n    設定 LblState.Text 為「可入場」", "comment": "將這組積木放在更新人數之後。圖片檔名必須和上傳的檔名一致。", "test": "人數為29、30、31時，標籤各顯示什麼？", "result": "29人可入場，30與31人都額滿。31用於測試超出上限的異常狀態。", "bug": "如果30人仍可入場，檢查比較積木是否誤用了大於。", "lab": "加入入場限制，人數小於30才可以增加。重設後同步更新圖片。", "submit": "繳交29人連按兩次的結果與重設畫面。", "criterion": "兩次點擊後都應是30。重設後應為0並顯示可入場。"}, {"id": "W07", "w": 7, "official": "訊息與對話框－迴圈結構（1）", "ch": "Part I-Ch.07", "title": "作品編號與數字迴圈", "q": "展場有兩排作品，左排單號、右排雙號。要如何只產生右排的編號？", "t1": "起點、終點與步長", "v1": "App Inventor數字迴圈從起點開始，每輪增加步長。當下一個值超過終點時停止，剛好等於終點時仍會執行。", "t2": "累積與輸出時機", "v2": "每輪將新編號接在舊文字後方。整份清單完成後才叫出訊息框，避免打斷每一輪的運算。", "s1": "新增Notifier1以及文字變數items。每次按下BtnList先清空items，再從Control選取數字迴圈。", "s2": "在迴圈內用join加入舊文字、作品名稱、目前編號與空格。把ShowMessageDialog接到整個迴圈之後。", "predict": "從2開始，每次加2，到9為止，會列出幾張？改成10呢？", "ctrl": [["起點", "1", "2", "4"], ["終點", "5", "9", "10"], ["步長", "1", "2", "3"]], "a": [1, 1, 1], "b": [1, 2, 1], "reason": "終點9只能產生2、4、6、8。終點10多了10這一筆。步長沒有保證一定走到終點。", "look": "試一個終點不在序列上的例子，記下第一個超出範圍的值。", "bad": "對 i 從 1 到 5，每次加 1\n    設定 items 為 join(「作品」, i)\n顯示 items", "sym": "程式跑了5次，畫面只留下「作品5」。", "fix": "指定新值會覆蓋舊值。應在join最前面放入items，並且只在開始時清空一次。", "task": "做出單號與雙號兩個按鈕，各自產生1至10之間正確的作品編號。", "sol": "程序 MakeList(start)\n    設定 items 為空字串\n    對 i 從 start 到 10，每次加 2\n        items 設為 join(items, i,「 」)\n    顯示 items", "answer": "單號傳入1，雙號傳入2。每份5筆，重複按相同按鈕也不會變成10筆。", "exit": "若起點4、終點10、步長3，最後兩個有效編號是什麼？", "why": "依序為4、7、10。最後兩個是7與10，下一筆13超過終點所以停止。", "topic": "作品標籤編號", "tq": "要印5張標籤，需要寫5次加入文字的積木嗎？", "objective": "按一次按鈕產生作品1至作品5的清單，再用訊息對話框一次顯示。", "principle": "迴圈逐次改變編號，文字變數保留清單", "concept": "從1數到5，每次增加1。先將清單設為空字串，每一輪把新編號接在舊文字後面。", "setup": "加入BtnList與非可視元件Notifier1，初始化全域變數文字清單。從Control抽屜選擇數字迴圈。", "code": "當 BtnList.Click 發生\n    設定清單為空字串\n    對 i 從 1 到 5，每次加 1\n        清單設為 join(清單,「作品」, i,「 」)\n    呼叫 Notifier1.ShowMessageDialog\n        訊息為清單，標題為「展品」，按鈕為「好」", "comment": "把對話框放在迴圈結束後。join的第一個輸入保留前面幾輪的內容。", "test": "第三輪結束時，清單有幾筆？對話框出現幾次？", "result": "第三輪已有作品1、作品2、作品3。此時尚未出現對話框，全部完成才顯示一次。", "bug": "若只剩最後一筆，檢查join是否遺漏舊清單。", "lab": "改成產生作品2、4、6、8、10，仍只顯示一次對話框。", "submit": "繳交起點、終點、步長及完成畫面。", "criterion": "再按一次仍應只有5筆，請檢查清空清單的位置。"}, {"id": "W08", "w": 8, "official": "訊息與對話框－迴圈結構（2）", "ch": "Part I-Ch.07", "title": "確認對話框與批次出票", "q": "票券機在按下取消後還是印出3張。是哪個事件太早執行了？", "t1": "事件發生的先後", "v1": "ShowChooseDialog只負責顯示選項。使用者完成選擇後，Notifier才會觸發AfterChoosing並回傳choice。", "t2": "每次操作的範圍", "v2": "確認後先建立新的空清單，再用迴圈加入票號。取消應跳過出票程序。確認兩次時要先定義要取代還是累加。", "s1": "加入BtnMake、Notifier1和LblTickets。ShowChooseDialog的訊息填「產生票券嗎」，兩個按鈕文字為「製作」、「取消」，cancelable設為false。", "s2": "在AfterChoosing比較choice與「製作」。相同才呼叫MakeTickets，否則顯示「已取消」。", "predict": "輸入3張，先按取消再按製作，兩次操作各應產生多少張？", "ctrl": [["要求張數", "0", "3", "5", "6"], ["選擇", "製作", "取消"], ["執行位置", "選擇後", "詢問時"]], "a": [1, 1, 0], "b": [1, 1, 1], "reason": "選擇後才執行，取消得到0張。若在詢問時就產生票號，按取消前已經產生3張。", "look": "按鍵、對話框、選擇、出票四件事的順序會改變結果。", "bad": "當 BtnMake.Click 發生\n    顯示選擇對話框\n    呼叫 MakeTickets", "sym": "程式顯示對話框後繼續往下執行，尚未取得choice就開始出票。", "fix": "把MakeTickets移到AfterChoosing的確認分支。以取消測試確認程序沒有被呼叫。", "task": "限制整數票數為1至5，取消與超出範圍時都不能產生票號。", "sol": "若 choice ≠「製作」就顯示「已取消」\n否則若 n < 1 或 n > 5 就顯示「數量錯誤」\n否則\n    清空票號文字\n    對 i 從 1 到 n 每次加 1\n        在文字尾端加入票號 i\n    更新畫面", "answer": "使用0、1、5、6測邊界，再取消一次。僅確認且合法時可產生票號。另用數字檢查拒絕空白及小數。", "exit": "如果在迴圈內才檢查choice，取消時會有什麼多餘動作？", "why": "迴圈仍然啟動並重複檢查相同的選擇。先確認再進入迴圈，取消時便能直接跳過整批處理。", "topic": "確認後產生票券", "tq": "使用者按下取消時，程式為何仍產生票券？", "objective": "先詢問使用者是否要製作3張票券。只有按下確認才產生編號。", "principle": "對話框會在使用者選擇後觸發另一個事件", "concept": "ShowChooseDialog提出問題。AfterChoosing收到選擇結果，再依choice決定是否執行迴圈。", "setup": "將兩個選項文字設為「製作」與「取消」，關閉額外取消功能。加入LblTickets顯示結果。", "code": "當 BtnMake.Click 發生\n    呼叫 Notifier1.ShowChooseDialog\n當 Notifier1.AfterChoosing(choice) 發生\n    如果 choice =「製作」就呼叫 MakeTickets\n    否則設定 LblTickets.Text 為「已取消」", "comment": "MakeTickets先清空文字，再以1到3的迴圈接上票號，最後更新標籤。", "test": "先取消，再確認兩次，最後有幾張票？", "result": "取消時不產生票。每次確認都重新建立3筆，最後仍然是3筆。", "bug": "若尚未選擇就產生票，檢查程序是否被放進BtnMake.Click。", "lab": "把票數改成可輸入的1至5，超出範圍時顯示提醒。", "submit": "繳交取消、輸入0、輸入5及重複確認的測試表。", "criterion": "讓同學操作並口頭解釋兩個事件的先後順序。"}, {"id": "W10", "w": 10, "official": "Python程式語言概述", "ch": "Part II-Ch.01", "title": "展名與人數的程式執行順序", "q": "為什麼同一段程式只移動一行，觀眾人數就少了兩位？", "t1": "直譯器與原始檔", "v1": "互動視窗適合逐行嘗試。將完整指令存成.py檔，才能從第一行重新執行，確認程式不依賴上一次輸入。", "t2": "指定與顯示", "v2": "等號先算右邊，再將結果存入左邊。print只讀取當下的值，不會預先得知後面會加幾人。", "s1": "在IDLE選File、New File，存成show.py。試著輸入print(\"光影展\")，用F5執行。編輯器不要輸入互動提示符號>>>。", "s2": "加上起始人數與兩批入場紀錄。在每個指定動作後面印出當時的值，最後重新執行整份檔案。", "predict": "起始3人，新增2人。先顯示再增加與先增加再顯示，輸出是否相同？", "ctrl": [["起始人數", "0", "3", "8"], ["新增人數", "2", "5", "0"], ["顯示順序", "更新前", "更新後"]], "a": [1, 0, 0], "b": [1, 0, 1], "reason": "顯示值分別為3與5，兩種程式最後儲存的count都等於5。", "look": "分開記錄螢幕輸出與最後儲存的值。", "bad": "count = 3\nprint(Count)", "sym": "變數已有初值，執行卻出現NameError。", "fix": "Python區分大小寫。將Count改為count，並檢查執行順序。", "task": "兩場參觀各3人與5人，分別顯示入場後的人數與場次。", "sol": "count = 0\ncount = count + 3\nprint(\"上午\", count)\ncount = count + 5\nprint(\"下午\", count)", "answer": "輸出上午3、下午8。把第一批改為0，第二批保持5，應輸出0與5。", "exit": "執行print(count + 1)後，count會增加嗎？", "why": "不會。若count為8，畫面顯示9，原值仍為8。要更新必須指定count = count + 1。", "topic": "第一支Python程式", "tq": "手機上的計數器，改用文字程式要怎麼寫？", "objective": "建立一個檔案，依序顯示展名及累計人數。", "principle": "程式依序執行每一行", "concept": "等號把右方的值存進左方的變數。print會顯示當下的值。", "setup": "開啟Python 3的IDLE，選File、New File。將檔案存為show.py，再用Run Module執行。", "code": "title = \"光影展\"\ncount = 0\nprint(title)\ncount = count + 2\nprint(count)", "comment": "先讀出count的舊值0，加上2後再存回count。", "test": "把print(count)移到加法之前，輸出有何不同？", "result": "原程式先顯示光影展，再顯示2。移動後第二行顯示0。", "bug": "若出現NameError，檢查count拼字及第一次指定的位置。", "lab": "記錄第一批3人、第二批5人，分別顯示每批入場後的人數。", "submit": "繳交.py檔和執行畫面。", "criterion": "畫面應依序出現3與8。說明哪一行會改變人數。"}, {"id": "W11", "w": 11, "official": "製作精美的輸出結果", "ch": "Part II-Ch.02", "title": "排版清楚的印刷收據", "q": "同一張收據中，90、125與1000要如何讓個位數排成一線？", "t1": "格式化字串", "v1": "在字串前加f，將運算式放進大括號。格式冒號之後的數字控制欄寬與小數位數，原始數值保持不變。", "t2": "欄寬與精度", "v2": "8.2f表示最小寬度8字元，保留兩位小數。125.00占6個位置，前面有兩個空格。請用等寬字型查看。", "s1": "打開W11的範例。先印出未指定格式的金額，再在大括號中加入格式規格，觀察小數點位置。", "s2": "將兩條直線放在欄位兩端標記邊界。長度超過最小欄寬時，Python會完整顯示數字。", "predict": "125元用8.2f與8.0f顯示，左側各有幾個空格？", "ctrl": [["金額", "90", "125", "12345"], ["最小欄寬", "5", "8", "10"], ["小數位數", "0", "1", "2"]], "a": [1, 1, 2], "b": [1, 1, 0], "reason": "125.00前有2個空格，125前有5個空格。小數點也占一格。", "look": "先數數字與小數點，再計算剩餘的留白。", "bad": "total = 125\nprint(\"總計 {total:.2f}\")", "sym": "收據竟然印出一對大括號和變數名稱。", "fix": "在引號前加f。格式字串才會讀取total並套用小數規格。", "task": "顯示3張35元海報的小計、包裝費與合計，金額統一使用8.2f。", "sol": "subtotal = 35 * 3\nfee = 20\nprint(f\"小計 {subtotal:8.2f}\")\nprint(f\"包裝 {fee:8.2f}\")\nprint(f\"合計 {subtotal + fee:8.2f}\")", "answer": "三列金額為105.00、20.00與125.00。改印10張時應為350.00、20.00與370.00。", "exit": "金額12345使用5.2f會被截斷嗎？", "why": "不會。12345.00需要8個位置，欄寬5是下限，實際輸出仍會完整保留。", "topic": "清楚的估價單", "tq": "如何讓觀眾分辨單價、數量與總額？", "objective": "將3張海報的估價結果排成兩行，總額保留兩位小數。", "principle": "格式字串把數值放進指定位置", "concept": "在字串前加f，把變數或算式放進大括號。.2f讓畫面顯示小數點後兩位。", "setup": "先分開寫品名、單價與張數，再用print分行呈現。", "code": "price = 35\nqty = 3\ntotal = price * qty + 20\nprint(f\"海報 {qty} 張\")\nprint(f\"含包裝費 {total:.2f} 元\")", "comment": "修改張數後重新執行，觀察兩行文字是否同步改變。", "test": "把qty改為4，兩行分別顯示什麼？", "result": "第一行是「海報 4 張」，第二行是「含包裝費 160.00 元」。", "bug": "若出現原樣的{qty}，檢查引號前是否少了f。", "lab": "在估價單中增加印刷小計與包裝費兩行。", "submit": "交出2張與5張的估價結果。", "criterion": "總額應為90.00元與195.00元。核對小計加包裝費。"}, {"id": "W12", "w": 12, "official": "撰寫你的第一個Python程式", "ch": "Part II-Ch.03", "title": "讓估價程式讀懂輸入", "q": "輸入03代表3張海報。為什麼乘以2，有時會印出0303？", "t1": "文字與整數", "v1": "input傳回字串。文字乘正整數會重複內容。int把符合整數寫法的字串轉成可計算的整數。", "t2": "識別碼與數量", "v2": "編號03和3可能代表不同作品，宜保留原文字串。張數03代表3張，才需要轉成整數。", "s1": "先執行raw = input(\"張數：\")，輸入03。分別執行print(raw)和print(type(raw))。", "s2": "新增qty = int(raw)，比較raw * 2與qty * 2。輸入3.5，找出發生轉型錯誤的程式行。", "predict": "將03乘以2，使用原文字和整數轉型後得到什麼？", "ctrl": [["原始輸入", "03", "5", "3.5", "空白"], ["運算方式", "文字重複", "整數相乘"], ["倍數", "2", "3"]], "a": [0, 0, 0], "b": [0, 1, 0], "reason": "文字重複得到0303，整數相乘得到6。輸入3.5直接使用int轉換會失敗。", "look": "記錄原始字串、資料型別及輸出內容。", "bad": "qty = input(\"張數：\")\nprint(35 * qty + 20)", "sym": "輸入3時，乘法先重複文字，接下來文字和整數無法直接相加。", "fix": "改用qty = int(input(\"張數：\"))再運算。測試3時應得到125。", "task": "分別讀取作品編號、整數單價和整數張數，再印出加20元包裝費的總價。", "sol": "label = input(\"作品編號：\")\nprice = int(input(\"單價：\"))\nqty = int(input(\"張數：\"))\ntotal = price * qty + 20\nprint(label, total)", "answer": "輸入03、42、4應顯示03與188。將編號改為003，總價不應改變。", "exit": "為什麼不將每個輸入欄位都交給int？", "why": "數值轉換會消除前導零，也無法接受字母編號。是否轉換取決於欄位的用途。", "topic": "使用者輸入與型別", "tq": "輸入3後乘以2，為何可能得到33？", "objective": "讀取使用者輸入的整數張數，計算印刷總價。", "principle": "input讀到的是文字", "concept": "文字乘以整數會重複內容。使用int把整數形式的文字轉成數字，才可進行數值運算。", "setup": "先在互動視窗比較\"3\" * 2和int(\"3\") * 2，再把相同轉換放入估價程式。", "code": "raw = input(\"請輸入整數張數：\")\nqty = int(raw)\ntotal = 35 * qty + 20\nprint(f\"總價 {total} 元\")", "comment": "用正整數測試。本例尚未處理空白或小數輸入。", "test": "輸入03，raw與qty分別保留什麼？", "result": "raw是文字「03」，qty是整數3，估價為125元。", "bug": "輸入3.5會產生ValueError。請找出是哪一行無法完成轉換。", "lab": "增加整數單價輸入，包裝費仍為20元。", "submit": "繳交兩筆不同單價與張數的測試紀錄。", "criterion": "輸入單價42、張數4時應為188元。"}, {"id": "W13", "w": 13, "official": "讓撰寫程式更容易", "ch": "Part II-Ch.04", "title": "用函式整理重複規則", "q": "展覽印刷與紀念品都要報價，怎麼避免改了其中一處卻忘記另一處？", "t1": "函式定義與呼叫", "v1": "def建立函式，函式本體在被呼叫時才會執行。參數將外部傳入的資料帶入區域範圍。", "t2": "傳回結果與顯示結果", "v2": "return把值交給呼叫者，print把內容顯示在畫面。沒有明確return的函式會傳回None。", "s1": "先寫def quote(price, qty):，下一行縮排四個空格，寫下return price * qty + 20。", "s2": "退回行首呼叫quote(35, 3)，指派給amount。先印amount，再測試能否對amount加10。", "predict": "在函式內把return換成print，外層再印一次，畫面會多出哪一行？", "ctrl": [["單價", "35", "50", "60"], ["張數", "3", "4", "1"], ["函式結尾", "return", "print"]], "a": [0, 0, 0], "b": [0, 0, 1], "reason": "return版本外層只印125。print版本內層先印125，外層接著印None。", "look": "區分函式內部的輸出與呼叫端接到的值。", "bad": "def quote(price, qty):\n    print(price * qty + 20)\namount = quote(35, 3)\nprint(amount + 10)", "sym": "畫面先出現125，下一步卻發生TypeError。", "fix": "以return傳回數值，再由外部決定加價、格式化或列印。", "task": "將包裝費改成可指定的參數，計算兩筆不同訂單的合計。", "sol": "def quote(price, qty, fee):\n    return price * qty + fee\n\na = quote(35, 3, 0)\nb = quote(50, 2, 25)\nprint(a, b, a + b)", "answer": "分別為105與125，合計230。第二筆包裝費改成0時，合計205。", "exit": "只執行函式定義，會立刻出現金額嗎？", "why": "不會。定義只是建立函式，呼叫時才計算。一般腳本還需要print才會顯示回傳值。", "topic": "用函式整理計價規則", "tq": "兩種紙材共用的算式要放在哪裡？", "objective": "把估價方法寫成函式，讓兩筆訂單都能呼叫。", "principle": "return把結果交還呼叫端", "concept": "def定義函式。括號中的price與qty只在這次運算中代表傳入的單價與數量。", "setup": "函式名稱後面放參數與冒號。將共用算式縮排四個空格，呼叫程式退回行首。", "code": "def quote(price, qty):\n    subtotal = price * qty\n    return subtotal + 20\n\nprint(quote(35, 3))\nprint(quote(50, 3))", "comment": "逐次將參數代入，分辨區域變數subtotal與函式回傳的金額。", "test": "將return改成print，再用外層print呼叫會怎樣？", "result": "第一次呼叫先印125，接著外層印None。函式沒有明確回傳值。", "bug": "若出現IndentationError，檢查函式內兩行的縮排。", "lab": "增加第三個參數fee，讓每筆訂單能設定不同包裝費。", "submit": "繳交函式與兩組呼叫結果。", "criterion": "quote(35, 3, 0)應得105，quote(35, 3, 20)應得125。"}, {"id": "W14", "w": 14, "official": "程式會轉彎", "ch": "Part II-Ch.05", "title": "展間人數與分支判斷", "q": "當最後三個名額即將用完，提醒訊息該如何和額滿訊息區分？", "t1": "互斥的分支", "v1": "if、elif、else依序檢查，只執行第一個符合條件的分支。較廣的範圍可能提前攔下其他情況。", "t2": "非法值與邊界", "v2": "人數範圍為0到30。先排除負數及超額資料，再依序判斷30人、27至29人以及其餘合法狀態。", "s1": "先畫一條數線，標出負1、0、26、27、29、30和31。為每個點寫出應有訊息。", "s2": "在IDLE中先完成輸入與範圍檢查，再增加額滿和提醒分支。每加一個分支先測臨界值。", "predict": "同樣輸入30，先判斷大於等於27與先判斷等於30有何差異？", "ctrl": [["人數", "-1", "0", "26", "27", "29", "30", "31"], ["合法值判斷順序", "先額滿", "先提醒"]], "a": [5, 0], "b": [5, 1], "reason": "先提醒時，30也符合大於等於27，因此永遠到不了額滿分支。", "look": "不合法的輸入一律先攔截，再比較分支順序。", "bad": "n = 30\nif n >= 27:\n    print(\"即將額滿\")\nelif n == 30:\n    print(\"額滿\")", "sym": "30人時只出現即將額滿，與現場狀況不符。", "fix": "將等於30的分支提前，或將提醒條件限定為27 <= n < 30。", "task": "建立包含輸入錯誤、額滿、即將額滿與剩餘名額的判斷程式。", "sol": "n = int(input(\"人數：\"))\nif not 0 <= n <= 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "answer": "26人剩4位，27人提醒，30人額滿，31人請核對。另測負數與0。", "exit": "將elif改為另一個獨立的if，可能出現幾個提示？", "why": "兩個獨立if都能成立。若分別檢查等於30與大於等於27，輸入30會同時顯示兩種提示。", "topic": "基礎版先檢查範圍與額滿", "tq": "29人、30人和31人應顯示同一個訊息嗎？", "objective": "根據輸入的人數回報剩餘名額，並攔下不合理的紀錄。", "principle": "先排除異常資料，再判斷額滿", "concept": "if、elif與else由上而下檢查，第一個成立的分支執行後便離開這組判斷。", "setup": "先列出合法範圍0至30，再將額滿與仍有空位分成兩種結果。", "code": "n = int(input(\"目前人數：\"))\nif n < 0 or n > 30:\n    print(\"請核對人數\")\nelif n == 30:\n    print(\"額滿\")\nelse:\n    print(f\"剩餘 {30-n} 位\")", "comment": "執行demo.py時，29人會顯示剩餘1位。實驗室與solution.py增加27至29人的提醒，29人會顯示「即將額滿」。", "test": "請先用尚未加入提醒的demo.py測試−1、0、29、30、31，哪些會印出剩餘位數？", "result": "基礎版在0與29人時分別剩30位與1位。加入提醒後，29人改顯示「即將額滿」。30人額滿，負數和31人請核對。", "bug": "如果把第一個條件寫成n >= 30，額滿分支就無法執行。", "lab": "增加「即將額滿」提示，剩1至3位時啟用。", "submit": "繳交26、27、29、30的輸出與判斷順序。", "criterion": "先處理錯誤與額滿，再判斷n >= 27。"}, {"id": "W15", "w": 15, "official": "像蜜蜂一樣嗡嗡嗡", "ch": "Part II-Ch.06", "title": "逐批累計與迴圈", "q": "蜜蜂飛到第二朵花時，怎麼保留上一朵的收穫？把花蜜換成入場人數，累計方法會改變嗎？", "t1": "走訪序列", "v1": "for會依序取出每個值。迴圈內只處理當前一批，迴圈外才取得整份清單的總和。", "t2": "累計的不變條件", "v2": "第k輪結束後，total應等於前k批的總人數。將歸零放在迴圈內就會破壞這個條件。", "s1": "先將groups設為[3, 5, 2]，並在迴圈前將total設成0。以for size in groups讀出每一筆。", "s2": "將total += size與print(total)放在同一層縮排。再將print移出迴圈，比較輸出次數。", "predict": "三批人數3、5、2，若每輪都歸零，第三輪結束時會剩多少？", "ctrl": [["入場批次", "3＋5＋2", "4＋0＋6", "2＋2＋2"], ["歸零位置", "開始前", "每一輪"]], "a": [0, 0], "b": [0, 1], "reason": "正常累計依序為3、8、10。每輪重設則變成3、5、2，最後只留下最後一批。", "look": "同時看每輪輸入和累計，找出第一次出錯的時刻。", "bad": "for size in [3, 5, 2]:\n    total = 0\n    total += size\nprint(total)", "sym": "程式沒有錯誤訊息，卻只得到2。", "fix": "初值只在進入迴圈前指定。每輪保留前一次結果，最後再輸出。", "task": "讓工作人員分三次輸入人數，逐輪印出批次編號與累計。", "sol": "total = 0\nfor i in range(1, 4):\n    size = int(input(\"人數：\"))\n    total += size\n    print(i, total)\nprint(\"合計\", total)", "answer": "輸入4、0、6時顯示4、4、10。range(1, 4)走訪1、2、3，不包含4。", "exit": "如果輸入清單是空的，怎樣仍能印出0？", "why": "在迴圈之前建立total = 0，並把最終輸出寫在迴圈外。即使沒有任何一輪也能取得初值。", "topic": "逐批統計參觀人數", "tq": "如何用同一段程式處理不同批數？", "objective": "追蹤蜜蜂每一站的採蜜量，分辨本輪輸入與累計總量。再把同一個迴圈用於逐批入場。", "principle": "累計值要在迴圈開始前初始化", "concept": "for依序取出每一筆資料。每輪加上本批人數，總計才會保留前幾輪的結果。", "setup": "先在紙上列出本批、前次累計及本次累計三欄，再執行程式。", "code": "groups = [3, 5, 2]\ntotal = 0\nfor size in groups:\n    total += size\n    print(total)\nprint(\"總人數\", total)", "comment": "縮排內的print執行三次。最後一行退回行首，全部完成後只執行一次。", "test": "若把total = 0移進迴圈第一行，最後會得到多少？", "result": "正確累計為3、8、10。每輪歸零會依次顯示3、5、2，最後只剩2。", "bug": "若只看到一次累計，檢查print的縮排是否與加法相同。", "lab": "改用range(1, 4)跑三批，每批用input讀取整數。", "submit": "繳交輸入4、0、6時的逐輪紀錄。", "criterion": "三次累計應為4、4、10。range不含結束值4。"}, {"id": "W16", "w": 16, "official": "Turtle繪圖工具（1）", "ch": "Part II-Ch.07", "title": "海龜的行進方向與外角", "q": "三角形的內角是60度，為何轉60度卻走不回起點？", "t1": "移動與轉向", "v1": "forward沿著當前方向移動，left只改變方向。預設朝右為0度，左轉以逆時針為正。", "t2": "多邊形的外角", "v2": "繞凸多邊形一周總共轉360度。正n邊形每一步轉360除以n，這是行進方向的改變量。", "s1": "使用能開啟視窗的桌面Python，檔名取polygon.py。不要取名turtle.py，以免遮蔽標準模組。", "s2": "先前進100並左轉120度，重複三次。最後以t.position()與t.heading()核對位置及方向。", "predict": "邊數3、邊長100。分別轉60度和120度，哪一種可以回到起點？", "ctrl": [["邊數", "3", "4", "5", "6"], ["角度", "外角", "內角"], ["邊長", "100", "60", "80"]], "a": [0, 0, 0], "b": [0, 1, 0], "reason": "外角120度會回到起點。每步只轉60度時，三步後的方向與原先相反，終點距起點200單位。", "look": "比較三角形與正方形，哪種圖形會讓內外角錯誤不容易被發現？", "bad": "import turtle as t\nfor i in range(3):\n    t.forward(100)\n    t.left(60)\nt.done()", "sym": "畫面像半個六邊形，第三條邊沒有回到原點。", "fix": "每次左轉120度。累積轉向360度，位置也回到原點附近。", "task": "用相同周長400畫正方形與正五邊形，核對各邊長及角度。", "sol": "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(400 / n)\n    t.left(360 / n)\nprint(t.position(), t.heading())\nt.done()", "answer": "正方形每邊100、轉90度。正五邊形每邊80、轉72度。起點與終點允許極小浮點誤差。", "exit": "只測正方形，能發現把外角寫成內角的錯嗎？", "why": "不能。正方形的內角與外角都是90度。改測正三角形，60度與120度就能區分。", "topic": "Turtle的方向與距離", "tq": "正三角形的內角是60度，海龜要轉幾度？", "objective": "用迴圈畫出封閉正多邊形，從行進方向解釋轉角。", "principle": "畫完一圈的外角合計360度", "concept": "每走一條邊，就轉360度除以邊數。正三角形轉120度，正方形轉90度。", "setup": "在能開啟圖形視窗的桌面Python執行。檔名請用polygon.py，避免與turtle模組同名。", "code": "import turtle as t\nsides = 3\nfor i in range(sides):\n    t.forward(100)\n    t.left(360 / sides)\nt.done()", "comment": "forward沿目前方向前進。left改變方向但不移動位置。", "test": "把sides改為6，總共移動多遠？最後朝向哪裡？", "result": "共走600單位，每次左轉60度。六次轉向後回到起點並恢復原方向。", "bug": "三條邊各只轉60度時無法閉合。檢查是否誤用內角。", "lab": "用同一份程式畫正方形與正五邊形，兩圖周長都設為400。", "submit": "繳交兩張圖與邊長、轉角算式。", "criterion": "每邊分別為100與80，轉角分別為90度與72度。"}, {"id": "W17", "w": 17, "official": "Turtle繪圖工具（2）", "ch": "Part II-Ch.07", "title": "旋轉圖樣與巢狀迴圈", "q": "同一個方形重複畫12次，何時會出現花紋，何時只看到一個方形？", "t1": "圖形的區域座標", "v1": "內圈完成一個正多邊形，必須回到起點並恢復方向。外圈才可以從同一位置開始下一次旋轉。", "t2": "內外兩層的參數", "v2": "邊數決定內圈的轉角。重複次數決定外圈的旋轉間距。改變一個參數時，先固定另一個。", "s1": "先建立square函式，單獨執行後檢查起點與終點。再加入外圈，在每次呼叫後左轉30度。", "s2": "使用t.speed(0)加快繪圖。先測4個正方形，再比較8個和12個。留意方向和線段重疊。", "predict": "重複12次，每次轉30度和每次轉0度，走的邊數相同嗎？", "ctrl": [["內圈邊數", "4", "3", "5", "6"], ["重複次數", "12", "8", "10", "6"], ["外圈轉向", "平均分配", "不旋轉", "固定45度"]], "a": [0, 0, 0], "b": [0, 0, 1], "reason": "兩者都執行48次前進。不旋轉時同一條路徑被畫了12遍，線條總數與可見邊數不一定相同。", "look": "實驗室每邊85，示範檔每邊90。觀察外圈轉角如何改變重疊次數和最終朝向。", "bad": "for j in range(12):\n    square()\nt.left(30)", "sym": "方向只在全部畫完後才改變一次，因此12個方形完全重合。", "fix": "把左轉縮排到外圈內，每畫完一個正方形就改變下一次的方向。", "task": "寫一個可傳入邊數的函式，讓10個正五邊形繞同一頂點旋轉。", "sol": "import turtle as t\ndef polygon(n):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\nfor j in range(10):\n    polygon(5)\n    t.left(36)\nt.done()", "answer": "共前進50次。內圈轉向指令每次72度，外圈每次36度。改用8次時外圈應為45度。", "exit": "若改成8個正六邊形，內外圈分別轉幾度？", "why": "內圈轉60度，外圈轉45度，共前進48次。這和12個正方形步數相同，形狀卻不同。", "topic": "旋轉圖樣與巢狀迴圈", "tq": "怎麼讓同一個正方形旋轉成一圈圖樣？", "objective": "封裝正方形的畫法，重複呼叫並調整角度，設計個人幾何圖紋。", "principle": "內圈畫圖形，外圈調整下一次的方向", "concept": "每個正方形都回到起點。外圈將方向旋轉30度，重複12次後轉滿360度。", "setup": "先只呼叫一次square確認圖形閉合，再增加外圈。使用桌面Python開啟圖形視窗。", "code": "import turtle as t\ndef square():\n    for i in range(4):\n        t.forward(90)\n        t.left(90)\nfor j in range(12):\n    square()\n    t.left(30)\nt.done()", "comment": "觀察正方形每次都從哪一個頂點出發，並指出哪一行控制圖樣密度。", "test": "外圈改為8次且要轉滿一圈，每次轉幾度？", "result": "每次轉45度。內圈仍然畫4條邊，總計執行32次forward。", "bug": "若只看到一個正方形，檢查外圈轉向是否在迴圈內，或剛好轉了360度。", "lab": "將正方形改成正五邊形，外圈重複10次，自選顏色和邊長。", "submit": "繳交程式、作品截圖及兩句設計說明。", "criterion": "內圈每次轉72度，外圈每次轉36度。說明改變其中一個角度的影響。"}], $=id=>document.getElementById(id),key='stu11502appv3',empty=()=>({pred:'',why:'',peer:'',rows:[],locked:false,done:false}),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let db={},l,r,obs,idx=0
+try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('notice').textContent='目前無法自動儲存，請於離開前下載紀錄。'}}
+function notify(s){$('notice').textContent=s}
+function mark(s){notify(s);$('notice').scrollIntoView({block:'nearest'})}
+function save(name,x){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'}));a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function quiz(){
+ $('quiz').hidden=!r.done
+ if(!r.done)return
+ r.attempts??=[[],[]]
+ const target=$('problems');target.replaceChildren()
+ let solved=0
+ questions[idx].forEach(([q,a,b,c,key,hint],j)=>{
+ const log=r.attempts[j],ok=log.some(x=>x.correct)
+ if(ok)solved++
+ let h=document.createElement('p');h.textContent=(ok?'✓ ':'')+(j+1)+'　'+q;h.style.fontWeight='bold';target.append(h)
+ ;[a,b,c].forEach((choice,v)=>{
+ let el=document.createElement('button')
+ el.textContent=choice;el.disabled=ok||log.some(x=>x.choice===choice)
+ el.style.margin='0 8px 8px 0'
+ el.className=ok&&v===Number(key)?'':'alt'
+ if(ok&&v===Number(key)){el.style.background='#00725b';el.style.opacity='1'}
+ el.onclick=()=>{log.push({choice,correct:v===Number(key)});quiz();persist()};target.append(el)
+ })
+ const tip=document.createElement('p');tip.textContent=log.length?((ok?'答對了！':'再試一次。')+hint+'　已嘗試'+log.length+'次。'):'先選一個答案，再核對理由。'
+ tip.style.color=ok?'#006552':'#824213';target.append(tip)
+ })
+ $('progress').textContent='完成 '+solved+' / 2 題　'+(solved===2?'本週挑戰完成，請下載最新紀錄。':'需要線索時，回到觀察區改一個條件試試。')
+}
+function show(){
+ $('lab').hidden=!r.locked;$('pred').disabled=$('lock').disabled=r.locked
+ $('lock').textContent=r.locked?'已鎖定預測':'鎖定預測，開始實驗'
+ $('count').textContent='已記錄'+r.rows.length+'組條件。請比較至少兩組不同條件。'
+ $('records').replaceChildren()
+ r.rows.forEach((row,i)=>{let li=document.createElement('li');li.textContent=row.settings+'　'+row.result;let b=document.createElement('button');b.textContent='移除';b.className='alt';b.onclick=()=>{r.rows.splice(i,1);r.done=false;show()};li.append(b);$('records').append(li)})
+ $('answer').hidden=!r.done;$('answer').textContent='參考解析　'+l.reason+'　延伸思考　'+l.exit
+ if(r.locked)draw();quiz();persist()
+}
+function start(i){
+ idx=i;l=L[i];$('workshop').href='workshop.html#'+l.id;initExamples();$('lesson').value=i;r=db[l.id]??=(empty());r.topic=l.official;r.question=l.predict
+ $('sid').value=db.alias||'';$('title').textContent=l.id+'　'+l.title;$('case').textContent=l.q;$('question').textContent=l.predict;$('guide').textContent=l.look
+ $('caption').textContent=i<8?'展開本週App Inventor事件邏輯（虛擬碼）':'展開本週Python示範程式'
+ $('code').textContent=l.code;$('explain').textContent=l.look+'　請對照預測，提出一筆支持或修正它的證據。'
+ for(let k of ['why','peer','pred']){$(k).value=r[k];$(k).oninput=()=>{r[k]=$(k).value;r.done=false;$('answer').hidden=true;$('quiz').hidden=true;persist()}}
+
+ if(r.sel&&r.sel.length!==l.a.length)delete r.sel
+ r.sel??=l.a.slice();notify('');show();loadAnim(demo?l.a:r.sel)
+}
+function set(xs){r.sel=xs.slice();draw();loadAnim(xs);persist()}
+function draw(){
+ let [a,b,c]=l.ctrl.map((q,j)=>q[r.sel[j]+1]),x=Number(a),y=Number(b),z=Number(c),[u,v,w]=r.sel,s=document.createElement('div'),out='',n=0,trace=[],title='',below='',html='',txt='',tag=''
+ switch(idx){
+ case 0:title=y&&!u?'光影展':'尚未開展';tag=y&&u?'光影展':'看展名';below='BtnShow.Click 已觸發 '+y+' 次';break
+ case 1:{let t='紙的旅行';for(let action of a.split('、')){if(action==='介紹')t='回收紙裝置';if(action==='首頁'&&!v)t='紙的旅行';if(action==='作者')t='阿青';trace.push(action+' → '+t)}title=t;txt=trace.join('\n');break}
+ case 2:n=v?2*x+1:1;title=n+' 人';txt='變數　'+[x,2*x,v?2*x:0,n].join(' → ')+'\n畫面　'+[x,2*x,0,n].join(' → ');break
+ case 3:n=35*x+y*(w?x:1);title=n+' 元';txt='印刷　35 × '+x+' = '+35*x+'\n包裝　'+y+' × '+(w?x:1)+' = '+y*(w?x:1);below='與每筆計價相差 '+(n-35*x-y)+' 元';break
+ case 4:n=w?2:1;title=x*y*n+(w===1?40:20)+' 元';txt='總張數　'+n*y+'\n計價程序執行　'+(w===1?2:1)+' 次';below='包裝費　'+(w===1?40:20)+' 元';break
+ case 5:n=Math.min(30,x+w);title=(v?n>30:n>=30)?'額滿':'可入場';below=n+' / 30 人';html='<div class="bar"><i style="width:'+n/30*100+'%"></i></div>';break
+ case 6:for(let m=x;m<=y;m+=z)trace.push(m);title=trace.length+' 張';html=trace.map(m=>'<span class="ticket">作品 '+m+'</span>').join('');below='下一個值 '+(trace.at(-1)+z)+' 已超過終點';break
+ case 7:n=(w||!v)&&x>=1&&x<=5?x:0;title=n+' 張';below=(w?'先執行出票程序，再收到「':'先收到「')+b+'」'+(!n&&!v?'，數量錯誤':'');html=Array.from({length:n},(_,m)=>'<span class="ticket">票 '+(m+1)+'</span>').join('');break
+ case 8:title='輸出 '+(w?x+y:x);txt='count = '+x+'\n'+(w?'count += '+y+'\nprint(count)':'print(count)\ncount += '+y);below='最後儲存 '+(x+y);break
+ case 9:{let m=x.toFixed(z).padStart(y,' ');title=m.length+' 個位置';txt='│'+m+'│\n│'+m.replaceAll(' ','·')+'│';below='第二列的點代表空格，共 '+(m.length-m.trim().length)+' 格';break}
+ case 10:{let m=u===3?'':a;title=v?(/^\d+$/.test(m)?String(Number(m)*z):'ValueError'):'"'+m.repeat(z)+'"';below=v?'int(raw) × '+z:'raw × '+z;break}
+ case 11:n=x*y+20;title=w?'None':String(n);txt='螢幕輸出\n'+(w?n+'\nNone':n);below='函式回傳值見紀錄首項';break
+ case 12:title=x<0||x>30?'請核對':v&&x>=27?'即將額滿':x===30?'額滿':x>=27?'即將額滿':'剩餘 '+(30-x)+' 位';txt=x<0||x>30?'合法範圍外':v?'先檢查 n >= 27':'先檢查 n == 30';below='人數 '+x;break
+ case 13:for(let m of a.split('＋')){let old=v?0:n;n=old+Number(m);trace.push(old+' + '+m+' = '+n)}title='最後 '+n+' 人';txt=trace.join('\n');break
+ default:{let outer=idx===14?1:y,len=idx===14?z:85,turn=idx===14&&v?180-360/x:360/x,spin=idx===14?0:w===0?360/y:w===1?0:45,px=0,py=0,dir=0,lines=[]
+ for(let m=0;m<outer;m++){for(let j=0;j<x;j++){let xx=px+len*Math.cos(dir*Math.PI/180),yy=py-len*Math.sin(dir*Math.PI/180);lines.push([px,py,xx,yy,m]);px=xx;py=yy;dir+=turn}dir+=spin}
+ let scale=127/Math.max(...lines.flatMap(q=>q.slice(0,4).map(Math.abs)))
+ s.innerHTML='<canvas width="880" height="560" aria-label="旋轉實驗路徑"></canvas>';let g=s.firstChild.getContext('2d');g.scale(2,2);g.translate(220,140);g.lineWidth=2.4
+ for(let [a1,a2,b1,b2,m] of lines){g.strokeStyle='hsl('+(157+m*23)+',90%,74%)';g.beginPath();g.moveTo(a1*scale,a2*scale);g.lineTo(b1*scale,b2*scale);g.stroke()}
+ for(let [u1,v1,col,radius] of [[0,0,'#ffbd61',6],[px,py,'#fff',3]]){g.beginPath();g.fillStyle=col;g.arc(u1*scale,v1*scale,radius,0,7);g.fill()}
+ out=idx===14?'每步左轉 '+turn+'°，終點距起點 '+Math.hypot(px,py).toFixed(2)+' 單位':'每邊轉 '+turn+'°，外圈轉 '+spin+'°，共走 '+lines.length+' 條邊'
+ let label=document.createElement('span');label.textContent=out;s.append(label);break}
+ }
+ if(idx<14){s.innerHTML='<small>'+l.topic+'</small><strong>'+esc(title)+'</strong>'+(tag?'<b>'+tag+'</b>':'')+'<div>'+html+'</div><pre>'+esc(txt)+'</pre>'+esc(below);out=[title,tag,txt,below,idx===6?trace.join('、'):''].filter(Boolean).join('　')}
+ obs={settings:l.ctrl.map(([label],j)=>label+'＝'+l.ctrl[j][r.sel[j]+1]).join('、'),result:out}
+}
+L.forEach(x=>x.title=x.official.split('，')[0]+'｜'+x.title);$('lesson').innerHTML=L.map((l,i)=>'<option value="'+i+'">'+l.id+'　'+l.title+'</option>').join('')
+$('lesson').onchange=()=>{start(Number($('lesson').value));location.hash=l.id}
+$('sid').oninput=()=>{db.alias=$('sid').value;persist()}
+$('lock').onclick=()=>{if(r.pred.trim().length<4){mark('請先寫下預測和理由。');return}r.locked=true;r.sel=l.a.slice();show();loadAnim(l.a);$('stage').scrollIntoView({block:'nearest'})}
+$('a').onclick=()=>pick(l.a);$('b').onclick=()=>pick(l.b)
+$('add').onclick=()=>{if(!r.locked||demo||time<duration)return;if(r.rows.some(t=>t.settings===obs.settings)){$('feedback').textContent='這組條件已記錄，請改動一個選項。';return}r.rows.push({...obs});r.done=false;show();$('feedback').textContent='已記錄第'+r.rows.length+'組結果。'}
+$('done').onclick=()=>{if(!r.locked||r.rows.length<2||r.why.trim().length<6){mark('請記錄兩組不同條件並完成解釋。');return}r.done=true;show();mark('紀錄完成，請往上試試兩題挑戰，完成後再下載紀錄。')}
+$('save').onclick=()=>save(l.id+'_POE',{alias:db.alias||'',...r});$('all').onclick=()=>save('AppDesign_POE',db)
+$('reset').onclick=()=>{if(confirm('清除本週預測和觀察？')){delete db[l.id];demo=false;start(idx)}}
+$('clear').onclick=()=>{if(confirm('清除這個瀏覽器上全部應用程式設計實驗紀錄？')){db={};demo=false;start(idx)}}
+let pairPlaying=false;let demo=false,selection=[],time=0,moving=true,sequence=[],duration=0,last=0,clock=0,compareTime=0,twins=[],warm=false,gesture=0,hover=0
+let g,scale,active=0
+const green='#6ff6ca',gold='#ffcf74',red='#ff8494',violet='#b3a2ff',blue='#77d2ff',gray='#abc4df',ink='#101c33',white='#f4f9ff'
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,pi=Math.PI
+function rect(x,y,w,h,c,r=10){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function arc(x,y,r,c){g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*pi);g.fill()}
+function stroke(x,y,X,Y,c,t=2){g.strokeStyle=c;g.lineWidth=t;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}
+function label(s,x,y,z=20,c=white,align='center',max=760,mono=false){g.font='bold '+z+'px '+(mono?'Consolas, monospace':'"Microsoft JhengHei",sans-serif');g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.fillText(String(s),x,y,max)}
+function init(cv){
+ g=cv.getContext('2d');scale=cv.width/800;g.setTransform(scale,0,0,scale,0,0);g.globalAlpha=1;g.lineCap='round'
+ let bg=g.createLinearGradient(0,0,800,430);bg.addColorStop(0,'#15294a');bg.addColorStop(1,'#0b152b');rect(0,0,800,430,bg,0)
+ for(let x=16;x<800;x+=28)for(let y=18;y<430;y+=28)arc(x,y,1,'#2c405e')
+}
+function poster(x,y,w,h,phase,k=0){
+ g.save();rect(x,y,w,h,[violet,green,gold,red,blue][k%5],6);g.clip();g.translate(x+w*.5,y+h*.5)
+ for(let j=0;j<14;j++){g.save();g.rotate(phase+j*.12);g.beginPath();g.ellipse(w*.17,0,w*.46,h*.25,0,0,pi*2);g.lineWidth=Math.max(1.3,w*.014);g.strokeStyle=j%3===0?'#fff':ink;g.stroke();g.restore()}
+ g.restore()
+}
+function person(x,y,c,size=1){g.save();g.translate(x,y);g.scale(size,size);arc(0,-11,7,c);rect(-10,0,20,15,c,7);g.restore()}
+function coin(x,y,s,c=gold){arc(x,y,31,c);arc(x,y,26,'#f2aa3e');arc(x,y,23,c);label(s,x,y,19,ink)}
+function badge(x,y,s,c=green,w=180){rect(x-w/2,y-23,w,46,c,13);label(s,x,y,21,ink,'center',w-16)}
+function signal(ax,ay,bx,by,p,c=green){stroke(ax,ay,bx,by,'#485979',3);let x=mix(ax,bx,p),y=mix(ay,by,p);stroke(ax,ay,x,y,c,4);arc(x,y,13,c+'44');arc(x,y,6,c)}
+function calc(i,S){
+ const [u,v,w]=S,[a,b,c]=L[i].ctrl.map((q,j)=>q[S[j]+1]),x=+a,y=+b,z=+c,F=[]
+ let add=(msg,paint,ms=1180)=>F.push({msg,paint,ms})
+ if(i<2){
+ let state=i?'紙的旅行':'尚未開展',button=i?'介紹':'看展名',keys=i?a.split('、'):Array(y).fill('看展名')
+ function phone(prev,next,before,after,action,num){
+ return (p)=>{
+ let select=action==='首頁'?1:action==='作者'?2:0,clicked=p>.42,py=clicked?next:prev
+ rect(72,19,254,390,'#070e1d',36);rect(80,27,238,374,white,29);rect(163,35,72,9,ink)
+ label(i?'PAPER MUSEUM':'LIGHT SHOW',199,66,15,'#475674')
+ poster(95,88,208,139,.35+num*.36+p*.48,i?1:0)
+ label(py,199,264,24,'#222751','center',205)
+ let arr=i?['介紹','首頁','作者']:[clicked?after:before]
+ arr.forEach((v,j)=>{let xx=i?130+j*69:199,col=action&&select===j&&p>.32&&p<.7?'#087867':'#5942c7';rect(xx-(i?31:90),303,i?62:180,52,col,14);label(v,xx,329,18,white)})
+ rect(162,384,74,5,ink)
+ if(action){let X=i?130+select*69:199;let q=clamp((p-.24)*2);arc(X,329,8+45*q,'rgba(255,207,116,'+(.58*(1-q))+')');arc(X+15,347,9,gold)}
+ label('事件 '+num+' / '+keys.length,393,66,19,gray,'left')
+ label(action?'點擊「'+action+'」':'畫面初始化',393,120,29,white,'left',370)
+ signal(405,161,405,228,ease(p*1.8),green)
+ label(action&&i&&v&&action==='首頁'?'沒有更新指令':i?'LblInfo.Text':u?'BtnShow.Text':'LblTitle.Text',436,194,22,green,'left',340)
+ label(i?'畫面標題':'標籤文字',393,273,18,gray,'left');label(py,393,314,31,gold,'left')
+ label(i?'先觀察標題，再試另一個按鍵順序。':'按鈕文字　'+(clicked?after:before),393,376,19,white,'left',363)
+ }}
+ add('讀取畫面初始值',phone(state,state,button,button,'',0),900)
+ keys.forEach((k,j)=>{let prev=state,old=button;if(i){if(k==='介紹')state='回收紙裝置';if(k==='首頁'&&!v)state='紙的旅行';if(k==='作者')state='阿青'}else if(u)button='光影展';else state='光影展'
+ add('觸發第'+(j+1)+'次點擊　'+(i?k:old),phone(prev,state,old,button,k,j+1),1550)})
+ if(!keys.length)add('沒有點擊事件，保留初值',phone(state,state,button,button,'',0))
+ }else if(i===2||i===8||i===13){
+ let actions=i===2?[[x,'第一批入場'],[x,'第二批入場'],[v?'display':'reset','重設'],[1,'再加一人']]:i===8?[[x,'count = '+x],...(w?[[y,'count += '+y],['print','print(count)']]:[['print','print(count)'],[y,'count += '+y]])]:a.split('＋').map((n,j)=>[+n,'第'+(j+1)+'批入場'])
+ let total=0,output=i===8?'—':0,history=[]
+ actions.forEach(([inc,msg],j)=>{
+ let prev=total,old=output;if(i===13&&v)total=0
+ if(inc==='reset')total=0
+ if(typeof inc==='number')total+=inc
+ if(i!==8||inc==='print')output=inc==='display'?0:total
+ let value=total,view=output;history.push(value);let hist=history.slice()
+ add(msg+(i===13&&v?'，本輪先歸零':''),p=>{
+ let q=ease(p*1.6),n=Math.round(mix(i===13&&v?0:prev,value,q))
+ label('記憶體中的 '+(i===13?'total':'count'),200,56,21,gray);label(i===8?'螢幕輸出':'畫面顯示',601,56,21,gray)
+ rect(64,90,269,122,'#263d60',22);rect(467,90,269,122,'#263d60',22)
+ label(n,200,152,67,green);label(p<.66?old:view,601,152,67,gold)
+ if(i!==8||inc==='print')signal(333,149,467,149,ease((p-.38)*2.8))
+ else label('未印出',400,151,19,gray)
+ for(let h=0;h<14;h++)person(89+47.6*h,269,h<n?green:'#34506b',h<n?1.3:.83)
+ hist.forEach((m,h)=>{let xx=134+161*h;rect(xx-53,376-4*m,106,8+4*m,j===h?violet:'#405880');label(h===j?n:m,xx,360-4*m,19,white);label('步驟 '+(h+1),xx,403,15,gray)})
+ },1350)})
+ }else if(i===3||i===4){
+ let qty=i===3?x:y*(w?2:1),price=i===3?35:x,fee=i===3?y:20
+ let charges=i===3?(w?qty:1):w===1?2:1
+ function printRun(k,h,p){
+ label('海報輸出工作室',50,48,23,white,'left');label('每張 '+price+' 元',418,48,18,gray,'right')
+ for(let j=0;j<qty;j++){
+ let X=51+j%5*77,Y=92+Math.floor(j/5)*113,q=j===k-1&&h===0?p:1
+ rect(X,Y,65,90,'#243957')
+ if(j<k){g.save();g.globalAlpha=q;poster(X,Y-33*(1-q),65,90,j*.68,j);g.restore()}}
+ for(let j=0;j<h;j++)coin(68+j%5*82,331+Math.floor(j/5)*60-(j===h-1?65*(1-p):0),'+'+fee)
+ rect(477,33,280,358,'#fff7e7',12)
+ label('印刷明細',617,80,26,ink);stroke(502,110,733,110,'#a29683')
+ label('印刷費',500,151,20,ink,'left');label(k+' × '+price,729,151,22,ink,'right')
+ label('包裝費',500,204,20,ink,'left');label(h+' × '+fee,729,204,22,ink,'right')
+ stroke(502,242,733,242,'#a29683');label('累計金額',617,274,18,'#736357');label('$ '+(k*price+h*fee),617,331,43,'#27304f')
+ }
+ for(let j=1;j<=qty;j++)add('印製第 '+j+' 張　印刷小計 '+price*j+' 元',p=>printRun(j,0,ease(p)),Math.max(320,1500/qty))
+ for(let j=1;j<=charges;j++)add((i===4?'第 '+j+' 次計價':'第 '+j+' 次包裝')+'　累計包裝費 '+fee*j+' 元',p=>printRun(qty,j,ease(p)),850)
+ }else if(i===5||i===12){
+ let n=i===5?Math.min(30,x+w):x,valid=n>=0&&n<=30
+ let rules=i===5?[[v?'n > 30':'n ≥ 30',v?n>30:n>=30,'額滿'],['else',true,'可入場']]:[['n < 0 or n > 30',!valid,'請核對'],...(v?[['n ≥ 27',n>=27,'即將額滿'],['n == 30',n===30,'額滿']]:[['n == 30',n===30,'額滿'],['n ≥ 27',n>=27,'即將額滿']]),['else',true,'剩餘 '+(30-n)+' 位']]
+ let end=rules.findIndex(q=>q[1])
+ function room(j,p){
+ let m=j<0&&p<.72?x:n
+ label('展間 A',61,53,23,white,'left');label('n = '+m,358,53,25,gold,'right')
+ for(let k=0;k<30;k++){let X=79+k%6*51,Y=108+Math.floor(k/6)*50;rect(X-21,Y-21,42,42,'#253d5c');person(X,Y,k<m?green:'#4f6880',.87)}
+ if(j<0&&w&&x<30&&p<.72)person(mix(202,79+x%6*51,ease(p/.72)),mix(393,108+Math.floor(x/6)*50,ease(p/.72)),gold)
+ let status=j===end&&p>.52?rules[end][2]:'判斷中'
+ badge(211,376,status,status==='判斷中'?gray:n>=30||!valid?red:green,278)
+ label('由上往下檢查',423,54,20,gray,'left')
+ rules.forEach(([name,pass],h)=>{let Y=111+h*74;rect(421,Y-27,339,56,h===j?'#374d77':'#203553');label(name,440,Y,20,h<=j?white:gray,'left',219,true);if(h<j||h===j&&p>.52)label(pass?'成立':'不成立',740,Y,18,pass?green:red,'right');if(h===j)arc(402,Y,8,green)})
+ }
+ add(i===5&&w?'按下入場鍵，先檢查是否仍有空位':'讀入人數 '+x,p=>room(-1,p))
+ for(let j=0;j<=end;j++)add('檢查 '+rules[j][0]+'　'+(j===end?'執行對應分支':'繼續下一項'),p=>room(j,p))
+ }else if(i===6||i===7){
+ let nums=[]
+ if(i===6){for(let j=x;j<=y;j+=z)nums.push(j)}
+ else if(x>=1&&x<=5&&(!v||w))nums=Array.from({length:x},(_,j)=>j+1)
+ let flags=[]
+ if(i===7&&!w)flags.push(['收到「'+b+'」',0])
+ nums.forEach((m,j)=>flags.push(['產生'+(i===6?'作品':'票券')+'編號 '+m,j+1]))
+ if(i===7&&w)flags.push(['此時才收到「'+b+'」',nums.length])
+ flags.push([i===6?'下一個值 '+(nums.at(-1)+z)+' 超過終點 '+y:'操作完成',nums.length])
+ flags.forEach(([msg,count],j)=>add(msg,p=>{
+ rect(223,35,354,109,'#435b81',22);rect(243,52,314,56,'#0a172b')
+ label(i===6?'編號機　步長 '+z:'票券機　要求 '+x+' 張',400,80,22,green)
+ rect(263,116,274,12,'#071328')
+ let issued=msg.startsWith('產生')
+ for(let h=0;h<count;h++){let q=issued&&h===count-1?ease(p):1,X=mix(400,109+h%5*146,q),Y=mix(123,201+Math.floor(h/5)*98,q)
+ g.save();g.translate(X,Y);g.rotate((1-q)*.22);rect(-59,-40,118,80,h%2?gold:green,9);arc(-59,0,6,ink);arc(59,0,6,ink)
+ label(i===6?'作品':'入場券',0,-20,15,ink);label('#'+String(nums[h]).padStart(2,'0'),0,12,27,ink);g.restore()}
+ if(!count)label(i===7&&v?'已取消':i===7&&(x<1||x>5)?'數量超出範圍':'等待出票',400,235,29,gold)
+ badge(400,382,i===7&&v&&count&&j===flags.length-1?'已取消，但已印出 '+count+' 張':'共 '+count+' 張',i===7&&v&&count?red:green,300)
+ },issuedTime(msg)))
+ }else if(i===9){
+ let m=x.toFixed(z).padStart(y,' '),gap=m.length-m.trim().length
+ for(let k=0;k<=m.length;k++)add(k===0?'準備 '+m.length+' 個字元位置':k<=gap?'補上第 '+k+' 個空格':'寫入字元「'+m[k-1]+'」',p=>{
+ label('格式規格　'+y+'.'+z+'f',400,63,32,green);label('欄寬 '+y+'　　小數 '+z+' 位　　補空格 '+gap+' 個',400,116,20,gray)
+ let dx=Math.min(81,700/m.length)
+ m.split('').forEach((s,h)=>{let X=400+dx*(h-(m.length-1)/2);rect(X-dx/2+3,187,dx-6,92,h<k?(h<gap?violet:green):'#334967');label(h+1,X,162,18,gray);if(h<k)label(s===' '?'·':s,X,232-(h===k-1?(1-ease(p))*48:0),37,ink)})
+ label('│'+m.slice(0,k).padEnd(m.length,' ')+'│',400,340,30,gold,'center',650,true)
+ label('紫色位置是空格，圓點只用來標示空白。',400,391,18,gray)
+ },k?420:900)
+ }else if(i===10||i===11){
+ let raw=u===3?'':a,fail=i===10&&v&&!/^\d+$/.test(raw),total=x*y+20
+ let data=i===10?[['input()',JSON.stringify(raw)], [v?'int(raw)':'保留字串',fail?'ValueError':v?String(+raw):JSON.stringify(raw)],['乘以 '+z,v?String(+raw*z):JSON.stringify(raw.repeat(z))]]:[['呼叫 quote',x+' × '+y],['加包裝費',String(total)], [w?'print(total)':'return total',w?'None':String(total)]]
+ if(fail)data.pop()
+ data.forEach(([op,val],j)=>add(op,p=>{
+ label(i===10?'資料型別的變化':'函式呼叫與回傳',400,60,25,white)
+ data.forEach(([op,val],h)=>{let X=144+256*h;if(h&&h<=j)signal(X-154,198,X-102,198,h===j?ease(p*1.5):1,green)
+ rect(X-101,133,202,130,j===h?'#40557c':'#263952',17);label(op,X,163,19,gray,'center',187)
+ if(h<j||h===j&&p>.46)label(val,X,220,30,val==='ValueError'||val==='None'?red:green,'center',186,true)})
+ if(i===10){let content=j===2&&!v?raw.repeat(z):val
+ label(j===0?'輸入為文字':fail?'整數轉換失敗，停止運算':v?'數值運算':'拼接文字內容',400,305,21,gray)
+ if(!fail||!j)Array.from(content).forEach((s,h)=>{let X=400+(h-(content.length-1)/2)*49;rect(X-21,340,42,54,gold);label(s,X,368,25,ink)})}
+ else if(j===2&&p>.48){label('螢幕輸出',400,309,19,gray);label(w?total+'　接著印出 None':total,400,360,29,gold)}
+ },1460))
+ }else{
+ let outer=i===14?1:y,len=i===14?z:85,turn=i===14&&v?180-360/x:360/x,spin=i===14?0:w===0?360/y:w===1?0:45,X=0,Y=0,dir=0,lines=[]
+ for(let m=0;m<outer;m++){for(let j=0;j<x;j++){let XX=X+len*Math.cos(dir*pi/180),YY=Y-len*Math.sin(dir*pi/180);lines.push([X,Y,XX,YY,m,dir,j]);X=XX;Y=YY;dir+=turn}dir+=spin}
+ let xs=lines.flatMap(q=>[q[0],q[2]]),ys=lines.flatMap(q=>[q[1],q[3]]),mx=Math.min(...xs),my=Math.min(...ys),zoom=Math.min(412/(Math.max(...xs)-mx),332/(Math.max(...ys)-my))
+ if(i===14)zoom=1.45;let ox=265-zoom*(mx+Math.max(...xs))/2,oy=215-zoom*(my+Math.max(...ys))/2
+ lines.forEach(([ax,ay,bx,by,m,d,j],k)=>add('第 '+(m+1)+' 圈，第 '+(j+1)+' 邊　前進 '+len+'，左轉 '+turn+'°'+(j===x-1&&spin?'，外圈再轉 '+spin+'°':''),p=>{
+ let f=clamp(p*1.4),angle=d+turn*ease((p-.714)/.286)+(j===x-1?spin*ease((p-.82)/.18):0)
+ g.save();g.translate(ox,oy);g.scale(zoom,zoom)
+ for(let h=0;h<=k;h++){let [a1,a2,b1,b2,num]=lines[h],u=h===k?f:1;stroke(a1,a2,mix(a1,b1,u),mix(a2,b2,u),'hsl('+(150+num*31+h*2)+',90%,72%)',3/zoom)}
+ arc(0,0,6/zoom,gold)
+ let xx=mix(ax,bx,f),yy=mix(ay,by,f);g.translate(xx,yy);g.scale(1/zoom,1/zoom);g.rotate(-angle*pi/180)
+ for(let a of [-1,1])for(let b of [-1,1])arc(a*8,b*9,4,green)
+ arc(14,0,7,green);arc(16,-3,1.4,ink);arc(16,3,1.4,ink);arc(0,0,12,white);arc(0,0,9,'#049e85');arc(0,0,4,green);g.restore()
+ rect(527,38,246,354,'#213653',19)
+ label('已畫邊數',650,80,19,gray);label((k+(f===1?1:0))+' / '+lines.length,650,121,31,green)
+ label('目前朝向',650,169,19,gray);label((Math.round(angle)%360)+'°',650,208,32,white)
+ label('距離起點',650,264,19,gray);label(Math.hypot(xx,yy).toFixed(2),650,304,29,gold)
+ label(i===14?'轉角 '+turn+'°':'外圈轉角 '+spin+'°',650,358,19,gray)
+ },i===14?1100:Math.max(170,11200/lines.length)))
+ }
+ return F
+}
+function issuedTime(s){return s.startsWith('產生')?690:1130}
+function span(f){return f.reduce((n,v)=>n+v.ms,0)}
+function frame(cv,f,t){
+ init(cv)
+ let k=0
+ while(k<f.length-1&&t>f[k].ms){t-=f[k].ms;k++}
+ f[k].paint(clamp(t/f[k].ms))
+ return [k,f[k].msg]
+}
+function intro(t){
+ init($('scene'))
+ let a=t/1500
+ let form=idx<2?'互動導覽':idx===2||idx===5||idx===12||idx===13?'展間人流':idx===3||idx===4||idx===9?'設計工作室':idx===6||idx===7?'票券工坊':idx>=14?'幾何畫室':'運算工作臺'
+ label('WARM UP     /     '+l.id,61,67,19,green,'left',310,true)
+ label(form,58,151,43,white,'left')
+ label('拖曳右側圖案，改變旋轉角度',60,226,20,gray,'left',326)
+ label('按下「直接試玩動畫」',60,281,22,gold,'left')
+ label('就能操作本週程式。',60,320,21,white,'left')
+ g.save();g.translate(577,214);g.rotate(gesture+a*.18)
+ let n=3+idx%6
+ for(let h=0;h<21;h++){g.save();g.rotate(2*pi*h/21+a*.12);g.translate(56+21*Math.sin(a+gesture),0);g.rotate(h*.04+gesture+a*.16);g.lineWidth=2.6;g.strokeStyle='hsl('+(150+h*7+idx*6)+',90%,72%)';g.beginPath();for(let j=0;j<=n;j++){let A=2*pi*j/n;g.lineTo(Math.cos(A)*108,Math.sin(A)*108)}g.stroke();g.restore()}
+ g.restore()
+}
+function update(){
+ if(warm){intro(time);$('stepText').textContent='暖身動畫　拖曳畫面改變圖樣，或選擇本週實驗。'}
+ else{let [k,msg]=frame($('scene'),sequence,time);active=k;$('stepText').textContent=msg;$('add').disabled=time<duration}
+ $('pos').textContent=warm?'暖身':(active+1)+' / '+sequence.length
+ $('timeline').value=Math.round(10000*time/duration)
+ $('go').textContent=moving?'Ⅱ 暫停':time>=duration?'▶ 重播':'▶ 播放'
+}
+function tick(now){
+ const dt=Math.min(75,now-last)*Number($('pace').value);last=now
+ if(moving){time+=dt;if(time>=duration){if(warm)time%=duration;else{time=duration;moving=false}}update()}
+ if(twins.length&&pairPlaying){compareTime+=dt;renderPair()}
+ requestAnimationFrame(tick)
+}
+function renderControls(){
+ $('controls').innerHTML=l.ctrl.map(([name,...opts],j)=>'<fieldset><legend>'+name+'</legend><div class="opts">'+opts.map((s,n)=>'<button data-k="'+j+'" data-n="'+n+'" aria-pressed="'+(selection[j]===n)+'">'+s+'</button>').join('')+'</div></fieldset>').join('')
+}
+function loadAnim(xs){
+ warm=!(demo||r.locked)
+ selection=xs.slice()
+ $('config').hidden=warm;$('pre').hidden=!warm;$('lab').hidden=!r.locked||demo
+ $('add').hidden=demo;$('exitDemo').hidden=!demo;$('modeName').textContent=demo?'試玩模式':'02　操作實驗'
+ $('oldPred').textContent=r.pred
+ $('live').textContent=warm?'互動暖身':l.id+'　'+(idx<8?'App Inventor':idx<14?'Python':'Turtle')
+ $('sceneHelp').textContent=warm?'拖動圖樣試試':idx===0?'點手機按鈕重現點擊':idx===1?'點手機按鈕播放對應按鍵順序':idx===5?'點下方狀態列模擬入場':'左右拖曳畫面可快轉、倒帶'
+ $('feedback').textContent=''
+ closePair()
+ if(!warm){renderControls();sequence=calc(idx,selection)}
+ duration=warm?18000:span(sequence);moving=!matchMedia('(prefers-reduced-motion: reduce)').matches;time=0;update()
+ document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('active',j===idx))
+}
+function renderPair(){
+ const stop=Math.max(...twins.map(span))
+ if(compareTime>=stop){pairPlaying=false;compareTime=stop}
+ $('pairSeek').value=1000*compareTime/stop
+ $('pairGo').textContent=pairPlaying?'暫停比較':compareTime>=stop?'再次播放':'繼續比較'
+ twins.forEach((f,j)=>{let s=j?'b':'a';$('s'+s).textContent=frame($('c'+s),f,Math.min(span(f),compareTime))[1]})
+}
+$('pairSeek').oninput=e=>{pairPlaying=false;compareTime=Number(e.target.value)*Math.max(...twins.map(span))/1000;renderPair()}
+$('pairGo').onclick=()=>{if(compareTime>=Math.max(...twins.map(span)))compareTime=0;pairPlaying=!pairPlaying;renderPair()}
+function closePair(){$('compare').hidden=true;twins=[]}
+function pick(xs){
+ if(demo)loadAnim(xs)
+ else set(xs)
+}
+$('controls').onclick=e=>{let b=e.target.closest('button');if(!b)return;let xs=selection.slice();xs[+b.dataset.k]=+b.dataset.n;pick(xs)}
+$('switchMode').onclick=()=>{demo=true;loadAnim(l.a)}
+$('exitDemo').onclick=()=>{demo=false;loadAnim(r.sel||l.a)}
+$('pairbtn').onclick=$('pausePair').onclick=()=>{
+ $('compare').hidden=false;twins=[calc(idx,l.a),calc(idx,l.b)];compareTime=0;pairPlaying=true;renderPair()
+ ;[l.a,l.b].forEach((xs,j)=>{$(j?'pb':'pa').textContent=(j?'B　':'A　')+xs.map((n,k)=>l.ctrl[k][n+1]).join('、')})
+ $('compare').scrollIntoView({block:'nearest'})
+}
+$('closePair').onclick=closePair
+$('go').onclick=()=>{if(time===duration)time=0;moving=!moving;update()}
+$('restart').onclick=()=>{time=0;moving=true;update()}
+function seek(t){moving=false;time=clamp(t,0,duration);update()}
+function moveStep(n){
+ let cuts=[0];for(let f of sequence)cuts.push(cuts.at(-1)+f.ms)
+ seek(warm?time+1000*n:n>0?(cuts.find(x=>x>time+.1)??duration):(cuts.reverse().find(x=>x<time-.1)??0))
+}
+$('next').onclick=()=>moveStep(1);$('back').onclick=()=>moveStep(-1)
+$('timeline').oninput=e=>seek(+e.target.value*duration/10000)
+$('scene').onkeydown=e=>{if([' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();if(e.key===' ')$('go').click();else moveStep(e.key==='ArrowLeft'?-1:1)}}
+let drag=null
+$('scene').onpointerdown=e=>{drag=[e.clientX,time,gesture];e.currentTarget.setPointerCapture(e.pointerId)}
+$('scene').onpointermove=e=>{if(!drag)return;let dx=(e.clientX-drag[0])/e.currentTarget.clientWidth
+ if(warm){gesture=drag[2]+dx*10;update()}else seek(drag[1]+dx*duration)}
+$('scene').onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag[0])<4){
+ let rect=e.currentTarget.getBoundingClientRect(),X=(e.clientX-rect.left)*800/rect.width,Y=(e.clientY-rect.top)*430/rect.height
+ if(!warm&&idx===0&&X>=109&&X<=289&&Y>=302&&Y<356){
+ let cur=selection[1],n=cur<2?cur+1:1;pick([selection[0],n]);time=span(sequence.slice(0,n));moving=true
+ }else if(!warm&&idx===1&&X>=96&&X<=301&&Y>=302&&Y<356){
+ let target=X<164?1:X<234?0:2;pick([target,selection[1]])
+ }else if(!warm&&idx===5&&X<=350&&Y>=346&&Y<404){pick([selection[0],selection[1],1])}
+ else $('go').click()
+ }drag=null}
+$('scene').onpointercancel=()=>drag=null
+$('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('panel').requestFullscreen()}catch{$('stepText').textContent='此瀏覽器未支援全螢幕播放，請改用桌面瀏覽器。'}}
+document.onfullscreenchange=()=>$('expand').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕'
+$('tabs').innerHTML=L.map((x,j)=>'<button title="'+x.title+'" data-index="'+j+'">'+x.id+'</button>').join('')
+$('tabs').onclick=e=>{if(e.target.tagName==='BUTTON'){$('lesson').value=e.target.dataset.index;$('lesson').onchange()}}
+const slideExamples={"W10_p13": {"source": "count = 0\nprint(count)\ncount += 2", "sel": [0, 0, 0]}, "W10_p15": {"source": "count = 0\ncount += 2\nprint(count)", "sel": [0, 0, 1]}, "W10_p18": {"source": "count = 0\nbefore = count\ncount += 2\nprint(before, \"→\", count)", "sel": null}, "W10_p19": {"source": "count = 8\nprint(count)\ncount += 5", "sel": [2, 1, 0]}, "W10_p21": {"source": "count = 8\ncount += 5\nprint(count)", "sel": [2, 1, 1]}, "W10_p24": {"source": "count = 8\nstart = count\nprint(\"入場前\", start)\ncount += 5\nprint(\"本批\", count - start)", "sel": null}, "W10_p25": {"source": "count = 3\nprint(count)\ncount += 0", "sel": [1, 2, 0]}, "W10_p27": {"source": "count = 3\ncount += 0\nprint(count)", "sel": [1, 2, 1]}, "W10_p30": {"source": "count = 3\nchange = 1\nprint(\"舊值\", count)\ncount = count + change\nprint(\"新值\", count)", "sel": null}, "W11_p13": {"source": "amount = 90\ntext = f\"{amount:5.0f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [0, 0, 0]}, "W11_p15": {"source": "amount = 90\ntext = f\"{amount:5.2f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [0, 0, 2]}, "W11_p18": {"source": "amount = 90\ns = f\"{amount:5.0f}\"\nprint(s.replace(\" \", \"·\"))\nprint(len(s))", "sel": null}, "W11_p19": {"source": "amount = 12345\ntext = f\"{amount:5.2f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [2, 0, 2]}, "W11_p21": {"source": "amount = 12345\ntext = f\"{amount:10.2f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [2, 2, 2]}, "W11_p24": {"source": "a = 90\nb = 12345\nprint(f\"[{a:8.2f}]\")\nprint(f\"[{b:8.2f}]\")", "sel": null}, "W11_p25": {"source": "amount = 125\ntext = f\"{amount:8.1f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [1, 1, 1]}, "W11_p27": {"source": "amount = 125\ntext = f\"{amount:8.2f}\"\nprint(\"[\" + text + \"]\")\nprint(len(text))", "sel": [1, 1, 2]}, "W11_p30": {"source": "refund = -125\nprint(f\"[{refund:8.2f}]\")\nprint(len(f\"{refund:.2f}\"))", "sel": null}, "W12_p13": {"source": "raw = \"03\"\nprint(type(raw))\nprint(raw * 2)", "sel": [0, 0, 0]}, "W12_p15": {"source": "raw = \"03\"\nprint(type(raw))\nprint(int(raw) * 2)", "sel": [0, 1, 0]}, "W12_p18": {"source": "raw = \"03\"\nqty = int(raw)\nprint(\"原始欄位\", raw)\nprint(\"加倍張數\", qty * 2)", "sel": null}, "W12_p19": {"source": "raw = \"5\"\nprint(type(raw))\nprint(raw * 3)", "sel": [1, 0, 1]}, "W12_p21": {"source": "raw = \"5\"\nprint(type(raw))\nprint(int(raw) * 3)", "sel": [1, 1, 1]}, "W12_p24": {"source": "raw = \"5\"\nqty = int(raw)\nprint(type(raw), type(qty))\nprint(raw * 3, qty * 3)", "sel": null}, "W12_p25": {"source": "raw = \"3.5\"\nprint(type(raw))\nprint(int(raw) * 2)", "sel": [2, 1, 0]}, "W12_p27": {"source": "raw = \"\"\nprint(type(raw))\nprint(int(raw) * 2)", "sel": [3, 1, 0]}, "W12_p30": {"source": "raw = input(\"張數：\").strip()\ntry:\n    qty = int(raw)\n    print(qty * 2)\nexcept ValueError:\n    print(\"請輸入整數\")", "sel": null}, "W13_p13": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    return value\n\nprint(quote(35, 3))", "sel": [0, 0, 0]}, "W13_p15": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    print(value)\n\nprint(quote(35, 3))", "sel": [0, 0, 1]}, "W13_p18": {"source": "def quote(p, q):\n    return p * q + 20\nbill = quote(35, 3)\nprint(200 - bill)", "sel": null}, "W13_p19": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    return value\n\nprint(quote(50, 4))", "sel": [1, 1, 0]}, "W13_p21": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    print(value)\n\nprint(quote(50, 4))", "sel": [1, 1, 1]}, "W13_p24": {"source": "def subtotal(p, q):\n    return p * q\ndef quote(p, q):\n    return subtotal(p, q) + 20\nprint(quote(50, 4))", "sel": null}, "W13_p25": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    return value\n\nprint(quote(60, 1))", "sel": [2, 2, 0]}, "W13_p27": {"source": "def quote(price, qty):\n    value = price * qty + 20\n    print(value)\n\nprint(quote(60, 1))", "sel": [2, 2, 1]}, "W13_p30": {"source": "def quote(p, q, fee=20):\n    return p * q + fee\nprint(quote(60, 1))\nprint(quote(60, 1, 0))", "sel": null}, "W14_p13": {"source": "n = -1\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [0, 0]}, "W14_p15": {"source": "n = 31\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [6, 0]}, "W14_p18": {"source": "def valid(n):\n    return 0 <= n <= 30\nprint(valid(-1), valid(0))\nprint(valid(30), valid(31))", "sel": null}, "W14_p19": {"source": "n = 26\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [2, 0]}, "W14_p21": {"source": "n = 27\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [3, 0]}, "W14_p24": {"source": "n = 27\nseats = 30 - n\nif 1 <= seats <= 3:\n    print(\"即將額滿\")\nelse:\n    print(\"未進入提醒區間\")", "sel": null}, "W14_p25": {"source": "n = 30\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n == 30:\n    print(\"額滿\")\nelif n >= 27:\n    print(\"即將額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [5, 0]}, "W14_p27": {"source": "n = 30\nif n < 0 or n > 30:\n    print(\"請核對\")\nelif n >= 27:\n    print(\"即將額滿\")\nelif n == 30:\n    print(\"額滿\")\nelse:\n    print(\"剩餘\", 30 - n, \"位\")", "sel": [5, 1]}, "W14_p30": {"source": "n = 30\nif n == 30:\n    print(\"額滿\")\nif n >= 27:\n    print(\"即將額滿\")", "sel": null}, "W15_p15": {"source": "flowers = [3, 5, 2]\ntotal = 0\nfor drops in flowers:\n    total += drops\n    print(total)", "sel": [0, 0]}, "W15_p17": {"source": "flowers = [3, 5, 2]\nfor drops in flowers:\n    total = 0\n    total += drops\n    print(total)", "sel": [0, 1]}, "W15_p20": {"source": "total = 0\nfor i, drops in enumerate([3, 5, 2], 1):\n    total += drops\n    print(i, total)", "sel": null}, "W15_p21": {"source": "flowers = [4, 0, 6]\ntotal = 0\nfor drops in flowers:\n    total += drops\n    print(total)", "sel": [1, 0]}, "W15_p23": {"source": "flowers = [4, 0, 6]\nfor drops in flowers:\n    total = 0\n    total += drops\n    print(total)", "sel": [1, 1]}, "W15_p26": {"source": "visits = hits = 0\nfor drops in [4, 0, 6]:\n    visits += 1\n    if drops > 0:\n        hits += 1\nprint(visits, hits)", "sel": null}, "W15_p27": {"source": "flowers = [2, 2, 2]\ntotal = 0\nfor drops in flowers:\n    total += drops\n    print(total)", "sel": [2, 0]}, "W15_p29": {"source": "flowers = [2, 2, 2]\nfor drops in flowers:\n    total = 0\n    total += drops\n    print(total)", "sel": [2, 1]}, "W15_p32": {"source": "total = 0\nfor drops in [2, 2, 2]:\n    total += drops\n    if total >= 4:\n        break\nprint(total)", "sel": null}, "W16_p15": {"source": "import turtle as t\nn = 3\nfor i in range(n):\n    t.forward(100)\n    t.left(360 / n)\nt.done()", "sel": [0, 0, 0]}, "W16_p17": {"source": "import turtle as t\nn = 3\nfor i in range(n):\n    t.forward(100)\n    t.left(180 - 360 / n)\nt.done()", "sel": [0, 1, 0]}, "W16_p20": {"source": "import turtle as t\nfor i in range(3):\n    t.forward(100)\n    t.right(120)\nt.done()", "sel": null}, "W16_p21": {"source": "import turtle as t\nn = 4\nfor i in range(n):\n    t.forward(60)\n    t.left(360 / n)\nt.done()", "sel": [1, 0, 1]}, "W16_p23": {"source": "import turtle as t\nn = 4\nfor i in range(n):\n    t.forward(60)\n    t.left(180 - 360 / n)\nt.done()", "sel": [1, 1, 1]}, "W16_p26": {"source": "import turtle as t\nn = 6\nfor i in range(n):\n    t.forward(240 / n)\n    t.left(360 / n)\nt.done()", "sel": null}, "W16_p27": {"source": "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(80)\n    t.left(360 / n)\nt.done()", "sel": [2, 0, 2]}, "W16_p29": {"source": "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(80)\n    t.left(180 - 360 / n)\nt.done()", "sel": [2, 1, 2]}, "W16_p32": {"source": "import turtle as t\nt.penup()\nt.goto(-100, 0)\nt.pendown()\nfor i in range(5):\n    t.forward(80)\n    t.left(72)\nt.done()", "sel": null}, "W17_p15": {"source": "import turtle as t\nn = 4\nr = 12\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "sel": [0, 0, 0]}, "W17_p17": {"source": "import turtle as t\nn = 4\nr = 12\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(0)\nt.done()", "sel": [0, 0, 1]}, "W17_p20": {"source": "import turtle as t\nfor j in range(4):\n    for i in range(4):\n        t.forward(80)\n        t.left(90)\n    t.left(90)\nt.done()", "sel": null}, "W17_p21": {"source": "import turtle as t\nn = 3\nr = 8\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "sel": [1, 1, 0]}, "W17_p23": {"source": "import turtle as t\nn = 3\nr = 8\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(45)\nt.done()", "sel": [1, 1, 2]}, "W17_p26": {"source": "import turtle as t\nr = 6\nfor j in range(r):\n    for i in range(3):\n        t.forward(70)\n        t.left(120)\n    t.left(360 / r)\nt.done()", "sel": null}, "W17_p27": {"source": "import turtle as t\nn = 5\nr = 10\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "sel": [2, 2, 0]}, "W17_p29": {"source": "import turtle as t\nn = 5\nr = 10\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(45)\nt.done()", "sel": [2, 2, 2]}, "W17_p32": {"source": "import turtle as t\nfor j in range(10):\n    for i in range(5):\n        t.forward(85)\n        t.left(72)\n    t.right(36)\nt.done()", "sel": null}}
+function printed(key,input='03'){
+const e=slideExamples[key],week=+key.slice(1,3),page=+key.slice(-2)
+if(!e.sel){
+let perWeek={
+10:[()=>[0+' → '+(0+2)],()=>['入場前 8','本批 '+(13-8)],()=>['舊值 3','新值 '+(3+1)]],
+11:[()=>[String(90).padStart(5,'·'),5],()=>[90,12345].map(n=>'['+n.toFixed(2).padStart(8)+']'),()=>['['+(-125).toFixed(2).padStart(8)+']',(-125).toFixed(2).length]],
+12:[()=>['原始欄位 03','加倍張數 '+(Number('03')*2)],()=>["<class 'str'> <class 'int'>", '5'.repeat(3)+' '+(5*3)],()=>['張數：'+(/^[+-]?[0-9]+$/.test(input.trim())?String(BigInt(input.trim())*2n):'請輸入整數')]],
+13:[()=>[200-(35*3+20)],()=>[50*4+20],()=>[60+20,60]],
+14:[()=>[-1,0,30,31].map(n=>n>=0&&n<=30?'True':'False').join(' ').replace('True True','True\nTrue').split('\n'),()=>[30-27<=3?'即將額滿':'未進入提醒區間'],()=>[30===30?'額滿':'',30>=27?'即將額滿':'']],
+15:[()=>{let t=0;return [3,5,2].map((n,i)=>(i+1)+' '+(t+=n))},()=>{let a=[4,0,6];return [a.length+' '+a.filter(x=>x>0).length]},()=>{let t=0;for(let n of [2,2,2]){t+=n;if(t>=4)break}return [t]}]}
+return perWeek[week][[18,24,30].indexOf(page-(week===15?2:0))]().join('\n')}
+const [u,v,w]=e.sel,def=L.find(o=>o.id===key.slice(0,3)),[a,b,c]=def.ctrl.map((q,k)=>q[e.sel[k]+1]),x=+a,y=+b,z=+c
+if(week===10)return String(w?x+y:x)
+if(week===11){let s=x.toFixed(z).padStart(y);return '['+s+']\n'+s.length}
+if(week===12)return "<class 'str'>\n"+(v?(/^\d+$/.test(a)?String(x*z):'ValueError'):a.repeat(z))
+if(week===13)return String(x*y+20)+(w?'\nNone':'')
+if(week===14)return x<0||x>30?'請核對':v&&x>=27?'即將額滿':x===30?'額滿':x>=27?'即將額滿':'剩餘 '+(30-x)+' 位'
+if(week===15){let t=0;return a.split('＋').map(n=>t=(v?0:t)+Number(n)).join('\n')}
+}
+function pageLab(){
+let k=$('spage').value,e=slideExamples[k];if(!e)return
+$('sampleText').textContent=e.source;$('soutput').textContent='先推演程式，再按「核對輸出」。'
+$('runPage').hidden=idx>=14;$('sin').hidden=k!=='W12_p30'
+$('animatePage').hidden=!e.sel;$('tPage').hidden=idx<14
+$('tPage').href='turtle.html?example='+k+'#'+l.id
+$('filePage').href=l.id+'/slides/'+k+'.py'
+$('pageNote').textContent=idx>=14?'請開啟Turtle工具逐步繪圖，比較終點與朝向。':e.sel?'「套用動畫」會帶入這一頁的參數。動畫呈現主要運算，下方可核對完整輸出。':'延伸題使用獨立測試資料，請將結果與IDLE比較。'
+}
+function initExamples(){
+$('slideLab').hidden=idx<8
+if(idx<8)return
+$('spage').innerHTML=Object.keys(slideExamples).filter(k=>k.startsWith(l.id+'_')).map(k=>'<option value="'+k+'">第'+k.slice(-2)+'頁　'+k+'.py</option>').join('')
+pageLab()
+}
+$('spage').onchange=pageLab
+$('runPage').onclick=()=>{let k=$('spage').value;let res=printed(k,$('sin').value);$('soutput').textContent=res+(res.endsWith('ValueError')?'\n預期的整數轉換錯誤。請接著測試第30頁。':'')}
+$('sin').oninput=()=>$('soutput').textContent='請重新核對。'
+$('animatePage').onclick=()=>{if(!r.locked)demo=true;pick(slideExamples[$('spage').value].sel);$('stage').scrollIntoView({block:'start'})}
+
+requestAnimationFrame(tick)
+
+start(Math.max(0,L.findIndex(x=>x.id===location.hash.slice(1))))
+window.addEventListener('hashchange',()=>{const i=L.findIndex(x=>x.id===location.hash.slice(1));if(i>=0&&i!==idx)start(i)})
+const linked=new URLSearchParams(location.search).get('example')
+if(Object.hasOwn(slideExamples,linked)&&linked.startsWith(l.id+'_')){$('byPage').open=true;$('spage').value=linked;pageLab();$('slideLab').scrollIntoView({block:'center'})}
+</script></html>

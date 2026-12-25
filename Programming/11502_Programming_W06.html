@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>展場圖示與條件判斷｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W06　App Inventor　／　選擇與圖像元件－條件判斷</small><h1>展場圖示與條件判斷</h1><p>容量上限是30人。未滿時顯示可入場圖示，達到上限時切換成額滿圖示。</p><div class="actions"><a href="lab.html#W06">開始互動實驗</a><a href="workshop.html#W06">本週作品工坊</a><a href="slides/11502_Programming_W06.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">目前29人，按一次入場後，使用大於和大於等於會有何差異？</p><p><b>條件A　</b>目前人數 29，判斷條件 大於等於30，入場按鍵 按一次</p><p><b>條件B　</b>目前人數 29，判斷條件 大於30，入場按鍵 按一次</p><p>用「上一步」和「下一步」檢視變化。分別記下按鍵前後人數與入場狀態，檢查兩者是否一致。</p></article>
+<figure><a href="lab.html#W06"><img src="screens/W06.webp" alt="展場圖示與條件判斷互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>選擇與圖像元件－條件判斷　Part I-Ch.06
+加入ImgState、LblState與BtnAdd。上傳自製open.png及full.png，注意大小寫。
+入場前檢查是否還有空位。更新人數後呼叫顯示程序，再按重設按鈕檢查圖示能否復原。
+
+事件流程（App Inventor虛擬碼）
+如果 count ≥ 30
+    設定 ImgState.Picture 為 full.png
+    設定 LblState.Text 為「額滿」
+否則
+    設定 ImgState.Picture 為 open.png
+    設定 LblState.Text 為「可入場」</pre><a download href="W06/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>加入入場限制，人數小於30才可以增加。重設後同步更新圖片。</p><p>繳交29人連按兩次的結果與重設畫面。</p><details><summary>完成後查看測試標準</summary><p>兩次點擊後都應是30。重設後應為0並顯示可入場。</p></details><div class="actions"><a download href="W06/practice.txt">下載實作學習單</a><a href="workshop.html#W06">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>先檢查count ≥ 27，之後才用否則如果檢查30，會出現什麼問題？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W05.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W07.html">下一週教案</a></footer></body></html>

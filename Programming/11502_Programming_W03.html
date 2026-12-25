@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>展場計數器的變數與常數｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W03　App Inventor　／　Android程式設計入門－變數與常數</small><h1>展場計數器的變數與常數</h1><p>每按一次就記錄一位訪客。換下一場時，工作人員可以將數字歸零。</p><div class="actions"><a href="lab.html#W03">開始互動實驗</a><a href="workshop.html#W03">本週作品工坊</a><a href="slides/11502_Programming_W03.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">先加入兩批人，再重設並加1。只清畫面時，最後的人數是多少？</p><p><b>條件A　</b>每批人數 2，重設範圍 人數及畫面</p><p><b>條件B　</b>每批人數 2，重設範圍 只有畫面</p><p>用「上一步」和「下一步」檢視變化。把count和畫面分成兩欄。哪一列首先出現不同的值？</p></article>
+<figure><a href="lab.html#W03"><img src="screens/W03.webp" alt="展場計數器的變數與常數互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>Android程式設計入門－變數與常數　Part I-Ch.03
+建立全域count與groupSize，分別給0和2。加入BtnAdd、BtnPair、BtnReset與LblCount。
+每個事件都先更新count再更新畫面。測試兩人同行後立即重設，接著再按一次單人入場。
+
+事件流程（App Inventor虛擬碼）
+初始化全域 count 為 0
+當 BtnAdd.Click 發生
+    設定 count 為 count + 1
+    設定 LblCount.Text 為 count</pre><a download href="W03/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>新增「兩人同行」按鈕，每次增加2人。</p><p>繳交積木與操作紀錄，標明每次點擊後的count。</p><details><summary>完成後查看測試標準</summary><p>兩人同行版測2、2、1，應得5。三人團體版測3、3、重設、1，最後應得1。</p></details><div class="actions"><a download href="W03/practice.txt">下載實作學習單</a><a href="workshop.html#W03">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>把count初始化放在每次加一的開頭會怎樣？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W02.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W04.html">下一週教案</a></footer></body></html>

@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Turtle繪圖工具</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f4;color:#122c42;font:16px/1.55 "Microsoft JhengHei",sans-serif}main{max-width:1320px;margin:auto;padding:2vw}nav,.bar,label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}a{color:#075e66;font-weight:bold;text-decoration:none}nav a{padding:6px 10px;border-bottom:3px solid #82cabe}h1{margin:18px 0 4px;font-size:clamp(25px,3vw,38px)}p{margin:6px 0 16px}section{display:grid;grid-template-columns:1.85fr 1fr;gap:18px}article,aside{border-radius:20px;background:white;overflow:hidden;box-shadow:0 8px 28px #143a4810;min-width:0}article{align-self:start}aside,.bar{padding:16px}canvas{width:100%;display:block}button,select{cursor:pointer;border:1px solid #bed4d8;color:#14384a;background:white;padding:9px 13px;font:600 15px inherit;font-family:inherit;font-size:15px;font-weight:bold;border-radius:10px}button:hover{background:#def6ef}button.go{background:#00685f;color:white}button.gold{background:#ffce55;border-color:#ffce55}output{display:block;padding:12px 18px;background:#112e44;color:#adf9dd;font:bold 16px/1.6 Consolas,monospace}textarea,pre{display:block;width:100%;border:0;border-radius:12px;background:#122d43;color:#e0fff9;padding:14px;font:16px/1.6 Consolas,monospace;overflow:auto;tab-size:4;white-space:pre;margin:12px 0}textarea{height:295px;resize:vertical}label{margin:9px 0}input{accent-color:#007d72;max-width:100%}b{color:#007467}small{display:block;margin:10px 0;color:#486479;font-size:15px}.note{background:#fff4d5;padding:14px;border-radius:12px;margin-top:14px}mark{background:#ffcf58;color:#112c45;border-radius:3px}#err{color:#ae3600} @media(max-width:850px){section{grid-template-columns:1fr}main{padding:12px}nav{gap:4px;font-size:14px}.bar{padding:10px}aside{padding:14px}}
+</style><main><nav><a href="index.html">← 課程入口</a><a href="bee.html">W15 採蜜迴圈</a><a href="turtle.html#W16">W16 Turtle多邊形</a><a href="turtle.html#W17">W17 Turtle旋轉圖樣</a><a style="display:inline-block;background:#ffe197;color:#152c47;padding:6px 12px;border-radius:8px;font-weight:bold" id="workshop" href="workshop.html#W16">作品工坊</a></nav>
+<h1>Turtle繪圖工具</h1><p id="intro"></p><section><article><canvas width="1440" height="964" id="c"></canvas><output id="status"></output>
+<div class="bar"><button id="pause" class="go">暫停</button><button id="next">下一步</button><button id="end">畫到最後</button><button id="png">儲存圖形</button><label>速度<input type="range" id="speed" min="1" max="18" value="6"></label></div></article>
+<aside><select id="sample"><option>自由設計</option><option>W16 三角形範例</option><option>W16 固定周長解答</option><option>W17 旋轉正方形範例</option><option>W17 旋轉五邊形解答</option></select>
+<div id="design"></div><small>調整滑桿會重寫下方程式。也可以直接修改程式再執行。</small>
+<textarea id="code" aria-label="Python程式" spellcheck="false"></textarea><button id="draw" class="gold">執行程式</button> <button id="save">下載.py</button><div id="err" role="alert"></div>
+<div class="note" id="hint"></div><small>離線模擬支援本課範例、整數range、簡單算式、函式、forward、backward、left、right、penup、pendown、goto、home。其他Python語法請下載後在IDLE執行。</small><a id="poe">回到課堂預測與紀錄 →</a></aside></section></main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d'),samples=["import turtle as t\nsides = 3\nfor i in range(sides):\n    t.forward(100)\n    t.left(360 / sides)\nt.done()\n", "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(400 / n)\n    t.left(360 / n)\nprint(t.position(), t.heading())\nt.done()\n", "import turtle as t\ndef square():\n    for i in range(4):\n        t.forward(90)\n        t.left(90)\nfor j in range(12):\n    square()\n    t.left(30)\nt.done()\n", "import turtle as t\ndef polygon(n):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\nfor j in range(10):\n    polygon(5)\n    t.left(36)\nt.done()\n"],rad=Math.PI/180
+let ops=[],pos=0,run=true,last=0,scale=1,errLine=0,origin={x:0,y:0,h:0,pen:true},w
+function parse(source){
+let env=Object.create(null),defs=Object.create(null),budget=12000,arr=[],state=origin
+function fail(s){throw Error(s)}
+function num(s){
+let tokens=s.match(/[a-zA-Z_]\w*|\d*\.?\d+|[^\s]/g)||[],i=0
+function expr(p=0){let a=tokens[i++],v
+if(a==='('){v=expr();if(tokens[i++]!==')')fail('缺少右括號')}
+else if(a==='-')v=-expr(3)
+else v=a in env?env[a]:Number(a)
+while(i<tokens.length){let op=tokens[i],r=op==='+'||op==='-'?1:op==='*'||op==='/'?2:0;if(r<=p)break;i++;let z=expr(r);v=op==='+'?v+z:op==='-'?v-z:op==='*'?v*z:v/z}return v}
+let v=expr();if(i!==tokens.length||!Number.isFinite(v)||Math.abs(v)>100000)fail('請檢查變數、算式與數值範圍');return v}
+let lines=source.replaceAll('\t','    ').split('\n').map((s,i)=>({n:i+1,d:s.search(/\S/),s:s.split('#')[0].trim()})).filter(l=>l.s)
+function block(ls,depth=0){
+if(depth>16)fail('巢狀層數過多')
+for(let i=0;i<ls.length;i++){
+let {s,d,n}=ls[i];errLine=n;if(--budget<0)fail('請減少重複次數')
+if(d!==ls[0].d)fail('請檢查縮排')
+if(/^(import turtle( as t)?|(t|turtle)\.done\(\)|print\(t.position\(\), t.heading\(\)\))$/.test(s))continue
+let m=s.match(/^(\w+)\s*=\s*(.+)$/);if(m){env[m[1]]=num(m[2]);continue}
+let loop=s.match(/^for (\w+) in range\((.*)\)\s*:$/),def=s.match(/^def (\w+)\((\w*)\)\s*:$/)
+if(loop||def){let start=i+1;while(ls[i+1]?.d>d)i++;let body=ls.slice(start,i+1);if(!body.length)fail('下一行需要縮排')
+if(def)defs[def[1]]=[def[2],body];else{let count=num(loop[2]);if(!Number.isInteger(count)||count>300)fail('range需要不超過300的整數');for(let j=0;j<count;j++){env[loop[1]]=j;block(body,depth+1)}}continue}
+m=s.match(/^(?:(?:t|turtle)\.)?(\w+)\((.*)\)$/);if(!m)fail('請檢查指令與括號')
+let f=m[1],args=m[2].trim()?m[2].split(',').map(num):[],[v,y]=args
+if(f in defs){let [key,body]=defs[f],old=env;env=Object.assign(Object.create(null),old);if(key)env[key]=v;block(body,depth+1);env=old;continue}
+if(args.length!==(['home','penup','pendown','pu','pd'].includes(f)?0:f==='goto'?2:1))fail('參數數量不符')
+let b={...state,n,s,ink:false}
+if(['fd','forward','backward','bk'].includes(f)){v*=f==='bk'||f==='backward'?-1:1;b.x+=v*Math.cos(b.h*rad);b.y+=v*Math.sin(b.h*rad);b.ink=b.pen}
+else if(['left','lt','right','rt'].includes(f))b.h+=f.startsWith('l')?v:-v
+else if(f==='home'||f==='goto'){b.x=v||0;b.y=y||0;if(f==='home')b.h=0;b.ink=b.pen}
+else if(['penup','pendown','pu','pd'].includes(f))b.pen=f==='pd'||f==='pendown'
+else fail('此模擬器尚未支援'+f)
+arr.push(b);state=b;if(arr.length>3000)fail('請減少繪圖步數')
+}}
+block(lines);if(!arr.length)fail('請加入繪圖指令');return arr}
+function draw(){try{ops=parse($('code').value);$('err').textContent='';pos=0;run=true
+scale=Math.min(2.25,...ops.map(b=>Math.min(317/(Math.abs(b.x)||1),195/(Math.abs(b.y)||1))))}catch(e){run=false;$('err').textContent='第'+errLine+'行　'+e.message}}
+function generate(){let [n,len,r]=[...document.querySelectorAll('#design input')].map(el=>{el.nextSibling.textContent=el.value;return +el.value})
+$('sample').selectedIndex=0
+$('code').value='import turtle as t\nn = '+n+'\n'+(r===1?'for i in range(n):\n    t.forward('+len+')\n    t.left(360 / n)':'for j in range('+r+'):\n    for i in range(n):\n        t.forward('+len+')\n        t.left(360 / n)\n    t.left(360 / '+r+')')+'\nt.done()';draw()}
+const lessonFiles={"W16_p15": "import turtle as t\nn = 3\nfor i in range(n):\n    t.forward(100)\n    t.left(360 / n)\nt.done()", "W16_p17": "import turtle as t\nn = 3\nfor i in range(n):\n    t.forward(100)\n    t.left(180 - 360 / n)\nt.done()", "W16_p20": "import turtle as t\nfor i in range(3):\n    t.forward(100)\n    t.right(120)\nt.done()", "W16_p21": "import turtle as t\nn = 4\nfor i in range(n):\n    t.forward(60)\n    t.left(360 / n)\nt.done()", "W16_p23": "import turtle as t\nn = 4\nfor i in range(n):\n    t.forward(60)\n    t.left(180 - 360 / n)\nt.done()", "W16_p26": "import turtle as t\nn = 6\nfor i in range(n):\n    t.forward(240 / n)\n    t.left(360 / n)\nt.done()", "W16_p27": "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(80)\n    t.left(360 / n)\nt.done()", "W16_p29": "import turtle as t\nn = 5\nfor i in range(n):\n    t.forward(80)\n    t.left(180 - 360 / n)\nt.done()", "W16_p32": "import turtle as t\nt.penup()\nt.goto(-100, 0)\nt.pendown()\nfor i in range(5):\n    t.forward(80)\n    t.left(72)\nt.done()", "W17_p15": "import turtle as t\nn = 4\nr = 12\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "W17_p17": "import turtle as t\nn = 4\nr = 12\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(0)\nt.done()", "W17_p20": "import turtle as t\nfor j in range(4):\n    for i in range(4):\n        t.forward(80)\n        t.left(90)\n    t.left(90)\nt.done()", "W17_p21": "import turtle as t\nn = 3\nr = 8\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "W17_p23": "import turtle as t\nn = 3\nr = 8\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(45)\nt.done()", "W17_p26": "import turtle as t\nr = 6\nfor j in range(r):\n    for i in range(3):\n        t.forward(70)\n        t.left(120)\n    t.left(360 / r)\nt.done()", "W17_p27": "import turtle as t\nn = 5\nr = 10\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(360 / r)\nt.done()", "W17_p29": "import turtle as t\nn = 5\nr = 10\nfor j in range(r):\n    for i in range(n):\n        t.forward(85)\n        t.left(360 / n)\n    t.left(45)\nt.done()", "W17_p32": "import turtle as t\nfor j in range(10):\n    for i in range(5):\n        t.forward(85)\n        t.left(72)\n    t.right(36)\nt.done()"}
+function init(){w=location.hash==='#W17'?17:16
+$('intro').textContent=w===16?'第16週 · Turtle繪圖工具（一）　改變邊數，找出讓海龜回到起點的轉角。':'第17週 · Turtle繪圖工具（二）　內圈畫一個多邊形，外圈轉動整個圖樣。'
+$('hint').textContent=w===16?'把360 / n改成90，保留五條邊。為什麼最後一條邊會重疊？':'把最外層的轉角改為0。畫了相同次數，為什麼只看見一個多邊形？'
+$('poe').href='lab.html#W'+w
+$('design').innerHTML=[['邊數',3,12,5],['邊長',15,150,90],['重複',1,36,w===17?12:1]].map(([s,min,max,v])=>'<label>'+s+'<input type="range" min="'+min+'" max="'+max+'" value="'+v+'"><b></b></label>').join('')
+$('design').oninput=generate;generate()
+let q=new URLSearchParams(location.search).get('example')
+if(Object.hasOwn(lessonFiles,q)&&q.startsWith('W'+w+'_')){$('code').value=lessonFiles[q];$('intro').textContent='第'+w+'週　簡報第'+q.slice(-2)+'頁　'+q+'.py';$('hint').textContent='先按暫停，再逐步觀察每一次移動與轉向。滑桿會改寫程式，重新整理可復原本頁範例。';draw()}}
+$('sample').onchange=()=>{let i=$('sample').selectedIndex;if(!i)return generate();$('code').value=samples[i-1];draw()}
+$('draw').onclick=draw;$('pause').onclick=()=>{if(pos>=ops.length)pos=0;run=!run};$('next').onclick=()=>{run=false;pos=Math.min(ops.length,Math.floor(pos)+1)};$('end').onclick=()=>{run=false;pos=ops.length}
+function download(url,name){let a=document.createElement('a');a.download=name;a.href=url;a.click()}
+$('png').onclick=()=>download($('c').toDataURL(),'Turtle.png')
+$('save').onclick=()=>{let url=URL.createObjectURL(new Blob([$('code').value],{type:'text/plain'}));download(url,'Turtle.py');setTimeout(()=>URL.revokeObjectURL(url),3000)}
+function frame(ms){
+let dt=Math.min(65,ms-last);last=ms;if(run)pos=Math.min(ops.length,pos+dt*$('speed').value/1000);if(pos>=ops.length)run=false
+g.setTransform(2,0,0,2,720,482);g.fillStyle='#10253e';g.fillRect(-360,-241,720,482)
+g.fillStyle='#345069';for(let x=-360;x<=360;x+=20)for(let y=-240;y<=240;y+=20)g.fillRect(x,y,1.6,1.6)
+g.fillRect(-360,0,720,1);g.fillRect(0,-241,1,482)
+let a=origin;g.lineWidth=3;g.lineCap='round'
+for(let i=0;i<Math.ceil(pos);i++){let b=ops[i],k=Math.min(1,pos-i),x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k
+if(b.ink){g.strokeStyle='hsl('+(165+i*11)%360+',85%,69%)';g.beginPath();g.moveTo(a.x*scale,-a.y*scale);g.lineTo(x*scale,-y*scale);g.stroke()}
+a={x,y,h:a.h+(b.h-a.h)*k}}
+g.translate(a.x*scale,-a.y*scale);g.rotate(-a.h*rad)
+function dot(x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}
+for(let x of [-8,8])for(let y of [-9,9])dot(x,y,4,'#84f6cd')
+dot(14,0,7,'#89ffcc');dot(16,-3,1.5,'#123');dot(16,3,1.5,'#123');dot(0,0,13,'#ffe18a');dot(0,0,10,'#099786');dot(0,0,6,'#70e4ae')
+let cur=ops[Math.max(0,Math.ceil(pos)-1)]
+$('status').textContent=Math.floor(pos)+' / '+ops.length+' 步　('+(Math.abs(a.x)<.05?0:a.x).toFixed(1)+', '+(Math.abs(a.y)<.05?0:a.y).toFixed(1)+')　'+((a.h%360+360)%360).toFixed(1)+'°　'+(cur?'L'+cur.n+' '+cur.s:'')
+$('pause').textContent=run?'暫停':pos===ops.length?'重播':'繼續'
+requestAnimationFrame(frame)}
+function syncWorkshop(){document.getElementById('workshop').href='workshop.html'+(location.hash==='#W17'?'#W17':'#W16')}
+addEventListener('hashchange',syncWorkshop);syncWorkshop();window.onhashchange=init;init();requestAnimationFrame(frame)
+</script></html>

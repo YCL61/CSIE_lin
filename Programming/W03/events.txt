@@ -1,0 +1,28 @@
+﻿Android程式設計入門－變數與常數　Part I-Ch.03
+建立全域count與groupSize，分別給0和2。加入BtnAdd、BtnPair、BtnReset與LblCount。
+每個事件都先更新count再更新畫面。測試兩人同行後立即重設，接著再按一次單人入場。
+
+事件流程（App Inventor虛擬碼）
+初始化全域 count 為 0
+當 BtnAdd.Click 發生
+    設定 count 為 count + 1
+    設定 LblCount.Text 為 count
+
+除錯挑戰
+當 BtnReset.Click 發生
+    設定 LblCount.Text 為 0
+歸零後立刻看不出異常，再按加一才發現舊值仍在。
+
+獨立實作
+把兩人同行改成每組3人。設定groupSize初值為3，重設時只清除count。
+
+參考邏輯（完成後再開啟核對）
+當 BtnPair.Click 發生
+    設定 count 為 count + groupSize
+    設定 LblCount.Text 為 count
+當 BtnReset.Click 發生
+    設定 count 為 0
+    設定 LblCount.Text 為 count
+以3、3、重設、1測試，四次輸出為3、6、0、1。每次顯示都必須等於累計值。
+
+團體版初始化count為0，groupSize為3。重設不改動groupSize。

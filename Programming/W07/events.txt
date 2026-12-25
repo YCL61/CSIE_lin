@@ -1,0 +1,28 @@
+﻿訊息與對話框－迴圈結構（1）　Part I-Ch.07
+新增Notifier1以及文字變數items。每次按下BtnList先清空items，再從Control選取數字迴圈。
+在迴圈內用join加入舊文字、作品名稱、目前編號與空格。把ShowMessageDialog接到整個迴圈之後。
+
+事件流程（App Inventor虛擬碼）
+當 BtnList.Click 發生
+    設定清單為空字串
+    對 i 從 1 到 5，每次加 1
+        清單設為 join(清單,「作品」, i,「 」)
+    呼叫 Notifier1.ShowMessageDialog
+        訊息為清單，標題為「展品」，按鈕為「好」
+
+除錯挑戰
+對 i 從 1 到 5，每次加 1
+    設定 items 為 join(「作品」, i)
+顯示 items
+程式跑了5次，畫面只留下「作品5」。
+
+獨立實作
+做出單號與雙號兩個按鈕，各自產生1至10之間正確的作品編號。
+
+參考邏輯（完成後再開啟核對）
+程序 MakeList(start)
+    設定 items 為空字串
+    對 i 從 start 到 10，每次加 2
+        items 設為 join(items, i,「 」)
+    顯示 items
+單號傳入1，雙號傳入2。每份5筆，重複按相同按鈕也不會變成10筆。

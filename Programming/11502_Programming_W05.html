@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>把紙材選擇寫成程序｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W05　App Inventor　／　使用者互動設計－程序</small><h1>把紙材選擇寫成程序</h1><p>讓海報估價器支援普通紙和厚紙。兩種紙材只差單價，包裝費相同。</p><div class="actions"><a href="lab.html#W05">開始互動實驗</a><a href="workshop.html#W05">本週作品工坊</a><a href="slides/11502_Programming_W05.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">兩筆訂單分開算與合併算，會差幾次包裝費？</p><p><b>條件A　</b>每張單價 35，每筆張數 2，訂單 兩筆分開</p><p><b>條件B　</b>每張單價 35，每筆張數 2，訂單 兩筆合併</p><p>用「上一步」和「下一步」檢視變化。在每次呼叫旁寫下price、qty、回傳總額。</p></article>
+<figure><a href="lab.html#W05"><img src="screens/W05.webp" alt="把紙材選擇寫成程序互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>使用者互動設計－程序　Part I-Ch.05
+從Procedures加入有結果的程序Quote，按齒輪加入price與qty，將算式接到result。
+普通紙、厚紙與相紙三個按鈕分別傳入35、50及60。第二個引數都讀取TxtQty.Text。
+
+事件流程（App Inventor虛擬碼）
+程序 Quote(price, qty)
+    回傳 price × qty + 20
+普通紙按鈕呼叫 Quote(35, 3)
+厚紙按鈕呼叫 Quote(50, 3)</pre><a download href="W05/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>再加一款每張60元的相紙，沿用原來的20元包裝費。</p><p>繳交一個計價程序、三個按鈕事件與測試表。</p><details><summary>完成後查看測試標準</summary><p>相紙印2張應為140元，三個事件都要呼叫同一個程序。</p></details><div class="actions"><a download href="W05/practice.txt">下載實作學習單</a><a href="workshop.html#W05">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>單價與張數傳反，為何原本的總金額可能仍正確？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W04.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W06.html">下一週教案</a></footer></body></html>

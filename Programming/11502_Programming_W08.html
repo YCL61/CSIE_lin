@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>確認對話框與批次出票｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W08　App Inventor　／　訊息與對話框－迴圈結構（2）</small><h1>確認對話框與批次出票</h1><p>先詢問使用者是否要製作3張票券。只有按下確認才產生編號。</p><div class="actions"><a href="lab.html#W08">開始互動實驗</a><a href="workshop.html#W08">本週作品工坊</a><a href="slides/11502_Programming_W08.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">輸入3張，先按取消再按製作，兩次操作各應產生多少張？</p><p><b>條件A　</b>要求張數 3，選擇 取消，執行位置 選擇後</p><p><b>條件B　</b>要求張數 3，選擇 取消，執行位置 詢問時</p><p>用「上一步」和「下一步」檢視變化。按鍵、對話框、選擇、出票四件事的順序會改變結果。</p></article>
+<figure><a href="lab.html#W08"><img src="screens/W08.webp" alt="確認對話框與批次出票互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>訊息與對話框－迴圈結構（2）　Part I-Ch.07
+加入BtnMake、Notifier1和LblTickets。ShowChooseDialog的訊息填「產生票券嗎」，兩個按鈕文字為「製作」、「取消」，cancelable設為false。
+在AfterChoosing比較choice與「製作」。相同才呼叫MakeTickets，否則顯示「已取消」。
+
+事件流程（App Inventor虛擬碼）
+當 BtnMake.Click 發生
+    呼叫 Notifier1.ShowChooseDialog
+當 Notifier1.AfterChoosing(choice) 發生
+    如果 choice =「製作」就呼叫 MakeTickets
+    否則設定 LblTickets.Text 為「已取消」</pre><a download href="W08/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>把票數改成可輸入的1至5，超出範圍時顯示提醒。</p><p>繳交取消、輸入0、輸入5及重複確認的測試表。</p><details><summary>完成後查看測試標準</summary><p>讓同學操作並口頭解釋兩個事件的先後順序。</p></details><div class="actions"><a download href="W08/practice.txt">下載實作學習單</a><a href="workshop.html#W08">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>如果在迴圈內才檢查choice，取消時會有什麼多餘動作？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W07.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W10.html">下一週教案</a></footer></body></html>

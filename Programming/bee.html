@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>像蜜蜂一樣嗡嗡嗡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f4;color:#122c42;font:16px/1.55 "Microsoft JhengHei",sans-serif}main{max-width:1320px;margin:auto;padding:2vw}nav,.bar,label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}a{color:#075e66;font-weight:bold;text-decoration:none}nav a{padding:6px 10px;border-bottom:3px solid #82cabe}h1{margin:18px 0 4px;font-size:clamp(25px,3vw,38px)}p{margin:6px 0 16px}section{display:grid;grid-template-columns:1.85fr 1fr;gap:18px}article,aside{border-radius:20px;background:white;overflow:hidden;box-shadow:0 8px 28px #143a4810;min-width:0}article{align-self:start}aside,.bar{padding:16px}canvas{width:100%;display:block}button,select{cursor:pointer;border:1px solid #bed4d8;color:#14384a;background:white;padding:9px 13px;font:600 15px inherit;font-family:inherit;font-size:15px;font-weight:bold;border-radius:10px}button:hover{background:#def6ef}button.go{background:#00685f;color:white}button.gold{background:#ffce55;border-color:#ffce55}output{display:block;padding:12px 18px;background:#112e44;color:#adf9dd;font:bold 16px/1.6 Consolas,monospace}textarea,pre{display:block;width:100%;border:0;border-radius:12px;background:#122d43;color:#e0fff9;padding:14px;font:16px/1.6 Consolas,monospace;overflow:auto;tab-size:4;white-space:pre;margin:12px 0}textarea{height:295px;resize:vertical}label{margin:9px 0}input{accent-color:#007d72;max-width:100%}b{color:#007467}small{display:block;margin:10px 0;color:#486479;font-size:15px}.note{background:#fff4d5;padding:14px;border-radius:12px;margin-top:14px}mark{background:#ffcf58;color:#112c45;border-radius:3px}#err{color:#ae3600} @media(max-width:850px){section{grid-template-columns:1fr}main{padding:12px}nav{gap:4px;font-size:14px}.bar{padding:10px}aside{padding:14px}}
+</style><main><nav><a href="index.html">← 課程入口</a><a href="bee.html">W15 採蜜迴圈</a><a href="turtle.html#W16">W16 Turtle多邊形</a><a href="turtle.html#W17">W17 Turtle旋轉圖樣</a><a style="display:inline-block;background:#ffe197;color:#152c47;padding:6px 12px;border-radius:8px;font-weight:bold" id="workshop" href="workshop.html#W15">作品工坊</a></nav>
+<h1>像蜜蜂一樣嗡嗡嗡</h1><p>第15週 · Python迴圈　三朵花的花蜜量可以調整。飛完三站，蜜蜂能帶回幾滴？</p>
+<section><article><canvas id="c" width="1440" height="850" aria-label="蜜蜂飛向三朵花，採蜜後飛回蜂巢"></canvas><output id="status"></output><div class="bar"><button class="go" id="play">暫停</button><button id="step">下一站</button><button id="restart">重新出發</button><button id="sound">開啟嗡嗡聲</button></div></article>
+<aside><b>改變花蜜量，觀察每輪的total</b><div id="inputs"></div><label>歸零位置<select id="mode"><option>迴圈開始前</option><option>每一輪開始時</option></select></label><pre id="src"></pre><div id="trace"></div><div class="note" id="tip"></div><small>對照原練習，花蜜量相當於每批入場人數。試著將中間改成0，看看迴圈會不會少跑一輪。</small><a href="lab.html#W15">進入原課堂預測與紀錄 →</a></aside></section></main>
+<script>
+const $=id=>document.getElementById(id),g=$('c').getContext('2d'),tau=2*Math.PI
+g.scale(2,2)
+let values=[3,5,2],t=0,run=true,last=0,ctx,gain,sound=false,prev=''
+$('inputs').innerHTML=values.map((v,i)=>'<label>第'+(i+1)+'朵<input type="range" min="0" max="9" value="'+v+'"><b>'+v+'滴</b></label>').join('')
+document.querySelectorAll('input').forEach((el,i)=>el.oninput=()=>{values[i]=+el.value;el.nextSibling.textContent=el.value+'滴';reset()})
+function reset(){t=0;run=true;prev=''}
+$('mode').onchange=reset;$('restart').onclick=reset
+$('play').onclick=()=>{if(t>=4)reset();else run=!run}
+$('step').onclick=()=>{run=false;t=t>=4?0:Math.floor(t)+1}
+$('sound').onclick=()=>{if(!ctx){ctx=new AudioContext();gain=ctx.createGain();gain.gain.value=0;gain.connect(ctx.destination);let o=ctx.createOscillator(),l=ctx.createOscillator(),m=ctx.createGain();o.type='triangle';o.frequency.value=184;l.frequency.value=17;m.gain.value=12;l.connect(m).connect(o.frequency);o.connect(gain);l.start();o.start()}ctx.resume();sound=!sound;$('sound').textContent=sound?'關閉嗡嗡聲':'開啟嗡嗡聲'}
+document.onvisibilitychange=()=>{if(document.hidden){run=false;if(gain)gain.gain.value=0}}
+function oval(x,y,w,h,color,a=0){g.fillStyle=color;g.beginPath();g.ellipse(x,y,w,h,a,0,tau);g.fill()}
+function label(s,x,y,size=18,color='#16374a'){g.fillStyle=color;g.font='bold '+size+'px Microsoft JhengHei';g.textAlign='center';g.fillText(s,x,y)}
+let points=[[55,140],[152,230],[326,154],[493,230],[645,126]]
+function frame(ms){
+let dt=Math.min(60,ms-last);last=ms;if(run)t=Math.min(4,t+dt/1900);if(t===4)run=false
+let n=Math.floor(t),k=Math.min(n,3),bad=$('mode').selectedIndex,sum=0,rows=[],a=t-n,u=Math.min(1,a*1.35);u=u*u*(3-2*u)
+for(let i=0;i<k;i++){let v=bad?0:sum;sum=v+values[i];rows.push(v+' + '+values[i]+' = '+sum)}
+let clearing=bad&&n<3&&a>.02;if(clearing)sum=0
+let key=[n,run,clearing,bad,values,a<.02,a<.12,a<.28].join()
+if(key!==prev){prev=key;$('play').textContent=run?'暫停':n===4?'再飛一次':'繼續';$('status').textContent=(n===4?'已回巢':'已採 '+k+' / 3 朵')+'　total = '+sum+(clearing?'　這一輪先歸零':'')
+let code=['groups = ['+values.join(', ')+']',...(bad?[]:['total = 0']),'for size in groups:',...(bad?['    total = 0']:[]),'    total += size','    print(total)','print("總滴數", total)']
+$('src').innerHTML=code.map((s,i)=>i===(n===4?5:n>0&&a<.02?4:n>=3?5:clearing&&a<.28?2:a<.12?(bad?1:2):3)?'<mark>'+s+'</mark>':s).join('\n')
+$('trace').innerHTML=rows.map((s,i)=>'第'+(i+1)+'輪　<b>'+s+'</b>').join('<br>')
+$('tip').textContent=n<3?'觀察第二輪開始時，第一朵的花蜜還在嗎？':bad?'每輪先清空袋子，最後只留下第3朵的'+sum+'滴。把total = 0移到for前面再試一次。':'三輪共收集'+sum+'滴。試把歸零放進迴圈，預測下一趟能留下幾滴。'}
+if(gain)gain.gain.setTargetAtTime(sound&&run&&u<1?.052:0,ctx.currentTime,.035)
+let sky=g.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#9cdeee');sky.addColorStop(.75,'#fff4ce');g.fillStyle=sky;g.fillRect(0,0,720,425)
+oval(77,70,40,40,'#fff3a6')
+for(let x of [215,465]){x+=Math.sin(ms/4700)*12;oval(x,66,64,14,'#ffffffaa');oval(x-10,55,30,22,'#fff')}
+oval(190,425,410,135,'#96d3a5');oval(620,436,400,122,'#509e85')
+for(let i=0;i<5;i++)oval(645,170+i*19,42+14*Math.sin(i*.8),15,i%2?'#ffca49':'#ed992c')
+oval(645,224,15,21,'#724329');label('蜂巢',645,290)
+function point(i,v){let [x,y]=points[i],[X,Y]=points[i+1];return [x+(X-x)*v,y+(Y-y)*v-57*Math.sin(Math.PI*v)]}
+for(let i=0;i<4;i++)for(let j=0;j<17;j++)oval(...point(i,j/17),2,2,i<t?'#13776e':'#fff')
+values.forEach((v,i)=>{let [x,y]=points[i+1];y+=67;g.fillStyle='#237458';g.fillRect(x-4,y,8,425-y);oval(x-21,y+56,26,10,'#237458',.6);oval(x+21,y+69,25,10,'#236c56',-.6)
+for(let j=0;j<9;j++){let r=j*tau/9;oval(x+30*Math.cos(r),y+30*Math.sin(r),24,13,['#ff8d76','#ae92ef','#f9b146'][i],r)}
+oval(x,y,25,25,'#fff2ac');label(v,x,y+7,21);label(i<k?'已採 '+v+' 滴':'第'+(i+1)+'朵',x,400,18,'#112b37')})
+let [x,y]=n===4?points[4]:point(n,u)
+g.save();g.translate(x,y+(run?4*Math.sin(ms/115):0));g.rotate(run?-.15*Math.cos(u*Math.PI):0)
+for(let r of [-1,1])oval(-6+r*9,-20,11,20,'#faffffdc',r*(.4+(run?.38*Math.sin(ms/28):0)))
+oval(-4,0,29,19,'#372e34');oval(-4,0,26,16,'#ffcb32');for(let j of [-17,-3])oval(j,0,5,j===-3?17:15,'#372e34');oval(19,-2,15,16,'#372e34');oval(24,-6,4,5,'white');oval(26,-6,2,3,'#182230');oval(22,2,4,2,'#f49b80');g.restore()
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>

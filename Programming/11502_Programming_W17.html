@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>旋轉圖樣與巢狀迴圈｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W17　Python　／　Turtle繪圖工具（2）</small><h1>旋轉圖樣與巢狀迴圈</h1><p>封裝正方形的畫法，重複呼叫並調整角度，設計個人幾何圖紋。</p><div class="actions"><a href="lab.html#W17">開始互動實驗</a><a href="turtle.html#W17">Turtle繪圖</a><a href="workshop.html#W17">本週作品工坊</a><a href="slides/11502_Programming_W17.pptx" download>下載簡報（41頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">重複12次，每次轉30度和每次轉0度，走的邊數相同嗎？</p><p><b>條件A　</b>內圈邊數 4，重複次數 12，外圈轉向 平均分配</p><p><b>條件B　</b>內圈邊數 4，重複次數 12，外圈轉向 不旋轉</p><p>用「上一步」和「下一步」檢視變化。實驗室每邊85，示範檔每邊90。觀察外圈轉角如何改變重疊次數和最終朝向。</p></article>
+<figure><a href="lab.html#W17"><img src="screens/W17.webp" alt="旋轉圖樣與巢狀迴圈互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>Python示範程式</h2><pre>import turtle as t
+def square():
+    for i in range(4):
+        t.forward(90)
+        t.left(90)
+for j in range(12):
+    square()
+    t.left(30)
+t.done()
+</pre><a download href="W17/demo.py">下載Python範例</a></section>
+<section><h2>實作與驗收</h2><p>將正方形改成正五邊形，外圈重複10次，自選顏色和邊長。</p><p>繳交程式、作品截圖及兩句設計說明。</p><details><summary>完成後查看測試標準</summary><p>內圈每次轉72度，外圈每次轉36度。說明改變其中一個角度的影響。</p></details><div class="actions"><a download href="W17/practice.txt">下載實作學習單</a><a href="workshop.html#W17">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>若改成8個正六邊形，內外圈分別轉幾度？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W16.html">上一週教案</a><a href="index.html">分週索引</a><a href="index.html">全部教案</a></footer></body></html>

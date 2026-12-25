@@ -1,0 +1,27 @@
+﻿App Inventor與Android基礎介紹，課程能力指標簡介、智慧財產權觀念宣導　Part I-Ch.01
+先開啟ai2.appinventor.mit.edu，建立MyShow。將Button與Label拖到Screen1，分別改名BtnShow與LblTitle。
+在Properties把按鈕文字設成「看展名」，標籤設成「尚未開展」。在Blocks找出BtnShow.Click及設定LblTitle.Text的積木。
+
+事件流程（App Inventor虛擬碼）
+當 BtnShow.Click 發生
+    設定 LblTitle.Text 為「光影展」
+
+除錯挑戰
+當 BtnShow.Click 發生
+    設定 BtnShow.Text 為「光影展」
+觀眾看到按鈕變成展名，但「尚未開展」一直留在畫面。
+
+獨立實作
+設計第二個按鈕BtnReset，讓展場可以交給下一位觀眾。
+
+參考邏輯（完成後再開啟核對）
+當 BtnReset.Click 發生
+    設定 LblTitle.Text 為「尚未開展」
+    設定 BtnShow.Text 為「看展名」
+開啟、點擊、重設、再點擊，四個階段的標籤應依序為尚未開展、光影展、尚未開展、光影展。
+
+學期軟體檢查
+□ 用Chrome或Edge開啟00_課程入口.html及本週實驗。
+□ 在MIT App Inventor 2建立專案，以Android裝置上的MIT AI2 Companion或模擬器測試。
+□ 確認電腦已安裝Python 3、IDLE及Tk。用IDLE開啟.py檔，按F5執行。
+□ 以PowerPoint或相容軟體閱讀簡報。解壓縮後保留原資料夾結構。

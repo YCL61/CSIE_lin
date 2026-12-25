@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作品編號與數字迴圈｜115-2應用程式設計</title><link rel="stylesheet" href="course.css"></head><body><nav><a href="../index.html#programming" target="_top">課程教材首頁</a><a href="index.html">115-2應用程式設計</a></nav><header><div><small>W07　App Inventor　／　訊息與對話框－迴圈結構（1）</small><h1>作品編號與數字迴圈</h1><p>按一次按鈕產生作品1至作品5的清單，再用訊息對話框一次顯示。</p><div class="actions"><a href="lab.html#W07">開始互動實驗</a><a href="workshop.html#W07">本週作品工坊</a><a href="slides/11502_Programming_W07.pptx" download>下載簡報（39頁）</a></div></div></header>
+<main><div class="cols"><article><h2>先預測，再比較</h2><p class="task">從2開始，每次加2，到9為止，會列出幾張？改成10呢？</p><p><b>條件A　</b>起點 2，終點 9，步長 2</p><p><b>條件B　</b>起點 2，終點 10，步長 2</p><p>用「上一步」和「下一步」檢視變化。試一個終點不在序列上的例子，記下第一個超出範圍的值。</p></article>
+<figure><a href="lab.html#W07"><img src="screens/W07.webp" alt="作品編號與數字迴圈互動實驗操作畫面"></a><figcaption>分週簡報第12頁的操作畫面。點圖開啟實驗，記下兩次操作的差異。</figcaption></figure></div>
+<section><h2>事件與積木流程（虛擬碼）</h2><pre>訊息與對話框－迴圈結構（1）　Part I-Ch.07
+新增Notifier1以及文字變數items。每次按下BtnList先清空items，再從Control選取數字迴圈。
+在迴圈內用join加入舊文字、作品名稱、目前編號與空格。把ShowMessageDialog接到整個迴圈之後。
+
+事件流程（App Inventor虛擬碼）
+當 BtnList.Click 發生
+    設定清單為空字串
+    對 i 從 1 到 5，每次加 1
+        清單設為 join(清單,「作品」, i,「 」)
+    呼叫 Notifier1.ShowMessageDialog
+        訊息為清單，標題為「展品」，按鈕為「好」</pre><a download href="W07/events.txt">事件設計與測試</a></section>
+<section><h2>實作與驗收</h2><p>改成產生作品2、4、6、8、10，仍只顯示一次對話框。</p><p>繳交起點、終點、步長及完成畫面。</p><details><summary>完成後查看測試標準</summary><p>再按一次仍應只有5筆，請檢查清空清單的位置。</p></details><div class="actions"><a download href="W07/practice.txt">下載實作學習單</a><a href="workshop.html#W07">填寫作品紀錄</a></div></section><section><h2>課末問題</h2><p>若起點4、終點10、步長3，最後兩個有效編號是什麼？</p><p>實驗室與作品工坊的紀錄分開保存，請在離開前各自匯出。網頁不會自動繳交。</p></section></main><footer><a href="11502_Programming_W06.html">上一週教案</a><a href="index.html">分週索引</a><a href="11502_Programming_W08.html">下一週教案</a></footer></body></html>
